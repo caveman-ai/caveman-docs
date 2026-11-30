@@ -1,0 +1,104 @@
+---
+title: "Template: GitHub PR Reviewer with Security Subagent"
+sidebarTitle: "GitHub PR Reviewer"
+description: "Deploy a GitHub pull request reviewer that delegates security audits to a parallel Haiku subagent and returns a typed JSON verdict."
+---
+
+The `pr-reviewer` template deploys a multi-agent pull request reviewer triggered on GitHub `pull_request.opened` and `@caveman` mentions. It delegates security-sensitive diffs to a dedicated `security` subagent running on a faster model and formats its final reply to match a strict `output_schema`.
+
+## Deploy in 30 seconds
+
+```bash
+cvm agent init pr-reviewer ./pr-reviewer
+cvm deploy ./pr-reviewer --budget 2
+cvm run pr-reviewer "Review the latest pull request diff and return your structured verdict."
+```
+
+## Folder layout
+
+```text
+pr-reviewer/
+├── AGENT.md                  # Main reviewer, GitHub channel, JSON output_schema
+└── agents/
+    └── security/
+        └── AGENT.md          # Dedicated security auditor subagent (claude-haiku-4-5)
+```
+
+### `AGENT.md`
+
+```markdown
+---
+name: pr-reviewer
+description: Pull request reviewer with a dedicated security subagent and structured JSON verdict output.
+computer: none
+model: claude-sonnet-5-5
+channels:
+  github:
+    events: [pull_request.opened, issue_comment.created]
+    mention: "@caveman"
+    thread_mode: session
+output_schema:
+  type: object
+  required: [verdict, summary, findings]
+  properties:
+    verdict: { type: string, enum: [approve, comment, request_changes] }
+    summary: { type: string }
+    findings: { type: array, items: { type: string } }
+---
+
+# PR Reviewer
+
+Review pull requests for correctness, tenancy safety, and regressions.
+Delegate security-sensitive diffs to the `security` subagent in parallel and merge its findings into your structured verdict.
+```
+
+### `agents/security/AGENT.md`
+
+```markdown
+---
+name: security
+description: Focused security auditor subagent checking auth, tenancy, and secret leakage.
+computer: none
+model: claude-haiku-4-5
+---
+
+# Security Auditor Subagent
+
+Inspect the provided diff exclusively for:
+1. Missing authentication or tenant isolation checks.
+2. Secrets or credentials written to logs, prompts, or sandboxes.
+3. Unvalidated external inputs reaching shell or SQL execution.
+
+Return a concise bullet list of confirmed issues with file and line references.
+```
+
+## Connect to a GitHub repository
+
+Link the deployment to your repository so new commits build immutable revisions and pull requests spawn isolated preview deployments:
+
+```bash
+cvm deployments connect-repo owner/repo --path pr-reviewer --name pr-reviewer
+```
+
+Add an eval suite under `pr-reviewer/evals/basic.eval.json` and run `cvm evals ci pr-reviewer/evals/*.eval.json` in CI so prompt changes are graded before shipping. See [Evals & CI Gates](/guides/evals).
+
+## Verify and undo
+
+Check the deterministic build digest before deploying:
+
+```bash
+cvm agent build ./pr-reviewer
+cvm deployments revisions pr-reviewer
+```
+
+Roll back to a previous revision or archive the deployment:
+
+```bash
+cvm deployments rollback pr-reviewer 1
+cvm deployments archive pr-reviewer --yes
+```
+
+## Limits
+
+- GitHub channel events require the GitHub integration to be installed on the target repository.
+- Subagents placed under `agents/<name>/AGENT.md` are compiled into the same deterministic SHA-256 build; symlinks and binary files are rejected by `cvm agent build`.

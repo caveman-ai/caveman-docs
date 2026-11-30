@@ -30,6 +30,18 @@ const nextConfig: NextConfig = {
       ["/index", "/cloud"],
       ["/caveman/index", "/caveman"],
       ["/caveman/index.md", "/caveman.md"],
+      ["/templates/index", "/templates"],
+      ["/templates/index.md", "/templates.md"],
+      ["/code/index", "/code"],
+      ["/code/index.md", "/code.md"],
+      ["/agent/index", "/agent"],
+      ["/agent/index.md", "/agent.md"],
+      ["/concepts/built-in-ai", "/agents/overview"],
+      ["/concepts/built-in-ai.md", "/agents/overview.md"],
+      ["/guides/improvements", "/guides/evals"],
+      ["/guides/improvements.md", "/guides/evals.md"],
+      ["/guides/automation", "/agents/drives-rooms-workflows"],
+      ["/guides/automation.md", "/agents/drives-rooms-workflows.md"],
     ];
     // The self-hosted site that came before Mintlify served its pages under
     // /docs. caveman.so, old sitemaps, old llms.txt copies and a few pages here

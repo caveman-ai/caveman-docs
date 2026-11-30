@@ -245,6 +245,27 @@ snippet = cave.prompts.internal_brevity(
 )
 ```
 
+## Firecracker Sandboxes
+
+Import `Sandboxes` from `caveman_cloud` to create, run commands in, sleep, snapshot, and delete isolated Firecracker microVMs:
+
+```python
+import os
+from caveman_cloud import Sandboxes
+
+sandboxes = Sandboxes(
+    control_url=os.environ.get("CAVE_API_URL", "https://api.caveman.so"),
+    api_key=os.environ["CAVE_TOKEN"],
+)
+
+sb = sandboxes.create(name="py-worker")
+res = sb.exec(["python3", "-c", "print('ok')"])
+print(res.stdout)
+sb.delete()
+```
+
+See [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks) for snapshots, forks, and network egress options.
+
 ## Cloud control-plane resources
 
 Import `Cloud` from `caveman_cloud` to work with Caveman Cloud control-plane resources. Use a Cloud access token, separate from gateway inference keys.

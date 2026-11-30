@@ -16,6 +16,16 @@ Caveman Cloud gives your local coding agent two ways to work with your project: 
   </Card>
 </CardGroup>
 
+## Fastest path: one command with `cvm setup`
+
+Run `npx -y @caveman-ai/cloud setup` to sign in, bind your project, install the official Cloud skills, and register the `caveman-cloud` stdio MCP server automatically in Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, and Caveman Code:
+
+```bash
+npx -y @caveman-ai/cloud setup
+```
+
+See [Agent-Native Setup](/guides/agent-native-setup) for non-interactive flags and headless signup.
+
 ## Connect over MCP
 
 The remote MCP endpoint lives at your installation's `/mcp` path. It exposes Cloud operations as tools the agent can call. This connection manages evidence and evals; it does not route LLM traffic.
@@ -81,7 +91,7 @@ Common next steps:
 - [Set up automated project setup](/guides/ai-setup)
 - [Query traces and spend with SQL](/guides/query-with-sql)
 - [Run evals to build quality evidence](/guides/evals)
-- [Review and approve improvement proposals](/guides/improvements)
+- [Deploy an agent from a template](/templates)
 
 ### Permissions and revoking
 

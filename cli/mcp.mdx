@@ -4,11 +4,21 @@ sidebarTitle: "MCP"
 description: "Connect Claude Code, Cursor, or Codex to Caveman Cloud over MCP. Discover exposed tools, permissions, and how stdio and remote MCP work."
 ---
 
-Caveman Cloud exposes a Model Context Protocol (MCP) server so coding agents such as Claude Code, Cursor, and Codex can inspect traces, run SQL, read reports, and manage evals directly from your editor. You can connect through the dashboard's remote MCP endpoint or launch the local stdio server with `cvm mcp`.
+Caveman Cloud exposes a Model Context Protocol (MCP) server so coding agents such as Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, and OpenCode can inspect traces, run SQL, deploy agents, manage sandboxes, and run evals directly from your editor. Install the local stdio server in one command with `npx -y @caveman-ai/cloud setup`, run `cvm mcp` directly, or connect through the dashboard's remote `/mcp` endpoint.
+
+## Fastest setup (`cvm setup`)
+
+Run one command to sign in, install the official Cloud skills, and register the `caveman-cloud` stdio MCP server across all detected coding agents:
+
+```bash
+npx -y @caveman-ai/cloud setup
+```
+
+`cvm setup` edits each agent's user-level MCP configuration in place (preserving sibling servers byte for byte). Terminal agents run `cvm mcp`; desktop editors (Cursor, VS Code, Windsurf) invoke `node` and `cvm.mjs` by absolute path so they never break on missing shell `PATH`. Undo with `cvm setup --remove`.
 
 ## Connect through the dashboard (remote MCP)
 
-The simplest approach is to use **Connect your coding agent** in the Caveman Cloud dashboard. This installs a remote `/mcp` endpoint and authenticates with browser OAuth. No CLI, gateway key, or skill pack is required. For a full walkthrough, see [Connect your coding agent](/guides/connect-coding-agent).
+For agents without a local shell, use **Connect your coding agent** in the Caveman Cloud dashboard to connect over `streamable-http` at `/mcp` with browser OAuth. No CLI, gateway key, or skill pack is required. For a full walkthrough, see [Connect your coding agent](/guides/connect-coding-agent).
 
 1. Open the Caveman Cloud dashboard and choose **Connect your coding agent**.
 2. Select your client: Claude Code, Codex, or Cursor.

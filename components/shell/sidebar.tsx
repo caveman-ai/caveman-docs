@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Rocket, Search } from "lucide-react";
 import { CaveMark } from "@/components/ui/cave-mark";
 import { ProductGlyph, useShell } from "@/components/shell/shell";
 import { PRODUCT_META, locate, type NavProduct } from "@/lib/nav";
@@ -11,11 +11,19 @@ import { cn } from "@/lib/cn";
 
 /* ==========================================================================
  *  The sidebar answers two questions in order: which product am I in, and
- *  where in it. The product switch is always on screen, both products named
- *  with what kind of thing they are, so nobody reads a Cloud page thinking it
- *  is about the open-source CLI. Below it, only the current product's groups,
- *  folded the way Linear folds them: the group you are in is open.
+ *  where in it. The product switch stays on screen, and quick-setup groups
+ *  (Get Started, Templates & Quick Setups, Build & Deploy Agents) stay open
+ *  beside the active group so readers can jump straight to a template or CLI
+ *  command without hunting through folded folders.
  * ======================================================================== */
+
+const PINNED_OPEN_GROUPS = new Set([
+  "Get Started",
+  "Templates & Quick Setups",
+  "CLI & Agent Surface",
+  "Caveman Code",
+  "Agent SDK & Harness v4",
+]);
 
 export function Sidebar({ nav }: { nav: NavProduct[] }) {
   const pathname = usePathname();
@@ -90,14 +98,14 @@ export function Sidebar({ nav }: { nav: NavProduct[] }) {
         {here ? (
           <GroupTree key={`${here.product.id}:${here.tab.name}`} tab={here.tab} pathname={pathname} activeGroup={here.group.name} />
         ) : (
-          <HomeHint nav={nav} />
+          <HomeHint />
         )}
       </div>
 
       <div className="shrink-0 border-t border-border px-3 py-2.5">
         <ul className="space-y-0.5 text-[12.5px]">
+          <FooterLink href="/llms.txt" internal>llms.txt (for agents)</FooterLink>
           <FooterLink href="https://caveman.so">caveman.so</FooterLink>
-          <FooterLink href="https://github.com/JuliusBrussee/caveman">GitHub</FooterLink>
           <FooterLink href="https://app.caveman.so">Cloud console</FooterLink>
         </ul>
       </div>
@@ -105,13 +113,12 @@ export function Sidebar({ nav }: { nav: NavProduct[] }) {
   );
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({ href, internal, children }: { href: string; internal?: boolean; children: React.ReactNode }) {
   return (
     <li>
       <a
         href={href}
-        target="_blank"
-        rel="noreferrer"
+        {...(internal ? {} : { target: "_blank", rel: "noreferrer" })}
         className="group flex h-7 items-center justify-between rounded-md px-2 transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
       >
         {children}
@@ -124,29 +131,45 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-/** On the home page no product is chosen yet; say so instead of guessing. */
-function HomeHint({ nav }: { nav: NavProduct[] }) {
+const QUICK_SETUPS = [
+  { href: "/quickstart", label: "60-second quickstart" },
+  { href: "/guides/agent-native-setup", label: "Agent-native setup" },
+  { href: "/templates", label: "Deployable templates" },
+  { href: "/sandboxes/overview", label: "Firecracker sandboxes" },
+  { href: "/cli/cvm", label: "cvm CLI reference" },
+  { href: "/caveman/quickstart", label: "Local CLI & skill" },
+] as const;
+
+/** On the home page surface direct quick-setup destinations right in the rail. */
+function HomeHint() {
   return (
     <div className="px-2 text-[12.5px] leading-relaxed text-muted-foreground">
-      <p>Pick a product above to see its guides.</p>
-      <ul className="mt-3 space-y-0.5">
-        {nav.map((product) => {
-          const quickstart = product.tabs[0]?.groups[0]?.pages.find((p) => /quickstart/i.test(p.href));
-          return quickstart ? (
-            <li key={product.id}>
-              <Link
-                href={quickstart.href}
-                className="-mx-2 flex h-7 items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
-              >
-                <ProductGlyph id={product.id} className="size-3.5 opacity-70" />
-                {product.name} quickstart
-              </Link>
-            </li>
-          ) : null;
-        })}
+      <p className="flex items-center gap-1.5 text-[11.5px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+        <Rocket className="size-3" aria-hidden />
+        Quick setups
+      </p>
+      <ul className="mt-2 space-y-0.5">
+        {QUICK_SETUPS.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              className="-mx-2 flex h-7 items-center rounded-md px-2 text-[13px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </div>
   );
+}
+
+function defaultOpenGroups(tab: NavProduct["tabs"][number], activeGroup: string): Set<string> {
+  const initial = new Set<string>([activeGroup]);
+  for (const group of tab.groups) {
+    if (PINNED_OPEN_GROUPS.has(group.name)) initial.add(group.name);
+  }
+  return initial;
 }
 
 function GroupTree({
@@ -158,7 +181,7 @@ function GroupTree({
   pathname: string;
   activeGroup: string;
 }) {
-  const [open, setOpen] = React.useState<Set<string>>(() => new Set([activeGroup]));
+  const [open, setOpen] = React.useState<Set<string>>(() => defaultOpenGroups(tab, activeGroup));
   // The sidebar renders twice (rail and mobile drawer), so ids are per instance.
   const scope = React.useId();
 

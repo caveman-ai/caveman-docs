@@ -1,132 +1,75 @@
 ---
-title: "Caveman Cloud: see what your agents cost and cut it"
+title: "Caveman Cloud: deploy agents, run sandboxes, and prove every dollar"
 sidebarTitle: "Introduction"
-description: "Caveman Cloud records the agents your team runs and ships, ties their cost to the work they did, and counts a saving only once production proves it."
+description: "Deploy durable agents from AGENT.md folders, run zero-credential Firecracker sandboxes, route models through one gateway balance, and gate changes with evals."
 ---
 
-Caveman Cloud shows what your agents cost and cuts it, with proof. It records the coding agents your team runs and the agents you ship, ties what they cost to the work they did, finds waste, and tests each proposed change against your own traffic before it ships. Traffic reaches it three ways: point an SDK at the Caveman gateway, route your coding agents through it, or send OpenTelemetry traces from a gateway you already run, such as LiteLLM.
+Caveman Cloud is the platform where AI agents run unattended, rent isolated Firecracker sandboxes, share versioned Drives and Rooms, route models through one gateway, and get measured on cost per outcome. Every piece works through the `cvm` CLI, MCP, and TypeScript, Python, and Go SDKs, so both people and coding agents operate the exact same surface.
 
-Caveman Cloud is self-driving software for your LLM stack. Built-in agents observe your traffic, evaluate candidate changes, prove them with evidence, and propose improvements. You stay in control and approve what ships. The loop runs continuously: **Observe, Diagnose, Generate, Evaluate, Deploy, Learn**.
+Looking for local-only prompt compression or the open-source skill with no account? Start at [Caveman Quickstart](/caveman/quickstart). Building a custom local agent loop in TypeScript? Start at [Agent SDK](/agent).
 
-What sets Caveman apart is that it proves its own claims. Every number carries a label (measured, inferred, tested, or verified), changes ship only after they clear eval gates, the default path is byte-safe, and verified savings start at an honest \$0. Read [Why Caveman](/why-caveman) for the full picture.
+## Start in 60 seconds
 
-## Choose your path
+```bash
+# 1. Connect Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, or Caveman Code
+npx -y @caveman-ai/cloud setup
 
-<CardGroup cols={3}>
-  <Card title="Developers" icon="code" href="/solutions/developers">
-    Integrate in one line, label traffic, control optimizations per request, and debug with traces, SQL, and evals.
-  </Card>
+# 2. Scaffold and deploy a ready-to-run agent template
+cvm agent init pr-reviewer ./my-agent
+cvm deploy ./my-agent --budget 2
+cvm run pr-reviewer "Review the latest PR diff"
 
-  <Card title="CTOs and Platform Leads" icon="sitemap" href="/solutions/engineering-leaders">
-    Govern AI spend across teams, agents, and coding tools with eval-gated rollouts, RBAC, and audit.
-  </Card>
+# 3. Or run one command inside an isolated Firecracker sandbox
+cvm run-box --network none -- "uname -a && python3 --version"
+```
 
-  <Card title="CFOs and Finance" icon="chart-line" href="/solutions/finance">
-    Understand what each number means, which savings are verified, and how to report them with confidence.
-  </Card>
-</CardGroup>
-
-<CardGroup cols={3}>
-  <Card title="30-Day Adoption Playbook" icon="calendar-check" href="/solutions/adoption-playbook">
-    Connect, diagnose, prove, and report in four weeks.
-  </Card>
-
-  <Card title="Security Review" icon="shield-halved" href="/solutions/security-review">
-    Hosting, encryption, key custody, tenant isolation, and data policy.
-  </Card>
-
-  <Card title="Deployment Options" icon="server" href="/solutions/deployment-options">
-    Hosted Cloud, your own VPC, on-prem, or local-only tools.
-  </Card>
-</CardGroup>
-
-## Let AI drive
+## Choose your starting point
 
 <CardGroup cols={2}>
-  <Card title="Connect Your Coding Agent" icon="robot" href="/guides/connect-coding-agent">
-    Give Claude Code, Codex, or Cursor access to your project over MCP.
+  <Card title="60-Second Quickstart" icon="rocket" href="/quickstart">
+    Three fast paths: connect your coding agent, deploy a template agent, or route an existing app through the gateway.
   </Card>
 
-  <Card title="Automated AI Setup" icon="wand-magic-sparkles" href="/guides/ai-setup">
-    Paste one prompt and let your coding agent wire up the gateway, evals, and baseline.
+  <Card title="Templates & Quick Setups" icon="sparkles" href="/templates">
+    Deploy working Slack support, GitHub PR review, scheduled research, Ask Caveman, or code-tool agents from built-in templates.
   </Card>
 
-  <Card title="Built-in AI" icon="sparkles" href="/concepts/built-in-ai">
-    See how Ask Caveman, Improvements, judges, and rollouts work together.
+  <Card title="Agent-Native Setup" icon="robot" href="/guides/agent-native-setup">
+    Give your coding agent `cvm`, Cloud skills, and MCP in one command, or sign up headless without a browser.
   </Card>
 
-  <Card title="Improvements" icon="arrows-rotate" href="/guides/improvements">
-    Review agent-generated changes backed by Evidence reports before they ship.
-  </Card>
-</CardGroup>
-
-## Get started
-
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Send your first request through the Gateway and see it in Traces within minutes.
-  </Card>
-
-  <Card title="Connect a Workload" icon="plug" href="/guides/connect-workload">
-    Route agent or application traffic with a base-URL swap and two headers.
-  </Card>
-
-  <Card title="How It Works" icon="book-open" href="/concepts/how-it-works">
-    Understand the Observe to Learn loop and how Caveman Cloud handles your traffic.
-  </Card>
-
-  <Card title="OpenAI Integration" icon="code" href="/integrations/openai">
-    Point the OpenAI SDK (TypeScript or Python) at the Caveman gateway.
-  </Card>
-
-  <Card title="TypeScript SDK" icon="brackets-angle" href="/sdks/typescript">
-    Trace workflows, search tools, and export telemetry from your application.
-  </Card>
-
-  <Card title="CLI" icon="terminal" href="/cli/cvm">
-    Query traces, run SQL, and operate the control plane from the terminal.
+  <Card title="Firecracker Sandboxes" icon="server" href="/sandboxes/overview">
+    Boot zero-credential microVMs in one call, expose private or public port URLs, snapshot disks, and fork instantly.
   </Card>
 </CardGroup>
 
-## Onboarding
+## What Caveman Cloud includes
 
-<Steps>
-  <Step title="Sign in to the console">
-    Open your Caveman Cloud console and sign in. If you were invited to a project, you land directly in that workspace.
-  </Step>
-  <Step title="Create a project and API key">
-    Go to **Gateway, Connect** to create a project, then generate a Cave API key. Copy the key and your gateway URL. The gateway URL has no trailing slash.
-  </Step>
-  <Step title="Set environment variables">
-    Export `CAVE_API_KEY` with your Cave key and `CAVE_GATEWAY_URL` with your gateway origin. Keep your upstream provider key separate.
-  </Step>
-  <Step title="Swap the base URL">
-    Change the `baseURL` on your OpenAI or Anthropic client to `${CAVE_GATEWAY_URL}/openai/v1` or the matching provider path. Add the `x-cave-upstream-key` header when the provider key is not stored in Caveman Cloud.
-  </Step>
-  <Step title="Send a request and view the trace">
-    Run one chat completion or agent turn. Open **Traces** in the console to inspect the request, model, usage, and latency.
-  </Step>
-</Steps>
+| Surface | What you do with it | Start here |
+| --- | --- | --- |
+| **Agents & Deployments** | Compile an `AGENT.md` folder into a deterministic SHA-256 build, ship immutable revisions, park sessions at zero compute, and roll back in one command. | [Build & Deploy Agents](/agents/overview) |
+| **Templates** | Scaffold working agents with `cvm agent init` (`ask`, `support-slack`, `pr-reviewer`, `researcher-drive`, `ts-tools`) and test locally with `cvm agent dev`. | [Templates](/templates) |
+| **Sandboxes** | Run untrusted code and full Linux/browser/desktop environments in isolated Firecracker microVMs where provider keys never enter the VM. | [Sandboxes](/sandboxes/overview) |
+| **Connectors & Secrets** | Sign an MCP server in once for the whole org (`cvm connect`) and scope org secrets per agent and environment (`cvm secrets`). | [Connectors & Secrets](/agents/connectors-and-secrets) |
+| **Drives, Rooms, Listeners & Workflows** | Share versioned filesystems with human-reviewed changesets, coordinate multi-agent task leases, filter webhooks at zero tokens, and run durable code workflows. | [Drives, Rooms & Workflows](/agents/drives-rooms-workflows) |
+| **Gateway & Credits** | Reach every connected model provider through one key and one organization balance at provider list price, or use your own keys first (BYOK). | [Credits & Models](/guides/credits-and-models) |
+| **Traces, SQL & Evals** | Inspect every request and span, query telemetry with read-only SQL, and gate pull requests with one-file `*.eval.json` suites. | [Evals & CI Gates](/guides/evals) |
+| **cvm CLI & MCP** | Operate every Cloud resource from the terminal, CI, or any MCP-compatible coding agent with structured JSON output and stable exit codes. | [cvm CLI Reference](/cli/cvm) |
 
-## Core surfaces
+## How Caveman keeps numbers honest
 
-| Surface | What you do with it |
-| --- | --- |
-| Gateway | Route traffic, apply optimizations per request, and record usage with provider-compatible endpoints. |
-| Traces | Inspect every request, its cost, latency, and outcome. Search by agent, workflow, model, and time. |
-| Workloads | Register and observe the agents and applications sending traffic to your project. |
-| Improvements | Run improvement attempts against recorded traffic, evaluate changes with test cases, and review Evidence reports. |
-| Ask Caveman | Investigate traces and workloads with an agent-assisted conversational interface. |
-| Automation | Configure monitors and rules that watch traffic and surface decisions in the Inbox. |
-| Inbox | Review what Caveman noticed, what it did, and what needs your decision across every subsystem. |
-| SQL | Run read-only ClickHouse SELECT over your project's requests, spans, tool events, evals, and logs. |
+Caveman Cloud separates four evidence labels and never merges them:
 
-## Savings evidence
+- **Measured spend**: observed provider-reported token usage priced against the model catalog.
+- **Inferred savings**: local or replay counterfactual estimates, never projected to a monthly bill.
+- **Observed outcomes**: before-and-after measurements across two traffic windows.
+- **Verified savings**: production deltas backed by provider-counted evidence and a supported accounting method. Verified savings start at `$0` and stay `$0` when qualifying evidence is absent.
 
-Caveman Cloud reports three kinds of numbers, and it keeps them separate:
+Read [Savings Evidence](/concepts/savings-evidence) for the full accounting contract.
 
-- **Measured spend** records observed usage and its pricing basis.
-- **Inferred savings** describe an estimate or counterfactual, not a guaranteed invoice reduction.
-- **Verified savings** require a supported accounting method and qualifying evidence. They stay zero when that evidence is absent.
+## Machine-readable documentation
 
-See [Savings Evidence](/concepts/savings-evidence) for the full contract, [Optimization Catalog](/concepts/optimizations) for what each optimization changes, and [Reporting Savings](/solutions/reporting-savings) for turning these numbers into a monthly finance report.
+Every page on `docs.caveman.so` is published as clean Markdown for coding agents and scripts:
+
+- Append `.md` to any URL (for example, `https://docs.caveman.so/cli/cvm.md`) or send `Accept: text/markdown`.
+- Fetch [`/llms.txt`](/llms.txt) for the full reading index, [`/llms-index.json`](/llms-index.json) for headings and anchors, or [`/llms-full.txt`](/llms-full.txt) for the entire site in one file.

@@ -250,8 +250,8 @@ Your goal this week is to present the first verified numbers, expand to addition
   <Step title="Expand to more workloads">
     Apply the same connect-and-label pattern to the next 1-2 workloads. Use the proven eval criteria from Week 3 where relevant.
   </Step>
-  <Step title="Enable Automation (carefully)">
-    From the installation settings, enable repository scans and production investigations first. Hold off on repair pull requests until your team is comfortable reviewing Evidence reports. See [Set up Automation](/guides/automation).
+  <Step title="Deploy scheduled or channel-triggered agents">
+    Use built-in templates (`cvm agent init ask`, `pr-reviewer`, or `researcher-drive`) to automate spend Q&A, PR reviews, or weekly digests with review-gated Drive mounts. See [Templates & Quick Setups](/templates).
   </Step>
   <Step title="Connect a decision model (optional)">
     For consistent Compare and route judgment, connect a dedicated decision model in **Settings → Judges**. This improves the independence of eval verdicts.
@@ -355,16 +355,16 @@ For deeper guidance on each surface, see:
     Inspect cost, latency, and verified savings in the console.
   </Card>
 
-  <Card title="Improvements" icon="wand-magic-sparkles" href="/guides/improvements">
-    Review the Cave Plan, run attempts, and read Evidence reports.
+  <Card title="Templates & Quick Setups" icon="sparkles" href="/templates">
+    Deploy working Slack, GitHub PR review, scheduled research, or Ask Caveman agents in 30 seconds.
   </Card>
 
-  <Card title="Evals" icon="flask" href="/guides/evals">
-    Build datasets, run workbenches, and clear eval gates.
+  <Card title="Evals & CI Gates" icon="flask" href="/guides/evals">
+    Build one-file `*.eval.json` suites, run workbenches, and clear eval gates.
   </Card>
 
-  <Card title="Automation" icon="gear" href="/guides/automation">
-    Enable continuous scans and investigations.
+  <Card title="Drives, Rooms & Workflows" icon="database" href="/agents/drives-rooms-workflows">
+    Share versioned filesystems, coordinate agent swarms, and run durable workflows.
   </Card>
 
   <Card title="Savings Evidence" icon="scale-balanced" href="/concepts/savings-evidence">

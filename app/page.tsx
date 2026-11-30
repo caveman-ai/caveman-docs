@@ -10,15 +10,9 @@ import { PRODUCT_META } from "@/lib/nav";
 import { highlightCode } from "@/lib/shiki";
 
 /* ==========================================================================
- *  The front page has one job: get a reader into the right product within a
- *  glance. The two products sit side by side, each saying what kind of thing
- *  it is, what it changes, and the first command. A short table settles "which
- *  one do I need?". Below that, the popular pages, then every page of both
- *  products on one screen.
- *
- *  Pages are referenced by their docs.json slug and read back from content,
- *  so titles never drift and a renamed page fails the build instead of
- *  leaving a dead link here.
+ *  The front page gets a developer or coding agent to a working deploy,
+ *  sandbox, or gateway trace within 60 seconds. Four products, ready-to-run
+ *  templates, and a full page directory backed directly by docs.json.
  * ======================================================================== */
 
 function page(slug: string): DocPage {
@@ -29,11 +23,65 @@ function page(slug: string): DocPage {
 
 const CHOOSER = [
   {
+    id: "cloud",
+    summary:
+      "Deploy durable agents from AGENT.md folders, run zero-credential Firecracker sandboxes, route models through one gateway balance, and prove cost reductions with evals.",
+    lang: "bash",
+    label: "Connect your coding agent or deploy a template",
+    snippet: [
+      "# Connect Claude Code, Codex, Cursor, or Caveman Code",
+      "npx -y @caveman-ai/cloud setup",
+      "",
+      "# Deploy an agent from a template in 30 seconds",
+      "cvm agent init pr-reviewer ./my-agent",
+      "cvm deploy ./my-agent --budget 2",
+      'cvm run pr-reviewer "Review the latest PR diff"',
+    ].join("\n"),
+    start: "quickstart",
+    links: ["templates/index", "agents/deploy-and-run", "sandboxes/overview", "cli/cvm"],
+  },
+  {
+    id: "code",
+    summary:
+      "Desktop, CLI, Web, and Mobile coding agent on Harness v4 alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, plus Cloud computers.",
+    lang: "bash",
+    label: "Install the CLI (shares the local daemon with Desktop)",
+    snippet: [
+      "npm install -g @caveman-ai/code",
+      "caveman-code chat",
+      "",
+      "# Inspect workspaces, MCP servers, and traces",
+      "caveman-code mcp",
+      "caveman-code trace",
+    ].join("\n"),
+    start: "code/index",
+    links: ["code/cli", "code/cloud-computers", "code/mcp-and-plugins", "agent/harness"],
+  },
+  {
+    id: "agent-sdk",
+    summary:
+      "Build and run production agents in TypeScript on the open-source Harness v4 engine with model-native tool surfaces, QuickJS code-mode MCP, Caveman Gates, and 30 fail-closed graders.",
+    lang: "typescript",
+    label: "Define and run an agent in-process (Node 22+)",
+    snippet: [
+      'import { defineAgent, runInProcess } from "@caveman-ai/agent";',
+      "",
+      "const helper = defineAgent({",
+      '  name: "helper",',
+      '  instructions: "Answer concisely.",',
+      '  computer: "none",',
+      "});",
+      'const res = await runInProcess({ agent: helper, task: "Summarize status", model: "anthropic/claude-sonnet-4-6" });',
+    ].join("\n"),
+    start: "agent/index",
+    links: ["agent/harness", "agent/sessions-and-gates", "agent/evals-and-protocol", "agents/agent-md"],
+  },
+  {
     id: "caveman",
     summary:
-      "Makes your AI agent say less and read less. A response skill shortens what it writes; a local proxy shrinks the logs, JSON and diffs it reads. Runs on your machine, with your keys.",
+      "Local-first efficiency tools under Apache-2.0. The response skill shortens what coding agents write; the CLI and local proxy shrink logs, JSON, and diffs on your machine with your keys.",
     lang: "bash",
-    label: "Terminal",
+    label: "Install the skill and local proxy",
     snippet: [
       "# Shorter answers: the skill",
       "npx skills add JuliusBrussee/caveman -g",
@@ -45,53 +93,26 @@ const CHOOSER = [
     start: "caveman/quickstart",
     links: ["caveman/installation", "caveman/skills", "caveman/agent-wrapping", "caveman/cli-reference"],
   },
-  {
-    id: "cloud",
-    summary:
-      "See what your agents cost. Cut it, with proof. Cloud records the coding agents your team runs and the agents you ship, ties their cost to the work they did, tests each fix against your own traffic, and counts a saving only once production proves it.",
-    lang: "typescript",
-    label: "Connect an app with a base-URL swap",
-    snippet: [
-      'import OpenAI from "openai";',
-      "",
-      "const client = new OpenAI({",
-      "  apiKey: process.env.CAVE_API_KEY,",
-      "  baseURL: `${process.env.CAVE_GATEWAY_URL}/openai/v1`,",
-      "});",
-    ].join("\n"),
-    start: "quickstart",
-    links: ["guides/connect-coding-agent", "guides/connect-workload", "guides/model-routing", "guides/evals"],
-  },
 ] as const;
 
-const COMPARE: { label: string; caveman: React.ReactNode; cloud: React.ReactNode }[] = [
-  { label: "Where it runs", caveman: "On your machine, with your provider keys", cloud: "Hosted, in your own VPC, or on-premises" },
-  { label: "Account", caveman: "None for local use", cloud: "Required; sign-up creates a Free workspace" },
-  { label: "What it does", caveman: "Shrinks what your agent writes and what it reads", cloud: "Shows what your agents cost, finds waste, and proves each fix" },
-  { label: "Built for", caveman: "A developer and their coding agent", cloud: "Teams with coding agents and agents in production" },
-  {
-    label: "Pricing",
-    caveman: "Free, Apache-2.0 licensed",
-    cloud: (
-      <>
-        Free to start; paid plans on{" "}
-        <a href="https://caveman.so/pricing" className="underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
-          caveman.so/pricing
-        </a>
-      </>
-    ),
-  },
+const TEMPLATES: { slug: string; icon: string; cmd: string }[] = [
+  { slug: "templates/ask-caveman", icon: "magnifying-glass-chart", cmd: "cvm agent init ask" },
+  { slug: "templates/support-slack", icon: "message", cmd: "cvm agent init support-slack" },
+  { slug: "templates/pr-reviewer", icon: "shield-check", cmd: "cvm agent init pr-reviewer" },
+  { slug: "templates/researcher-drive", icon: "calendar", cmd: "cvm agent init researcher-drive" },
+  { slug: "templates/ts-tools", icon: "code", cmd: "cvm agent init ts-tools" },
+  { slug: "sandboxes/overview", icon: "server", cmd: "cvm sandbox up" },
 ];
 
 const POPULAR: { slug: string; icon: string }[] = [
-  { slug: "caveman/quickstart", icon: "rocket" },
-  { slug: "caveman/skills", icon: "sparkles" },
-  { slug: "caveman/context-recovery", icon: "rotate" },
-  { slug: "caveman/benchmarks", icon: "chart-line" },
-  { slug: "guides/connect-coding-agent", icon: "robot" },
-  { slug: "guides/model-routing", icon: "route" },
+  { slug: "guides/agent-native-setup", icon: "robot" },
+  { slug: "cli/cvm", icon: "terminal" },
+  { slug: "agents/agent-md", icon: "book-open" },
+  { slug: "sandboxes/cli-and-sdks", icon: "server" },
+  { slug: "guides/credits-and-models", icon: "coins" },
   { slug: "guides/evals", icon: "flask" },
   { slug: "cli/mcp", icon: "plug" },
+  { slug: "caveman/benchmarks", icon: "chart-line" },
 ];
 
 export default async function Home() {
@@ -129,23 +150,74 @@ export default async function Home() {
     >
       <main id="main" className="mx-auto max-w-[1120px] px-5 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-20">
         {/* -- Hero ----------------------------------------------------- */}
-        <section className="max-w-[880px]">
+        <section className="max-w-[900px]">
           <h1 className="text-balance text-[28px] font-semibold leading-[1.12] tracking-[-0.028em] text-foreground sm:text-[42px]">
             Caveman docs.{" "}
             <span className="text-muted-foreground">
-              Open-source tools that make your agent say less and read less, and Caveman Cloud, which shows what your agents cost and cuts it, with proof.
+              Deploy durable agents, run zero-credential Firecracker sandboxes, route models through one gateway, and prove every token saved.
             </span>
           </h1>
-          <SearchButton className="group mt-8 flex h-11 w-full max-w-[520px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:border-input hover:text-foreground">
-            <Search className="size-4" aria-hidden />
-            <span className="flex-1">Search both products</span>
-            <kbd className="rounded border border-border bg-secondary px-1.5 text-[11px] leading-[18px]">⌘K</kbd>
-          </SearchButton>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <SearchButton className="group flex h-11 w-full max-w-[460px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:border-input hover:text-foreground">
+              <Search className="size-4" aria-hidden />
+              <span className="flex-1">Search all products, CLI commands, templates</span>
+              <kbd className="rounded border border-border bg-secondary px-1.5 text-[11px] leading-[18px]">⌘K</kbd>
+            </SearchButton>
+            <Link
+              href="/guides/agent-native-setup"
+              className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-[13.5px] text-foreground transition-colors hover:border-input hover:bg-accent"
+            >
+              Agent-native setup
+              <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+            </Link>
+          </div>
+          <p className="mt-3.5 text-[13px] text-muted-foreground">
+            Reading as an agent? Start at{" "}
+            <a href="/llms.txt" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
+              /llms.txt
+            </a>
+            ,{" "}
+            <a href="/llms-index.json" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
+              /llms-index.json
+            </a>
+            , or append <code className="font-mono text-[12.5px] text-foreground/90">.md</code> to any page URL.
+          </p>
+        </section>
+
+        {/* -- Quick deploy templates ----------------------------------- */}
+        <section aria-labelledby="templates" className="mt-14 lg:mt-16">
+          <SectionLabel id="templates" index="01">
+            Deploy in 30 seconds
+          </SectionLabel>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {TEMPLATES.map(({ slug, icon, cmd }) => {
+              const p = page(slug);
+              return (
+                <li key={slug}>
+                  <Link
+                    href={p.href}
+                    className="group flex h-full flex-col rounded-[12px] border border-border bg-card p-4 transition-colors hover:border-input hover:bg-accent"
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
+                        <DocIcon name={icon} className="size-4" />
+                      </span>
+                      <code className="truncate rounded border border-border bg-background px-2 py-0.5 font-mono text-[11.5px] text-muted-foreground group-hover:text-foreground">
+                        {cmd}
+                      </code>
+                    </span>
+                    <span className="mt-3.5 text-[14.5px] font-medium text-foreground">{p.navTitle}</span>
+                    <span className="mt-1 line-clamp-2 text-[13px] leading-[1.55] text-muted-foreground">{p.description}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         {/* -- Product chooser ------------------------------------------ */}
-        <section aria-labelledby="choose" className="mt-16 lg:mt-20">
-          <SectionLabel id="choose" index="01">
+        <section aria-labelledby="choose" className="mt-20 lg:mt-24">
+          <SectionLabel id="choose" index="02">
             Choose your product
           </SectionLabel>
           <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -223,42 +295,8 @@ export default async function Home() {
               </article>
             ))}
           </div>
-
-          {/* Which one? */}
-          <div className="scrollbar-thin mt-3 overflow-x-auto rounded-[14px] border border-border">
-            <table className="w-full min-w-[600px] border-collapse text-left text-[13.5px]">
-              <caption className="sr-only">Caveman compared with Caveman Cloud</caption>
-              <thead>
-                <tr className="border-b border-border bg-card">
-                  <th scope="col" className="w-[22%] px-4 py-3 text-[12.5px] font-medium text-muted-foreground sm:px-5">
-                    Which one do I need?
-                  </th>
-                  {chooser.map((c) => (
-                    <th key={c.id} scope="col" className="px-4 py-3 font-medium text-foreground sm:px-5">
-                      <span className="inline-flex items-center gap-1.5">
-                        <ProductGlyph id={c.id} className="size-3.5 text-muted-foreground" />
-                        {c.product.name}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARE.map((row) => (
-                  <tr key={row.label} className="border-b border-border last:border-0">
-                    <th scope="row" className="px-4 py-3 align-top text-[12.5px] font-normal text-muted-foreground sm:px-5">
-                      {row.label}
-                    </th>
-                    <td className="px-4 py-3 align-top text-foreground/85 sm:px-5">{row.caveman}</td>
-                    <td className="px-4 py-3 align-top text-foreground/85 sm:px-5">{row.cloud}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
           <p className="mt-3 text-[13px] text-muted-foreground">
-            They work apart or together: the local tools never need Cloud, and the same CLI connects to a Cloud project when you
-            want it to.{" "}
+            Every product works on its own or together: local tools never require Cloud, and the same <code className="font-mono text-[12.5px] text-foreground/90">AGENT.md</code> folder or Harness v4 code deploys to Cloud when you are ready.{" "}
             <Link href={page("caveman/product-model").href} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
               How the pieces fit
             </Link>
@@ -267,8 +305,8 @@ export default async function Home() {
 
         {/* -- Popular -------------------------------------------------- */}
         <section aria-labelledby="popular" className="mt-20 lg:mt-24">
-          <SectionLabel id="popular" index="02">
-            Popular
+          <SectionLabel id="popular" index="03">
+            Popular references
           </SectionLabel>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {POPULAR.map(({ slug, icon }) => {
@@ -300,7 +338,7 @@ export default async function Home() {
 
         {/* -- Everything ----------------------------------------------- */}
         <section aria-labelledby="everything" className="mt-20 lg:mt-24">
-          <SectionLabel id="everything" index="03">
+          <SectionLabel id="everything" index="04">
             Every page
           </SectionLabel>
           <div className="mt-5 space-y-3">
@@ -351,12 +389,13 @@ export default async function Home() {
         <footer className="mt-20 flex flex-col gap-3 border-t border-border pt-6 text-[12.5px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             For agents: <a href="/llms.txt" className="text-foreground/80 hover:text-foreground">llms.txt</a>,{" "}
-            <a href="/llms-full.txt" className="text-foreground/80 hover:text-foreground">llms-full.txt</a>, and any page as
+            <a href="/llms-full.txt" className="text-foreground/80 hover:text-foreground">llms-full.txt</a>,{" "}
+            <a href="/llms-index.json" className="text-foreground/80 hover:text-foreground">llms-index.json</a>, and any page as
             Markdown at its URL plus <code className="font-mono text-[12px] text-foreground/80">.md</code>.
           </p>
           <p className="flex gap-4">
             <a href="https://caveman.so" className="hover:text-foreground">caveman.so</a>
-            <a href="https://github.com/JuliusBrussee/caveman" className="hover:text-foreground">GitHub</a>
+            <a href="https://github.com/caveman-ai" className="hover:text-foreground">GitHub</a>
             <a href="mailto:contact@caveman.so" className="hover:text-foreground">contact@caveman.so</a>
           </p>
         </footer>

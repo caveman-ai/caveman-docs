@@ -4,9 +4,18 @@ sidebarTitle: "TypeScript"
 description: "Install @caveman-ai/sdk, configure the gateway client, trace workflows, control optimizations per request, parse receipts, and manage Cloud resources."
 ---
 
-The `@caveman-ai/sdk` package is a zero-runtime-dependency TypeScript client for Caveman Cloud. It wraps the gateway's `/sdk/v1/*` contract, so you can trace agent workflows, delegate compression, search tool catalogs, proxy provider calls, and export OpenTelemetry spans without adding extra dependencies to your project.
+The `@caveman-ai/sdk` package is a zero-runtime-dependency TypeScript client for Caveman Cloud covering the Gateway, Cloud control plane, Agents API, Firecracker Sandboxes, Evals, and Caveman Router. It supports both ESM `import` and CommonJS `require()` on Node.js 22+.
 
-This page covers installation, configuration, per-request controls, receipt parsing, Cloud control-plane resources, and error handling for the TypeScript SDK.
+## Entrypoints
+
+| Subpath | Main exports | Purpose |
+| --- | --- | --- |
+| `@caveman-ai/sdk` | `Cave`, `OTelExporter`, `parseReceipt`, `CaveRequestError` | Gateway proxy, workflow tracing, checkpoints, context packing, tool search |
+| `@caveman-ai/sdk/cloud` | `Cloud`, `CloudError` | Typed generated client for Cloud operations |
+| `@caveman-ai/sdk/agents` | `Agents` | Agents API sessions, streaming events, file uploads |
+| `@caveman-ai/sdk/sandboxes` | `Sandboxes` | Firecracker sandbox lifecycle, exec streams, file copy, snapshots, forks |
+| `@caveman-ai/sdk/evals` | `Eval`, eval clients | Dataset and experiment authoring, runs, baseline verdicts |
+| `@caveman-ai/sdk/router` | `RouterClient` | Caveman Router `/v1/route` and `/v1/task` client |
 
 ## Install
 
