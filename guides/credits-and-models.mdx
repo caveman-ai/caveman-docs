@@ -4,7 +4,7 @@ sidebarTitle: "Credits & Models"
 description: "Pay for every connected model provider, sandbox, and Drive from one organization balance at provider list price, or use your own provider keys first (BYOK)."
 ---
 
-One Caveman Cloud organization balance pays for models across every provider the gateway serves at the provider's list price, plus Cloud sandboxes and Drives. A credit purchase adds only the card processing fee and no token markup. Your own connected provider keys (BYOK) always pay first with zero fee when enabled.
+One Caveman Cloud organization balance pays for models across every provider the gateway serves at the provider's list price (0% token markup), plus Firecracker sandboxes, the hosted agent harness, and Persistent Drives. Pay-as-you-go credit top-ups charge a **5.5% + \$0.30** card processing fee with no markup on model token prices. Your own connected provider keys (BYOK) always pay first with zero fee when enabled.
 
 ## Inspect the live model catalog (no sign-in needed)
 
@@ -80,5 +80,6 @@ cvm keys pays KEY_ID byok_then_credits
 
 - Reading balance and spend (`cvm credits`) requires a billing-read role (`owner`, `admin`, or `billing`).
 - Generating purchase links or changing auto-reload (`buy`, `auto`, `card`) requires `owner` or `billing`.
-- Credit purchases start at `$10` up to your organization's current purchase ceiling (`$500` initially, increasing with paid history).
+- Credit purchases start at `$10` up to your organization's current purchase ceiling (`$500` initially, increasing with paid history), with a **5.5% + \$0.30** card processing fee and `0%` markup on model token prices.
+- On the **Free** plan, accounts include a **\$1/month** AI gateway credit allowance (`20` req/min, `500k` tokens/min, `2` concurrent requests), plus **5M input tokens/month** free for `cave-trim` and **1M input tokens/month** free for `cave-compact`. See [Billing](/governance/billing) for full plan allowances, sandbox rates, and Caveman Code plans.
 - Gateway key secrets print once at creation time; store them in your secret manager or `.env` file.

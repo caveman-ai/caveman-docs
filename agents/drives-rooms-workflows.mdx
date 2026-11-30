@@ -8,7 +8,7 @@ Beyond single-agent runs, Caveman Cloud provides five composable platform primit
 
 ## Drives (`cvm drive`)
 
-A **Drive** is a versioned, hash-chained cloud filesystem shared across agents and people, with access controls enforced outside compute. Mount Drives declaratively in `AGENT.md` (`drives: { /kb: support-kb, /reports: { drive: research-reports, write: true, review: true } }`).
+A **Drive** is a versioned, hash-chained cloud filesystem shared across agents and people, with access controls enforced outside compute. Mount Drives declaratively in `AGENT.md` (`drives: { /kb: support-kb, /reports: { drive: research-reports, write: true, review: true } }`). Persistent Drives are billed pay-as-you-go at \$0.05 / GB-month (see [Billing](/governance/billing#sandboxes-agent-harness-and-drives)).
 
 ```bash
 cvm drive create team-kb

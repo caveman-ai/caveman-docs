@@ -22,6 +22,24 @@ Your provider API keys and GitHub logins never enter a Cloud computer:
 - **Zero cost while paused.** Idle computers pause automatically and preserve their disk state so you pay nothing while asleep.
 - **Single-owner journal.** Every chat has one append-only journal. Reopening a thread on Desktop, Web, or Mobile wakes the computer and resumes cleanly from its event log.
 
+## Pricing and Free limits
+
+Cloud computers use the same pay-as-you-go Firecracker pricing as Caveman Sandboxes:
+
+| Resource | Rate |
+| --- | --- |
+| **Awake CPU** | \$0.01 / vCPU-hour |
+| **Awake RAM** | \$0.0025 / GiB-hour |
+| **Paused RAM** | \$0 |
+| **Disk and network egress** | \$0 |
+| **Snapshots** | \$0.0002 / GiB-hour (about \$0.146 / GiB-month) |
+| **Hosted Agent Harness** | \$0.08 / session-hour |
+| **Persistent Drives** | \$0.05 / GB-month |
+
+Example awake hourly rates: `2x4` (\$0.03/hr), `2x8` (\$0.04/hr), `4x16` (\$0.08/hr), `8x32` (\$0.16/hr), `16x64` (\$0.32/hr).
+
+On the **Free** plan, Cloud computers are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM). See [Billing](/governance/billing#caveman-code-plans) for Pro, Go, Max, and Max 20 plans.
+
 ## Manage personal workspaces from `cvm`
 
 Inspect or archive your personal Cloud Code workspaces from the `cvm` CLI (uses your human sign-in; agent keys are refused):
