@@ -37,6 +37,7 @@ cvm sandbox url SANDBOX_ID 3000 --public
 cvm sandbox url SANDBOX_ID 3000 --private
 
 # Snapshot, restore, fork, and manage snapshots
+# Note: keeping 2 sandboxes at once or sizing above 2x8 requires a paid plan
 cvm sandbox snapshot SANDBOX_ID --name clean
 cvm sandbox snapshots SANDBOX_ID
 cvm sandbox restore SANDBOX_ID SNAPSHOT_ID
@@ -56,7 +57,7 @@ cvm sandbox delete SANDBOX_ID --yes
 | Flag | Default / values | Behavior |
 | --- | --- | --- |
 | `--name NAME` | optional | Human-readable sandbox label |
-| `--size SIZE` | installation default | vCPU and RAM spec such as `1cpu-2gb`, `2cpu-4gb`, `2cpu-8gb`, `4cpu-16gb` (Free caps at `2x8`) |
+| `--size SIZE` | installation default | vCPU and RAM spec such as `1cpu-2gb`, `2cpu-4gb`, `2cpu-8gb`, `4cpu-16gb` (up to your plan ceiling) |
 | `--package PKG` | `standard` | `standard`, `browser`, `desktop`, or `agent_box` |
 | `--target TARGET` | `auto` | `auto`, `cloud`, or `mac` |
 | `--compute-class CLASS` | `standard` | `standard`, `performance`, or `nested` |
@@ -167,7 +168,7 @@ func main() {
 
 ## Limits and error codes
 
-- On the Free plan, accounts are limited to **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM). See [Sandboxes Overview](/sandboxes/overview#pricing-and-free-limits) for pay-as-you-go hourly rates (`$0.01/vCPU-hr`, `$0.0025/GiB-hr`, `$0` paused RAM, disk, and egress).
+- On the Free plan, accounts are limited to **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM); keeping a forked copy alongside the original or sizing above `2x8` requires a paid plan. See [Billing](/governance/billing#sandboxes-agent-harness-and-drives) for all sandbox limits and pay-as-you-go rates.
 - Running `cvm sandbox exec` on a sleeping sandbox returns `cave_code_computer_not_running` (exit `4`): call `cvm sandbox resume SANDBOX_ID` first.
 - Each service-account key retains up to `32` snapshots at once (`cave_code_computer_limit_snapshots`, exit `4`).
 - `cvm sandbox url` requires the target installation to have port URLs enabled (`cave_sandbox_ports_off`, exit `4`); `cvm sandbox port-forward` works on every installation.

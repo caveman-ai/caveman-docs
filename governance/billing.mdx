@@ -29,7 +29,7 @@ There is no per-seat charge. Usage resets on the first of each month, UTC.
 | **Routing** | Decision | 10,000 decisions |
 | **Compression models** | Input token | 5M tokens (`cave-trim`), 1M tokens (`cave-compact`) |
 
-Pricing is graduated: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price.
+Events, agent runs, and routing use graduated pricing past their free monthly allowance: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price. For `cave-trim` and `cave-compact`, the 5M and 1M monthly input-token allowances are included free each month; usage beyond those allowances is billed through your Caveman credit balance or Team usage.
 
 <AccordionGroup>
   <Accordion title="LLM observability (per event)">
@@ -77,7 +77,7 @@ Firecracker sandboxes, the hosted agent harness, and Persistent Drives are bille
 | **Awake sandbox RAM** | \$0.0025 / GiB-hour | Billed only while the VM is awake |
 | **Paused sandbox RAM** | \$0 | Idle sandboxes pause automatically and preserve disk state |
 | **Sandbox disk and network egress** | \$0 | Included |
-| **Sandbox snapshots** | \$0.0002 / GiB-hour | Approximately \$0.146 / GiB-month |
+| **Sandbox snapshots** | \$0.0002 / GiB-hour | Billed while stored (approximately \$0.146 / GiB-month) |
 | **Hosted Agent Harness** | \$0.08 / session-hour | Active session compute only; parked sessions cost \$0 |
 | **Persistent Drives** | \$0.05 / GB-month | Versioned storage shared across agents and people |
 
@@ -111,7 +111,7 @@ Pay-as-you-go credit top-ups fund model calls, Firecracker sandboxes, the hosted
 
 - **Token markup**: 0% markup on model token prices (billed at provider list price).
 - **Card processing fee**: **5.5% + \$0.30** per credit top-up (\$10 minimum purchase).
-- **BYOK first**: Your own connected provider keys always pay first with zero fee when enabled.
+- **BYOK priority**: On keys using `byok_then_credits` (or `byok`), your own connected provider keys pay first with zero fee wherever connected. Keys set to `credits` spend your organization credit balance directly.
 
 See [Credits & Models](/guides/credits-and-models) for CLI commands, auto-reload, and per-key payment policies.
 
@@ -160,7 +160,7 @@ Add or remove Boost and Scale on the Billing page. If you remove a package, cont
 
 ## Your included AI
 
-On the **Free** plan, every user and organization gets a **\$1/month** AI credit allowance for Caveman's gateway, built-in agents, and automatic model decisions, capped at **20 requests/min**, **500k tokens/min**, and **2 concurrent requests**. It is valued at catalog list prices and renews monthly.
+On the **Free** plan, Caveman's built-in AI features and free gateway allowance are capped at **\$1/month per user** (personal balance shared across Free workspaces) and **\$1/month per Free organization**, with rate limits of **20 requests/min**, **500k tokens/min**, and **2 concurrent requests**. Both caps are valued at catalog list prices and renew monthly; reaching either cap pauses Caveman's built-in AI work until reset.
 
 - **AI credits remaining** and **AI credits used** show your balance. In-flight requests reserve credits until their cost is known.
 - Caveman uses Luna for routine work and Sol for complex tasks.

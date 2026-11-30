@@ -78,7 +78,7 @@ Three ways to get a key:
 
 ## Pricing and Free limits
 
-Firecracker sandboxes are billed pay-as-you-go only while awake:
+Firecracker sandbox compute (CPU and RAM) is billed pay-as-you-go only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
 
 | Resource | Rate |
 | --- | --- |
@@ -86,7 +86,7 @@ Firecracker sandboxes are billed pay-as-you-go only while awake:
 | **Awake RAM** | \$0.0025 / GiB-hour |
 | **Paused RAM** | \$0 |
 | **Disk and network egress** | \$0 |
-| **Snapshots** | \$0.0002 / GiB-hour (about \$0.146 / GiB-month) |
+| **Snapshots** | \$0.0002 / GiB-hour while stored (about \$0.146 / GiB-month) |
 | **Hosted Agent Harness** | \$0.08 / session-hour |
 | **Persistent Drives** | \$0.05 / GB-month |
 
