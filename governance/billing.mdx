@@ -1,41 +1,88 @@
 ---
 title: "Caveman Cloud billing: plans, usage pricing, and limits"
 sidebarTitle: "Billing"
-description: "How Caveman Cloud bills: Free, Team, and Enterprise plans, free monthly allowances, graduated usage tiers, Firecracker sandbox and Drive pricing, Caveman Code plans, credit top-ups, and billing limits."
+description: "How Caveman Cloud bills: Hobby, Pro, Scale, Business, and Enterprise plans with unlimited seats, self-serve scale-out packs, Firecracker sandbox, harness, and Drive rates, Caveman Code plans, credit top-ups, and spend caps."
 ---
 
-Caveman Cloud bills for usage of its own products, not for seats or for your BYOK model traffic. Each metered product has a free monthly allowance, graduated prices past it, and an optional billing limit so you never pay more than you choose. Manage everything on the **Billing** page.
+Caveman Cloud includes unlimited seats on every workspace plan and charges the same pay-as-you-go metered rates across all tiers. Paid plans include monthly universal credits that cover Firecracker sandboxes, the hosted agent harness, Persistent Drives, and LLM gateway usage, with spend caps so you never pay more than you choose. Manage plans, packs, credits, and limits on the **Billing** page.
 
 <Note>
-  Your model provider bill (OpenAI, Anthropic, Google, and others) is separate and paid to the provider when you use your own keys (BYOK). Control that spend with [Budgets](/governance/budgets) and [per-key limits](/governance/api-keys#per-key-limits). When you pay through a Caveman Cloud credit balance, model tokens pass through at provider list price with zero markup.
+  Your model provider bill (OpenAI, Anthropic, Google, and others) is separate and paid to the provider when you use your own keys (BYOK). Control that spend with [Budgets](/governance/budgets) and [per-key limits](/governance/api-keys#per-key-limits). When you pay through a Caveman Cloud credit balance, model tokens pass through at provider list price with 0% markup.
 </Note>
 
 ## Plans
 
-| Plan | Price | Card required | Usage and included allowance |
-| --- | --- | --- | --- |
-| **Free** | \$0 | No | Includes free monthly allowances across Cloud products, 1 kept sandbox up to `2x8` (8 GiB awake RAM), and \$1/month AI allowance. Each product stops at its free allowance until the month resets. |
-| **Team** | \$300 / month | Yes | Includes \$150/month usage across Cloud products starting December 2026 (existing plans started before December 2026 keep \$300/month included through November 2026). Usage beyond the included allowance is billed monthly on graduated tiers up to the billing limits you set. |
-| **Enterprise** | Contract | No | Billed by contract. The Billing page shows usage only. |
+Every Caveman Cloud workspace plan includes **unlimited seats**. Usage allowances reset on the first of each month, UTC.
 
-There is no per-seat charge. Usage resets on the first of each month, UTC.
+| Plan | Monthly price | Included credits / compute | Spend cap & payment fees | Key capabilities |
+| --- | --- | --- | --- | --- |
+| **Hobby** | \$0 / month | \$1/mo Caveman AI + **30 hours/mo** of `2x4` Firecracker sandboxes (recurring monthly) | Hard Spend Cap ON; **5.5% + \$0.30** card fee | Unlimited seats, no card required |
+| **Pro** | \$25 / month | **\$15 / month** universal credits | Spend Cap ON by default (1-click toggle off + daily loop cap); **4.5% + \$0.30** card fee | Unlimited seats, PR previews & custom domains |
+| **Scale** | \$300 / month | **\$150 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, RBAC, governance, audit logs, auto-canary |
+| **Business** | \$750 / month | **\$300 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, SSO (OIDC/SAML), ZDR SLA, Warm Snapshot Pools (`<200ms`) |
+| **Enterprise** | Custom | Custom | PO / Net-30 invoicing, 0% ACH | Unlimited seats, 1,000+ concurrent sandboxes, SCIM, BYOC VPC, HIPAA BAA, custom SLA |
+
+### Plan limits and allowances
+
+| Limit | Hobby (\$0) | Pro (\$25/mo) | Scale (\$300/mo) | Business (\$750/mo) | Enterprise (Custom) |
+| --- | --- | --- | --- | --- | --- |
+| **Seats** | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited |
+| **Concurrent sandboxes** | 3 (up to 24 GiB awake) | 20 (up to 160 GiB awake) | 100 (up to 800 GiB awake) | 300 (up to 2.4 TiB awake) | 1,000+ |
+| **Sandbox start rate** | 10/min (1,000/mo) | 30 → 120/min dynamic ramp (unlimited/mo) | 120 → 600/min dynamic ramp | 300 → 1,500/min dynamic ramp | Custom |
+| **Max awake session** | 1 hour (auto-pauses on idle) | 24 hours | Unlimited (idle auto-pause only) | Unlimited (idle auto-pause only) | Unlimited |
+| **Max sandbox shape** | Up to `2x8` | Up to `8x32` | Up to `16x64` | Up to `16x64+` | Custom |
+| **Kept sandboxes** | 3 (auto-archived after 7d idle) | 25 | 100 | 300 | Custom |
+| **Concurrent hosted harness runs** | 2 | 25 (excess queues cleanly) | 100 | 400 | Custom |
+| **Traces / month (retention)** | 25k (7d) | 150k (30d) | 1M (90d) | 5M (1 yr) | Custom |
+| **Routing decisions / month** | 10k | 250k | 2M | 10M | Custom |
+| **Free BYOK proxy requests / month** | 100k | 1M | 10M | Unlimited | Unlimited |
+
+## Self-serve scale-out packs
+
+Bolt extra capacity or retention onto **Pro**, **Scale**, or **Business** in one click without changing tiers:
+
+| Pack | Price | What it adds |
+| --- | --- | --- |
+| **Concurrency Pack** | **+\$50 / month** | `+25` concurrent sandboxes (`+200 GiB` awake), `+30/min` base start rate, `+25` kept sandboxes, `+25` concurrent hosted harness runs |
+| **Extended Retention Add-On** | **+\$0.50 / GB-month** | Extend trace and eval retention windows without upgrading tiers |
+
+Add or remove packs on the **Billing** page at any time.
+
+## Sandboxes, agent harness, and Drives
+
+Firecracker sandboxes, the hosted agent harness, and Persistent Drives share the same metered rates across all plans, drawn from included universal credits or pay-as-you-go:
+
+| Resource | Rate | Notes |
+| --- | --- | --- |
+| **Awake sandbox CPU** | \$0.01 / vCPU-hour | Billed only while the VM is awake |
+| **Awake sandbox RAM** | \$0.0025 / GiB-hour | Billed only while the VM is awake |
+| **Paused sandbox RAM** | \$0 | Idle sandboxes auto-pause cleanly and preserve disk state |
+| **Sandbox disk and network egress** | \$0 | Included |
+| **Sandbox snapshots** | \$0.0002 / GiB-hour | Billed while stored (approximately \$0.146 / GiB-month) |
+| **Hosted Agent Harness** | \$0.08 / hour | Runs outside the microVM so the VM sleeps during LLM waits |
+| **Persistent Drives** | \$0.05 / GB-month | Versioned storage shared across agents and people |
+
+Example awake sandbox hourly rates:
+
+| Shape | vCPU / RAM | Awake hourly rate |
+| --- | --- | --- |
+| `2x4` | 2 vCPU / 4 GiB | \$0.03 / hour |
+| `2x8` | 2 vCPU / 8 GiB | \$0.04 / hour |
+| `4x16` | 4 vCPU / 16 GiB | \$0.08 / hour |
+| `8x32` | 8 vCPU / 32 GiB | \$0.16 / hour |
+| `16x64` | 16 vCPU / 64 GiB | \$0.32 / hour |
+
+On **Hobby** (\$0/mo), Cloud workspaces include **30 hours/mo** of `2x4` Firecracker sandboxes (recurring monthly), up to **3 concurrent sandboxes** (`24 GiB` awake), **3 kept sandboxes** (auto-archived after 7d idle), `10/min` starts (`1,000/mo`), `1 hour` max awake session, and max shape `2x8`. Paid workspaces raise these ceilings and can bolt on **Concurrency Packs** (+\$50/mo each).
 
 ## Metered products
 
-| Product | Unit | Free each month |
-| --- | --- | --- |
-| **LLM observability** | Event | 25,000 events |
-| **Agent runs** | Minute | 120 minutes |
-| **Routing** | Decision | 10,000 decisions |
-| **Compression models** | Input token | 5M tokens (`cave-trim`), 1M tokens (`cave-compact`) |
-
-Events, agent runs, and routing use graduated pricing past their free monthly allowance: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price. For `cave-trim` and `cave-compact`, the 5M and 1M monthly input-token allowances are included free each month; usage beyond those allowances is billed through your Caveman credit balance or Team usage.
+Observability traces (events), agent runs, and routing decisions use graduated pricing past each plan's monthly included allowance: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price. Compression models (`cave-trim` and `cave-compact`) include 5M and 1M monthly input tokens free before drawing on credits.
 
 <AccordionGroup>
   <Accordion title="LLM observability (per event)">
     | Events per month | Price per event |
     | --- | --- |
-    | First 25,000 | Free |
+    | First 25,000 (Hobby allowance) | Free |
     | 25,001 to 150,000 | \$0.00035 |
     | 150,001 to 250,000 | \$0.000175 |
     | 250,001 to 500,000 | \$0.0001 |
@@ -57,7 +104,7 @@ Events, agent runs, and routing use graduated pricing past their free monthly al
   <Accordion title="Routing (per decision)">
     | Decisions per month | Price per decision |
     | --- | --- |
-    | First 10,000 | Free |
+    | First 10,000 (Hobby allowance) | Free |
     | 10,001 to 2,000,000 | \$0.001 |
     | 2,000,001 to 10,000,000 | \$0.0006 |
     | 10,000,001 to 50,000,000 | \$0.0004 |
@@ -67,105 +114,63 @@ Events, agent runs, and routing use graduated pricing past their free monthly al
 
 The Billing page always shows the current tier table for each product, so treat it as the source of truth if these figures change.
 
-## Sandboxes, agent harness, and Drives
-
-Firecracker sandboxes, the hosted agent harness, and Persistent Drives are billed pay-as-you-go:
-
-| Resource | Rate | Notes |
-| --- | --- | --- |
-| **Awake sandbox CPU** | \$0.01 / vCPU-hour | Billed only while the VM is awake |
-| **Awake sandbox RAM** | \$0.0025 / GiB-hour | Billed only while the VM is awake |
-| **Paused sandbox RAM** | \$0 | Idle sandboxes pause automatically and preserve disk state |
-| **Sandbox disk and network egress** | \$0 | Included |
-| **Sandbox snapshots** | \$0.0002 / GiB-hour | Billed while stored (approximately \$0.146 / GiB-month) |
-| **Hosted Agent Harness** | \$0.08 / session-hour | Active session compute only; parked sessions cost \$0 |
-| **Persistent Drives** | \$0.05 / GB-month | Versioned storage shared across agents and people |
-
-Example awake sandbox hourly rates:
-
-| Shape | vCPU / RAM | Awake hourly rate |
-| --- | --- | --- |
-| `2x4` | 2 vCPU / 4 GiB | \$0.03 / hour |
-| `2x8` | 2 vCPU / 8 GiB | \$0.04 / hour |
-| `4x16` | 4 vCPU / 16 GiB | \$0.08 / hour |
-| `8x32` | 8 vCPU / 32 GiB | \$0.16 / hour |
-| `16x64` | 16 vCPU / 64 GiB | \$0.32 / hour |
-
-On the **Free** plan, Cloud sandboxes are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM).
-
 ## Caveman Code plans
 
-Caveman Code works locally for free with your own provider subscriptions or API keys. Hosted Caveman Code plans add monthly included usage across models, Cloud computers, and Drives:
+Caveman Code works locally for free with your own provider subscriptions or API keys. Individual Caveman Code subscriptions add monthly credits, persistent Cloud computers, and included Drive storage:
 
-| Plan | Monthly | Annual (20% off) | Included usage | Notes |
+| Plan | Monthly | Annual (20% off) | Included credits | Cloud computers & Drives |
 | --- | --- | --- | --- | --- |
-| **Free** | \$0 | \$0 | Free allowance | Unlimited on your own subscriptions/keys; 30 free Caveman requests/day; 1 kept sandbox up to `2x8` (8 GiB awake RAM) |
-| **Pro** | \$20 / month | \$192 / year | \$14 (`1x`) | Paid hosted models, Cloud computers, and Drives |
-| **Go** | \$60 / month | \$576 / year | \$42 (`3x`) | 3x Pro included usage |
-| **Max** | \$100 / month | \$960 / year | \$70 (`5x`) | 5x Pro included usage |
-| **Max 20** | \$200 / month | \$1,920 / year | \$140 (`10x`) | 10x Pro included usage |
+| **Free** | \$0 | \$0 | Free allowance | 30 req/day, 1 kept `2x8` computer (8 GiB awake), 1 GB Drive |
+| **Pro** | \$20 / month | \$192 / year | \$14 / month | 10 kept up to `4x16`, 10 GB Drive |
+| **Pro \$60** | \$60 / month | \$576 / year | \$42 / month | 20 kept up to `8x32`, 25 GB Drive |
+| **Max \$100** | \$100 / month | \$960 / year | \$70 / month | 30 kept up to `16x64`, 50 GB Drive |
+| **Max \$200** | \$200 / month | \$1,920 / year | \$140 / month | 40 kept up to `16x64`, 100 GB Drive |
 
-## Credit top-ups
+## Credit top-ups and LLM Gateway fees
 
 Pay-as-you-go credit top-ups fund model calls, Firecracker sandboxes, the hosted agent harness, and Persistent Drives from one organization balance:
 
-- **Token markup**: 0% markup on model token prices (billed at provider list price).
-- **Card processing fee**: **5.5% + \$0.30** per credit top-up (\$10 minimum purchase).
-- **BYOK priority**: On keys using `byok_then_credits` (or `byok`), your own connected provider keys pay first with zero fee wherever connected. Keys set to `credits` spend your organization credit balance directly.
+- **Token markup**: **0%** markup on model token prices across all plans (billed at provider list price).
+- **Card processing fees**: **5.5% + \$0.30** on Hobby (and individual Code top-ups), **4.5% + \$0.30** on Pro (\$10 minimum purchase).
+- **ACH bank top-ups**: **0% fee** on **Scale** and **Business** for top-ups of **\$500+**.
+- **BYOK proxy requests**: 100k/mo free on Hobby, 1M/mo on Pro, 10M/mo on Scale, and Unlimited on Business and Enterprise. On keys using `byok_then_credits` (or `byok`), your own connected provider keys pay first with zero markup wherever connected.
 
 See [Credits & Models](/guides/credits-and-models) for CLI commands, auto-reload, and per-key payment policies.
 
-## Read your usage
+## Spend caps and billing limits
 
-On Team, the top of the page shows:
+Spend caps keep usage predictable on every workspace:
 
-- **This month**: charges so far in the current period, alongside your included usage.
-- **Projected**: this month's usage carried to month end at the same pace, priced on each product's tiers.
-
-Each product card shows usage against its free allowance, this month's and projected charges, its billing limit, and its tier table.
-
-## Set billing limits
-
-A billing limit is a dollar ceiling per product for the month.
+- **Hobby (\$0/mo)**: **Hard Spend Cap ON** so you are never charged unexpectedly.
+- **Pro (\$25/mo)**: **Spend Cap ON by default** with a 1-click toggle off and a daily loop cap to stop runaway agent loops.
+- **Scale, Business, and Enterprise**: configurable per-product dollar ceilings and budget alerts.
 
 <Steps>
   <Step title="Open Billing">
-    Find the product card you want to cap.
+    Open the **Billing** page to view this month's charges, projected spend, and current caps.
   </Step>
-  <Step title="Edit the billing limit">
-    Enter a dollar amount, or choose no limit. Agent runs start with a default limit of \$150.
+  <Step title="Adjust your spend cap or product limit">
+    Toggle the workspace spend cap, configure your daily loop cap, or set a dollar ceiling on a specific product card.
   </Step>
   <Step title="Save">
-    Save the limit. The card shows the new ceiling immediately.
+    Save the limit. The Billing page reflects the new ceiling immediately.
   </Step>
 </Steps>
 
-When a product reaches its limit, that product pauses until the period resets: **Recording paused** for LLM observability, **New runs paused** for agent runs. Raise the limit to resume sooner. On the Free plan, each product stops at its free allowance.
+When a product reaches its billing limit, recording or new runs pause until the period resets or you raise the ceiling. Your BYOK gateway traffic continues forwarding to your model providers unchanged.
 
 <Warning>
   Pausing observability means new traffic is not recorded, which also affects spend reports and savings evidence for that period. Set observability limits with headroom.
 </Warning>
 
-## Packages
-
-Packages add governance and identity features on top of your plan.
-
-| Package | Price | Adds |
-| --- | --- | --- |
-| **Boost** | \$250 / month | Project access control, audit log export |
-| **Scale** | \$750 / month | Everything in Boost, plus SSO (OIDC and SAML), Require SSO, IdP group mappings |
-| **Enterprise** | Contract | Everything in Scale, plus SCIM provisioning |
-
-Add or remove Boost and Scale on the Billing page. If you remove a package, controls you already configured stay in place, but you cannot create new ones that need the package. For Enterprise, contact Caveman from the Billing page.
-
 ## Your included AI
 
-On the **Free** plan, Caveman's built-in AI features and free gateway allowance are capped at **\$1/month per user** (personal balance shared across Free workspaces) and **\$1/month per Free organization**, with rate limits of **20 requests/min**, **500k tokens/min**, and **2 concurrent requests**. Both caps are valued at catalog list prices and renew monthly; reaching either cap pauses Caveman's built-in AI work until reset.
+On **Hobby** (\$0/mo), Caveman's built-in AI features include **\$1/month** per user and per Hobby workspace (with rate limits of 20 requests/min, 500k tokens/min, and 2 concurrent requests), alongside **30 hours/mo** of `2x4` Firecracker sandboxes recurring monthly. Paid plans include universal credits (\$15/mo on Pro, \$150/mo on Scale, \$300/mo on Business) and higher built-in AI limits.
 
 - **AI credits remaining** and **AI credits used** show your balance. In-flight requests reserve credits until their cost is known.
 - Caveman uses Luna for routine work and Sol for complex tasks.
-- When credits run out, Caveman's AI work pauses. Your own application traffic is unaffected and keeps using your provider billing.
+- When credits run out, Caveman's built-in AI work pauses. Your own application traffic continues on your provider keys.
 
 ## Who can manage billing
 
-Owners, Admins, and Billing contacts can read billing. Only **Owners** and **Billing** contacts can add a card, open **Manage billing**, set limits, or change packages. If a payment fails, the Billing page shows a past-due notice while the charge is retried; update the card in **Manage billing** before the subscription cancels.
+Owners, Admins, and Billing contacts can read billing. Only **Owners** and **Billing** contacts can add a card, set up ACH top-ups, open **Manage billing**, toggle spend caps, set limits, or add scale-out packs. If a payment fails, the Billing page shows a past-due notice while the charge is retried; update the payment method in **Manage billing** before the subscription cancels.

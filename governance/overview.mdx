@@ -14,7 +14,7 @@ Keep these separate. They are configured in different places and answer differen
 | --- | --- | --- |
 | **What it is** | What your traffic costs at model providers (OpenAI, Anthropic, Google, and so on) | What you pay Caveman for its own products: observability events, agent runs, routing decisions, Firecracker sandboxes, hosted agent harness, and Drives |
 | **Where you control it** | **Governance → Budgets**, per-key limits, spend-rate quotas | **Billing**, with a limit per product |
-| **How it is priced** | Provider-reported tokens times public catalog list prices | Free monthly allowances, the Team plan (\$300/month), graduated tiers, and pay-as-you-go sandbox, harness, and Drive rates |
+| **How it is priced** | Provider-reported tokens times public catalog list prices | Unlimited seats across Hobby (\$0/mo), Pro (\$25/mo), Scale (\$300/mo), Business (\$750/mo), and Enterprise, plus self-serve scale-out packs and shared metered sandbox, harness, and Drive rates |
 | **Who you pay** | Your provider, on your provider's invoice | Caveman |
 
 <Note>
@@ -47,7 +47,7 @@ Caveman Cloud has five organization roles. This table shows the governance and f
 | Invite members, assign roles, bind keys to a person | ✓ | ✓ |  |  |  |
 | Configure SSO | ✓ |  |  |  |  |
 | Read billing and per-person spend | ✓ | ✓ |  |  | ✓ |
-| Add a card, set billing limits, change packages | ✓ |  |  |  | ✓ |
+| Add a card, set billing limits, manage scale-out packs | ✓ |  |  |  | ✓ |
 | Read the audit log | ✓ | ✓ |  |  |  |
 
 <Tip>
@@ -96,7 +96,7 @@ Credential lifecycle, identity administration, and consent changes are human-onl
   </Card>
 
   <Card title="Billing" icon="credit-card" href="/governance/billing">
-    Understand plans, metered products, packages, and billing limits.
+    Understand plans, universal credits, scale-out packs, metered rates, and spend caps.
   </Card>
 
   <Card title="Import Gateway Config" icon="file-import" href="/governance/import-gateway-config">

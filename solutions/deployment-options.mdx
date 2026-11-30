@@ -15,7 +15,7 @@ Caveman Cloud offers three deployment shapes: fully hosted by Caveman, a custome
 | **Who holds provider keys** | Stored keys sealed under Cloud KMS; per-request `x-cave-upstream-key` also supported | Stored keys off by default; operator enables if desired. Per-request keys supported | Same as customer-owned |
 | **KMS** | Google Cloud KMS | Your KMS (AWS KMS or GCP Cloud KMS) | Your KMS |
 | **Object store** | GCS | Your S3 or GCS | Your S3-compatible store |
-| **Training data sharing** | Tier-conditioned (Free may not opt out; Enterprise cannot turn on) | Locked off for Enterprise and customer installs | Locked off |
+| **Training data sharing** | Tier-conditioned (Hobby may not opt out; Pro/Scale/Business off by default; Enterprise cannot turn on) | Locked off for Enterprise and customer installs | Locked off |
 | **Backups** | Cloud SQL 30 days, Valkey 30 days, ClickHouse Cloud 7 days, portable export 30 days | Your responsibility; Terraform provisions daily backups to your buckets | Your responsibility |
 | **Network** | Cloudflare reverse proxy; no EU-only processing claim | Your VPC, your ingress, your WAF | Your network |
 | **Signed image release** | Yes | Yes | Yes |
@@ -30,7 +30,7 @@ Hosted Caveman Cloud is the fastest path to value. You create a project, generat
 - Request and response bodies are kept by default, redacted and envelope-encrypted under AES-256-GCM with a per-object data key wrapped by Cloud KMS.
 - Switch **Raw payload storage** off in **Governance > Data** to keep metadata only.
 - Any request can send `x-cave-retention: metadata` or `x-cave-retention: zdr` to override retention for that call.
-- Enterprise traffic is never used to train Caveman's models. Free and Team plans have tier-conditioned defaults.
+- Enterprise traffic is never used to train Caveman's models. Hobby and paid workspace plans have tier-conditioned defaults, and Business includes a ZDR SLA.
 
 ### Subprocessors
 
