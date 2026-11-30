@@ -1,0 +1,36 @@
+---
+title: "Caveman Code Cloud Computers and Sync"
+sidebarTitle: "Cloud Computers"
+description: "Run Caveman Code sessions on persistent Firecracker computers hosted by Caveman Cloud, keeping provider keys and GitHub logins outside the VM."
+---
+
+Cloud computers let a Caveman Code session run on an isolated Firecracker microVM hosted by Caveman Cloud, so long builds, test suites, and background tasks continue even after you close your laptop.
+
+Looking to script bare Firecracker sandboxes directly from the CLI or SDKs? See [Sandboxes Overview](/sandboxes/overview).
+
+## Zero-credential boundary
+
+Your provider API keys and GitHub logins never enter a Cloud computer:
+
+- All model requests flow through the Caveman Cloud relay, which attaches credentials per request outside the VM.
+- Git pushes route through the git proxy and are restricted to `caveman/*` branches, so a computer never holds a personal GitHub token or pushes directly to protected branches.
+- A runtime inside a computer can never widen what it may read or write; only a human action widens permissions.
+
+## Automatic sleep and journal resume
+
+- **Personal scope.** A personal hosted Code computer belongs to one person and one project. Synced interactive chats stay scoped to that person's devices.
+- **Zero cost while paused.** Idle computers pause automatically and preserve their disk state so you pay nothing while asleep.
+- **Single-owner journal.** Every chat has one append-only journal. Reopening a thread on Desktop, Web, or Mobile wakes the computer and resumes cleanly from its event log.
+
+## Manage personal workspaces from `cvm`
+
+Inspect or archive your personal Cloud Code workspaces from the `cvm` CLI (uses your human sign-in; agent keys are refused):
+
+```bash
+cvm human code computers
+cvm human code runtimes
+cvm human code workspace WORKSPACE_UUID
+cvm human code archive WORKSPACE_UUID --yes
+```
+
+Archiving a workspace requires `--yes`, terminates active sessions, and removes the workspace's computer when no other active workspace uses it.

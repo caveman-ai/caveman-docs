@@ -1,188 +1,147 @@
 ---
-title: "Build and run evals on your workloads"
-sidebarTitle: "Evals"
-description: "Create datasets, evaluators, and workbenches to grade your workload outputs. Run comparisons, interpret verdicts, and gate CI on complete quality evidence."
+title: "Evals and CI Gates: Prove Quality Before Shipping"
+sidebarTitle: "Evals & CI Gates"
+description: "Define one-file *.eval.json suites, run and compare baselines locally or in any CI system with cvm evals ci, and calibrate datasets and AI judges."
 ---
 
-Caveman Cloud gives you a complete evaluation surface to prove quality before you change production policy. You build reusable datasets, bind evaluators and targets into workbenches, run frozen comparisons, and read paired verdicts. This guide walks through creating your first eval from real traffic, running it, and using the result in CI.
+Caveman Cloud lets you define an entire evaluation suite in one portable JSON file (`*.eval.json`) and gate pull requests in GitHub Actions, GitLab CI, Buildkite, Jenkins, or locally against a saved baseline. For team-wide suites, you can also store reusable datasets, evaluators, workbenches, and live quality monitors in the Cloud library.
 
-## Choose the right evaluation shape
-
-Caveman Cloud supports four evaluation patterns. Pick the one that matches what you need to prove.
-
-| Need | Surface | What it proves |
-| --- | --- | --- |
-| Grade recorded outputs against fixed expectations | Strict suite and fixture baseline | Quality of those supplied outputs |
-| Compare prompts, models, HTTP targets, or recorded outputs | Evals workbench | Quality on the frozen dataset and target configuration |
-| Test ordered tools, state changes, or conversations | Scenarios | Behavior of the configured execution adapter |
-| Qualify a judge or monitor | Quality controls | Independent calibration on the specified population |
-
-<Note>
-  Optimizer experiments are a different lifecycle: they use evidence to evaluate an optimization. Creating an evaluation workbench does not publish a runtime policy.
-</Note>
-
-## Build a reusable dataset
-
-Open **Evals → Library** in the console, or discover the `datasets.create` operation with the Cloud CLI.
-
-A dataset has columns for input, expected output, and metadata. Rows carry stable `row_key` identities. Preserve trace IDs or fixture source references so you can trace a row back to the traffic that produced it. Label synthetic cases separately from real traffic. A trace draft contains observations, not independently correct answers, so supply expectations from your task contract or review process.
-
-<Steps>
-  <Step title="Discover the create schema">
-    ```bash
-    cvm tools describe datasets.create
-    ```
-  </Step>
-  <Step title="Build a manifest">
-    A manifest contains `schema_version: 1`, `kind: "datasets"`, and `spec` matching the discovered create input.
-
-    ```json
-    {
-      "schema_version": 1,
-      "kind": "datasets",
-      "spec": {
-        "name": "support-reply-v1",
-        "columns": [
-          {"name": "ticket_id", "type": "string"},
-          {"name": "customer_message", "type": "string"},
-          {"name": "expected_tone", "type": "string"},
-          {"name": "must_include", "type": "string"}
-        ],
-        "rows": []
-      }
-    }
-    ```
-  </Step>
-  <Step title="Import rows">
-    Use `--rows rows.jsonl` to import rows into a manifest with empty `document.rows`. Each JSONL line must carry its explicit row identity.
-
-    ```bash
-    cvm datasets validate --file dataset.json
-    cvm datasets push --file dataset.json
-    cvm datasets push --file dataset.json --rows rows.jsonl
-    ```
-  </Step>
-  <Step title="Save the returned manifest and revision">
-    For updates, pull the current version, edit, validate, diff, then push again. A stale revision rejects the write.
-
-    ```bash
-    cvm datasets pull DATASET_UUID --out dataset.json
-    ```
-  </Step>
-</Steps>
-
-<Warning>
-  Captured payload access remains permission and retention controlled. Missing payloads cannot be recovered from token counts or trace metadata. Keep secrets and sensitive captures out of source control.
-</Warning>
-
-## Save evaluators and bind targets
-
-Create reusable evaluators in **Evals → Library**, or use `evaluators.create`. Start with deterministic constraints: exact expected answers, output schema, forbidden content, ordered tools. A model judge needs an explicit rubric and independent examples of correct and incorrect behavior. Saved configuration is not qualification.
-
-Use `evals.create` to bind datasets, target definitions, evaluator references or inline graders, input mappings, and run settings.
-
-<Steps>
-  <Step title="Discover schemas before writing nested documents">
-    ```bash
-    cvm tools describe evaluators.create
-    cvm tools describe evals.create
-    ```
-  </Step>
-  <Step title="Push the evaluator">
-    ```bash
-    cvm evaluators push --file evaluator.json
-    ```
-  </Step>
-  <Step title="Push the workbench">
-    ```bash
-    cvm evals push --file workbench.json
-    ```
-  </Step>
-  <Step title="List targets for the workbench">
-    ```bash
-    cvm targets list WORKBENCH_UUID
-    ```
-  </Step>
-</Steps>
-
-Target types have different prerequisites:
-
-- **HTTP target**: requires a reachable authorized endpoint.
-- **Recorded-output target**: grades stored values and does not invoke live agent code.
-- **Provider target**: needs configured credentials and supported models. Missing access is a failed prerequisite.
-
-## Run, inspect, and compare
-
-Submit a run, wait for completion, and read the result.
+## Quickstart: one-file evals (`*.eval.json`)
 
 ```bash
-cvm evals run WORKBENCH_UUID --idempotency-key REQUEST_KEY --wait
-cvm evals wait WORKBENCH_UUID RUN_UUID
-cvm evals result WORKBENCH_UUID RUN_UUID
+cvm evals init                                             # writes example.eval.json
+cvm evals validate example.eval.json                       # validates schema + project names
+cvm evals run example.eval.json --set-baseline-on-pass     # runs and saves baseline
+cvm evals ci evals/*.eval.json                             # gates a PR against that baseline
 ```
 
-Use the same idempotency key only for an identical retry. Save the accepted run ID; waiting can reconnect without submitting another paid job. `--timeout` bounds one request and `--wait-timeout` bounds polling. Interrupting the waiter does not cancel remote work. Cancellation is an explicit `evals.cancel` operation.
+### Example `support.eval.json`
 
-### Read the verdict
+Matches schema `https://caveman.so/schemas/eval-file.schema.json`:
 
-A judgment is one criterion answered on one unit. It carries a verdict, confidence, the grader that produced it, failing steps by reference, and its cost basis. The ultimate verdict on a change comes from the statistics kernel over paired cases: **Ship**, **Don't ship**, or **Need more data**.
+```json
+{
+  "name": "support-answers",
+  "dataset": {
+    "cases": [
+      {
+        "id": "refund",
+        "input": { "question": "How do I get a refund?" },
+        "expected": "Within 30 days.",
+        "tags": ["billing"]
+      }
+    ]
+  },
+  "task": { "command": ["node", "answer.mjs"] },
+  "criteria": [
+    "Grounded",
+    { "type": "contains", "fragments": ["30 days"] },
+    { "judge": { "question": "Is the answer polite?", "pass": "Courteous", "fail": "Curt or rude" } }
+  ],
+  "trials": 3,
+  "gate": { "baseline": "saved", "policy": "strict" },
+  "budget_usd": 2
+}
+```
 
-In CI, the three verdicts map to: **Pass**, **Regress**, or **Need more data**.
+How each field works:
 
-### CLI exit codes for CI
+- **`name`**: ties runs to one experiment and dataset so baselines line up across commits.
+- **`dataset`**: inline `cases` in the file, or `{"name": "Support tickets", "version": 3}` referencing a saved project dataset.
+- **`task`**:
+  - `{"command": [...]}` executes directly (no shell) per case and trial, passing case input JSON on stdin and reading stdout. Supports `retries` (default `2`), `timeout_seconds` (default `120`), and `concurrency` (default `4`).
+  - `{"recorded": "output"}` grades outputs already stored in a dataset column.
+  - `{"kind": "model" | "prompt" | "http", "config": {...}}` executes a target managed by Caveman.
+- **`criteria`**: a library criterion name (`"Grounded"`), a deterministic grader (`{"type": "contains", ...}`; run `cvm criteria catalog` to list all types), or an inline rubric `judge`.
+- **`gate`**:
+  - **`strict`**: fails if any criterion regresses on any case. Decides cleanly on small suites.
+  - **`statistical`**: decides on paired confidence intervals (needs roughly 30+ cases; exits `6` when more data is required).
+- **`budget_usd`**: hard spend cap for the run. Required when running with a CI project key or over multiple trials.
+
+### Useful flags on `cvm evals validate` and `cvm evals run`
+
+```bash
+cvm evals validate evals/*.eval.json --offline             # schema-only check, no sign-in needed
+cvm evals run support.eval.json --dry-run                  # runs local command task, sends nothing
+cvm evals run support.eval.json --first 5                  # fast partial check (never becomes baseline)
+cvm evals run support.eval.json --sample 10 --seed 42      # seeded partial sample
+cvm evals run support.eval.json --junit-out junit.xml      # JUnit XML report for CI test tabs
+```
+
+Export a failing production agent session directly into a starter eval file:
+
+```bash
+cvm sessions to-eval SESSION_ID --out evals/regression.eval.json
+```
+
+## Gate pull requests in any CI system
+
+### Option A: Run eval files directly
+
+```bash
+export CAVE_TOKEN="cave_live_..."      # project key with eval:ci scope and daily budget cap
+export CAVE_PROJECT_ID="PROJECT_UUID"
+cvm evals ci evals/*.eval.json --junit-out reports/evals-junit.xml
+```
+
+`cvm evals ci` automatically captures commit SHA, branch, and PR number from GitHub Actions, GitLab CI, Buildkite, or Jenkins environment variables. Pass `--advisory` to record verdicts without failing the CI job.
+
+### Option B: Wrap an existing test command
+
+```bash
+cvm evals ci --suite evals --junit 'reports/junit*.xml' -- npm test
+```
+
+Starts a CI run, injects a spend-capped gateway key (`CAVE_API_KEY`, `CAVE_GATEWAY_URL`, `CAVE_CI_RUN_ID`) into your test command, uploads matching JUnit XML files, waits for the verdict against the base branch, and prints the decision. Add `--max-quality-drop-pp N`, `--max-cost-increase-pct N`, or `--max-usd N` to enforce tighter limits.
+
+### Exit codes for CI
 
 | Exit code | Meaning |
 | --- | --- |
-| 0 | Passing quality after a wait |
-| 5 | Failed quality |
-| 6 | Incomplete evidence or a wait timeout |
+| `0` | Passed, or no gate configured |
+| `2` | Invalid eval file or CLI usage |
+| `4` | Refused (for example, CI key daily budget cap reached) |
+| `5` | Eval gate or comparison failed (quality regression) |
+| `6` | No verdict: more data needed, runs not comparable, or timeout |
 
-A queued or completed job alone is not a pass. For CI, preserve the command's exit status and archive the JSON result.
-
-### Compare compatible runs
+Wait on any running evaluation asynchronously:
 
 ```bash
+cvm evals watch RUN_ID --timeout 600
+```
+
+## Reusable library datasets, evaluators, and workbenches
+
+For shared team datasets and multi-target workbenches, discover schemas live and manage manifests with `cvm`:
+
+```bash
+cvm tools describe datasets.create
+cvm datasets validate --file dataset.json
+cvm datasets push --file dataset.json --rows rows.jsonl
+cvm datasets pull DATASET_UUID --out dataset.json
+
+cvm evaluators push --file evaluator.json
+cvm evals push --file workbench.json
+cvm evals run WORKBENCH_UUID --idempotency-key REQUEST_KEY --wait
 cvm evals compare WORKBENCH_UUID BASELINE_RUN_UUID CANDIDATE_RUN_UUID
 ```
 
-Use distinct runs over compatible frozen rows, graders, and target definitions. The comparison reports paired sample count, exclusions, sample floor, confidence or uncertainty, quality regressions, latency, and cost basis. Missing cost remains unknown; a lower token count is not verified savings. Insufficient or confounded comparisons do not establish a winner. Changing cases or grading rules requires a new baseline.
+Changing dataset cases or criteria requires establishing a new baseline (`cvm evals set_baseline --workbench-id ID --run-id ID`).
 
-## Strict suites and CI checks on pull requests
+## Judge qualification and live monitors
 
-Strict suites have named cases with inline `fixture` objects containing `candidate` and `reference`, plus supported graders. Their baseline grades recorded outputs.
+Model judges must never grade their own model family and must pass independent A/A consistency and planted-regression self-checks before governing rollouts. Read [Decision Models & Judges](/guides/decision-models) to connect a dedicated judge or configure cross-family keys.
 
-```bash
-cvm tools describe evals.add_case
-cvm evals create_suite --file suite.json
-cvm evals add_case --file case.json
-cvm evals list_cases SUITE_UUID
-cvm evals run_baseline SUITE_UUID
-```
-
-Read the returned experiment with `experiments.get` and `experiments.results`. `replace_cases` replaces the whole population; keep every intended case in that request. A new suite version needs a compatible baseline.
-
-<Note>
-  Neither fixture baselines nor ordinary workbench results grant S3 approval or certify production savings. They are quality evidence, not rollout authorization.
-</Note>
-
-## Qualify a judge and monitor live traffic
-
-A saved evaluator, a passing run, and an active monitor represent different evidence and authority.
-
-### Qualify an evaluator
-
-Open **Evals → Qualification**, or inspect `qualifications.sets` and `evaluators.calibrate` through operation discovery. Select an independent reference set that predates the evaluator and fits the intended population. Preserve the labels, source lineage, evaluator version, rubric, and provider configuration. Do not write holdout labels to make the current evaluator pass.
-
-Run calibration within its cost budget and inspect agreement, sample adequacy, errors, and missing evidence. Activation uses `qualifications.activate` and requires its own delegated scope. A pending, stale, failed, or absent qualification must not be presented as active monitoring coverage.
-
-### Monitor live traffic
-
-Open **Evals → Monitors**. Configure the population, evaluator, sampling, thresholds, and delivery target with an authorized operator. Live activation depends on current qualification, project capabilities, budgets, and provider access.
-
-Agents may read monitor state and use the granted `monitors.set_status` pause or resume operation. A pause stops future monitoring; it does not erase past evidence. Inspect sampled population size, exclusions, errors, and verdicts alongside cost. No recent samples means unknown current coverage, not a perfect score.
+Once qualified, you can configure **Live Monitors** in **Evals -> Monitors** to sample production traffic and pause or resume them via `monitors.set_status`.
 
 ## Next steps
 
-- [Query eval results with SQL](/guides/query-with-sql)
-- [See how eval gates protect each rollout stage](/concepts/rollout-safety)
-- [Build improvements from eval evidence](/guides/improvements)
+<CardGroup cols={2}>
+  <Card title="Decision Models & Judges" icon="scale-balanced" href="/guides/decision-models">
+    Connect a dedicated judge and review A/A and planted-regression checks.
+  </Card>
+
+  <Card title="Rollout Safety" icon="shield-check" href="/concepts/rollout-safety">
+    See how eval gates guard shadow, canary, and active production rollouts.
+  </Card>
+</CardGroup>

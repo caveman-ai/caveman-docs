@@ -1,0 +1,93 @@
+---
+title: "Go SDK: Manage Caveman Cloud, Agents, and Sandboxes"
+sidebarTitle: "Go"
+description: "Install github.com/caveman-ai/sdk-go to call Caveman Cloud operations, drive Agent sessions, and manage Firecracker Sandboxes from Go."
+---
+
+`github.com/caveman-ai/sdk-go` is the standalone Go client for Caveman Cloud, Agents, and Firecracker Sandboxes. It ships with typed inputs and outputs generated from the public OpenAPI contracts.
+
+## Install
+
+```bash
+go get github.com/caveman-ai/sdk-go
+```
+
+## Call Caveman Cloud operations
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	caveman "github.com/caveman-ai/sdk-go"
+)
+
+func main() {
+	ctx := context.Background()
+	client := caveman.NewCloud(caveman.CloudConfig{
+		ControlURL: "https://api.caveman.so",
+		Token:      os.Getenv("CAVE_TOKEN"),
+	})
+
+	projects, err := client.Projects.List(ctx, caveman.ProjectsListInput{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("Found %d projects\n", len(projects.Projects))
+}
+```
+
+## Run commands in a Firecracker Sandbox
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	caveman "github.com/caveman-ai/sdk-go"
+)
+
+func main() {
+	ctx := context.Background()
+	sandboxes, err := caveman.NewSandboxes(caveman.SandboxesConfig{
+		ControlURL: "https://api.caveman.so",
+		APIKey:     os.Getenv("CAVE_TOKEN"),
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	sb, err := sandboxes.Create(ctx, caveman.CreateSandboxInput{
+		Name: "go-worker",
+		Size: "2cpu-4gb",
+	})
+	if err != nil {
+		panic(err)
+	}
+	defer sandboxes.Delete(ctx, sb.ID)
+
+	out, err := sandboxes.Exec(ctx, sb.ID, []string{"uname", "-a"})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(out.Stdout)
+}
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Sandbox CLI & SDKs" icon="server" href="/sandboxes/cli-and-sdks">
+    Full sandbox lifecycle, snapshots, forks, and port forwarding.
+  </Card>
+
+  <Card title="cvm CLI Reference" icon="terminal" href="/cli/cvm">
+    Inspect schemas and test operations interactively from the terminal.
+  </Card>
+</CardGroup>

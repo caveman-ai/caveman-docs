@@ -1,48 +1,109 @@
 ---
-title: "Quickstart: Send Your First Request to Caveman Cloud"
+title: "60-Second Quickstart: Connect, Deploy, or Route Traffic"
 sidebarTitle: "Quickstart"
-description: "Go from zero to a live trace in Caveman Cloud: create an account, a project, and an API key, configure your client, send a request, and view it in Traces."
+description: "Pick your fastest path in Caveman Cloud: connect your coding agent with cvm setup, deploy a template agent in 30 seconds, boot a Firecracker sandbox, or swap a base URL."
 ---
 
-This guide takes you from creating an account to viewing your first trace in the Caveman Cloud console. You need an existing upstream model provider account (for example OpenAI) with an API key.
+Pick the path that matches what you want running first. Every path uses the same Caveman Cloud account and `cvm` CLI (`@caveman-ai/cloud`, requires Node.js 22+).
 
-<Tip>
-  **Fastest path: let your coding agent do it.** In the console, open **Getting Started**, then **Send one request**, and choose the option where your coding agent does the wiring. Caveman Cloud gives you a prompt with your gateway URL and a fresh Cave key to paste into your agent. See [Connect your coding agent](/guides/connect-coding-agent) and [Automated AI setup](/guides/ai-setup). The manual steps below are the alternative.
-</Tip>
+Want local-only compression without a Cloud account? Use the [Caveman Local Quickstart](/caveman/quickstart).
+
+## Path 1: Connect your coding agent (fastest overall)
+
+Run one command to install `cvm`, sign in via browser device flow, install the official Cloud skills, and register the `caveman-cloud` MCP server in Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, and Caveman Code:
+
+```bash
+npx -y @caveman-ai/cloud setup
+```
+
+When setup finishes, open your coding agent in any repository and ask it to wire the gateway, deploy an agent, or inspect traces. Read [Agent-Native Setup](/guides/agent-native-setup) for zero-browser headless signup (`cvm signup`) and non-interactive CI flags.
+
+## Path 2: Deploy a working agent from a template
+
+Scaffold one of the five built-in templates, test it locally with hot reload, deploy an immutable revision, and run your first session:
 
 <Steps>
-  <Step title="Create an account or sign in">
-    Open your Caveman Cloud console in a browser. If you already have an account, sign in. Invited members land directly in the project they were invited to.
+  <Step title="Install cvm and sign in">
+    ```bash
+    npm install -g @caveman-ai/cloud
+    cvm login
+    ```
 
-    To create an account on hosted Caveman Cloud, choose **Create an account** and sign up with email and password, Google, or GitHub. Accept the Free notice, then confirm your email if you signed up with a password. At your first sign-in, Caveman Cloud creates a personal Free workspace that you own, with a project named **Default**. See [Create an account](/authentication#create-an-account).
+    `cvm login` opens your browser to confirm a device code and stores credentials in the macOS Keychain or `~/.caveman/credentials` (mode `0600`).
   </Step>
-  <Step title="Create a project">
-    Use the **Default** project, or create a new project from the console and name it. The project is the scope for all traces, keys, and workloads you will inspect.
-  </Step>
-  <Step title="Create a Cave API key">
-    Go to **Gateway, Connect** and generate a Cave API key. Copy the key value and the gateway URL. The gateway URL is the origin for your installation, with no trailing slash. For example: `https://gateway.caveman.so`.
+  <Step title="Initialize a template">
+    ```bash
+    cvm agent init pr-reviewer ./my-agent
+    ```
 
-    <Note>
-      Keep the Cave API key secret. It authenticates you to Caveman Cloud. It is separate from your upstream provider key.
-    </Note>
+    Output shows the files written, the deterministic build summary, and the next deploy and run commands:
+
+    ```text
+    wrote    my-agent/AGENT.md, my-agent/agents/security/AGENT.md
+    agent    pr-reviewer  2 files, ... bytes, sha256 ...
+    next     cvm deploy my-agent --budget 1
+               store the agent and make it live as pr-reviewer, at most $1 a session
+             cvm run pr-reviewer "Review the latest pull request diff and return your structured verdict."
+               start a session and print its answer
+    ```
   </Step>
-  <Step title="Set environment variables">
-    Export the key and gateway URL in your shell. Keep your upstream provider key available separately.
+  <Step title="Preview locally with hot reload">
+    ```bash
+    cvm agent dev ./my-agent
+    ```
+
+    Opens a local dev server at `http://127.0.0.1:4317` with automatic `agent.json` rebuilds, local `.caveman/drives/` mounts, and an interactive chat and manifest inspector. Zero Cloud credentials required while iterating.
+  </Step>
+  <Step title="Deploy and run">
+    ```bash
+    cvm deploy ./my-agent --budget 2
+    cvm run pr-reviewer "Review this diff for auth and tenancy regressions."
+    ```
+
+    `cvm deploy` compiles the folder, stores a new version only if the SHA-256 digest changed, and activates an immutable revision. `cvm run` streams messages, tool calls, usage, and stop reason until the turn finishes.
+  </Step>
+</Steps>
+
+Browse all five templates (`ask`, `support-slack`, `pr-reviewer`, `researcher-drive`, `ts-tools`) in [Templates & Quick Setups](/templates).
+
+## Path 3: Boot a zero-credential Firecracker sandbox
+
+Run one command in an isolated microVM with zero setup, or launch a persistent workspace sandbox for your repo:
+
+```bash
+# Single-call isolated execution (creates, runs, returns stdout/stderr/exit_code, cleans up)
+cvm run-box --network none -- "uname -a && python3 --version"
+
+# Or auto-detect this repository, bind .env secrets outside the VM, and sync files
+cvm sandbox up
+```
+
+Read [Sandboxes Overview](/sandboxes/overview) for snapshots, instant forks, private port URLs, and TypeScript, Python, and Go SDK examples.
+
+## Path 4: Route an existing LLM app through the gateway
+
+Swap the `baseURL` on your OpenAI, Anthropic, or Gemini client to record every trace, track measured spend, and use unified credits or your own provider keys (BYOK).
+
+<Steps>
+  <Step title="Mint a gateway key">
+    ```bash
+    cvm keys create prod-app --pays byok_then_credits --limit 25/monthly
+    ```
+
+    Or create a key in the console under **Gateway -> Connect**. Export the key and gateway origin (no trailing slash):
 
     ```bash
     export CAVE_API_KEY="cave_live_..."
     export CAVE_GATEWAY_URL="https://gateway.caveman.so"
-    export OPENAI_API_KEY="sk-..."
+    export OPENAI_API_KEY="sk-..."   # optional if paying with Caveman credits
     ```
   </Step>
-  <Step title="Configure your client">
-    Point your OpenAI client at the gateway with a base-URL swap. Send the upstream provider key in the `x-cave-upstream-key` header when it is not stored in Caveman Cloud.
-
+  <Step title="Swap the base URL">
     <CodeGroup>
 
     ```typescript TypeScript
     import OpenAI from "openai";
-    
+
     const client = new OpenAI({
       apiKey: process.env.CAVE_API_KEY,
       baseURL: `${process.env.CAVE_GATEWAY_URL}/openai/v1`,
@@ -52,19 +113,19 @@ This guide takes you from creating an account to viewing your first trace in the
         "x-cave-workflow": "resolve-ticket",
       },
     });
-    
+
     const response = await client.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: "Hello, Caveman" }],
     });
-    
+
     console.log(response.choices[0].message.content);
     ```
 
     ```python Python
     import os
     from openai import OpenAI
-    
+
     client = OpenAI(
         api_key=os.environ["CAVE_API_KEY"],
         base_url=f"{os.environ['CAVE_GATEWAY_URL']}/openai/v1",
@@ -74,12 +135,12 @@ This guide takes you from creating an account to viewing your first trace in the
             "x-cave-workflow": "resolve-ticket",
         },
     )
-    
+
     response = client.chat.completions.create(
         model="gpt-4o",
         messages=[{"role": "user", "content": "Hello, Caveman"}],
     )
-    
+
     print(response.choices[0].message.content)
     ```
 
@@ -95,29 +156,54 @@ This guide takes you from creating an account to viewing your first trace in the
 
     </CodeGroup>
 
-    The `x-cave-agent` and `x-cave-workflow` headers label traffic for reporting. They do not grant access.
+    When your key uses Caveman credits (`--pays credits` or `--pays byok_then_credits` with a funded balance), omit `x-cave-upstream-key` and address any catalog model by slug (`maker/model`). See [Credits & Model Catalog](/guides/credits-and-models).
   </Step>
-  <Step title="View the trace">
-    Open **Traces** in the console and look for the request you just sent. You should see the model, tokens, latency, cost, and the agent and workflow labels you attached.
+  <Step title="Verify the trace from the CLI or console">
+    ```bash
+    cvm traces tail
+    ```
+
+    Or open **Traces** in the console to inspect the request, model, token usage, latency, and labels.
   </Step>
 </Steps>
+
+## Verify and undo
+
+Check your sign-in, active project, and CLI connectivity:
+
+```bash
+cvm auth status
+cvm projects list
+```
+
+Undo agent setup without signing out:
+
+```bash
+cvm setup --remove
+```
+
+Sign out and revoke device credentials:
+
+```bash
+cvm logout
+```
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Connect a Workload" icon="plug" href="/guides/connect-workload">
-    Learn how to route production agent or application traffic through the Gateway.
+  <Card title="Templates & Quick Setups" icon="sparkles" href="/templates">
+    Explore all five deployable templates with full `AGENT.md` manifests.
   </Card>
 
-  <Card title="Traces and Spend" icon="magnifying-glass" href="/guides/traces-and-spend">
-    Filter, search, and understand request-level cost and latency.
+  <Card title="cvm CLI Reference" icon="terminal" href="/cli/cvm">
+    Every command group, flag, output format, and exit code.
   </Card>
 
-  <Card title="Query with SQL" icon="database" href="/guides/query-with-sql">
-    Run read-only SELECT over your project's requests, spans, and tool events.
+  <Card title="Build & Deploy Agents" icon="rocket" href="/agents/overview">
+    Understand `AGENT.md`, connectors, secrets, rollbacks, and durable sessions.
   </Card>
 
-  <Card title="Evaluations" icon="check-circle" href="/guides/evals">
-    Build test cases and evaluate candidate changes against your traffic.
+  <Card title="Evals & CI Gates" icon="flask" href="/guides/evals">
+    Gate every prompt or model change with one-file `*.eval.json` suites.
   </Card>
 </CardGroup>

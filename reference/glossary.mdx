@@ -10,41 +10,39 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 ## A
 
+**AGENT.md** : The declarative manifest and instructions file inside an agent folder. Compiles deterministically to `agent.json` with a SHA-256 digest via `cvm agent build`. See [AGENT.md Format](/agents/agent-md).
+
 **Agent label** : The `x-cave-agent` header that names the application component sending a request. Labels identify traffic for reporting and workload grouping but do not grant access. See [Workloads](/concepts/workloads).
 
 **Anthropic-cache-breakpoints** : The S0 optimizer that injects ephemeral `cache_control` markers on the largest stable prefix for Anthropic models. This is a byte-safe, on-by-default optimization and one of the three paths to [verified savings](/concepts/savings-evidence).
 
 **API key, Cave** : The `CAVE_API_KEY` that authenticates requests to the Caveman gateway. It is separate from your upstream provider key. See [Authentication](/authentication) and [Connect Workload](/guides/connect-workload).
 
-**Ask Caveman** : The agent-assisted investigation surface where you ask questions about your traffic and workloads. Responses can read your connected repository when authorized. See [Built-in AI](/concepts/built-in-ai) and [Improvements](/guides/improvements).
-
-**Automation** : The continuous agent work that watches your workloads: repository scans, production investigations, pull-request reviews, and repair pull requests. All four kinds are off by default and operator-gated. See [Automation](/guides/automation).
+**Ask Caveman** : The ready-to-deploy read-only agent template (`cvm agent init ask`) that answers questions about your organization's traces, spend, evals, and reports through the `caveman` connector. See [Ask Caveman template](/templates/ask-caveman).
 
 ## B
 
-**Baseline** : The measured spend at catalog list price before any optimization is applied. This is the reference against which inferred headroom and verified savings are compared. See [Savings Evidence](/concepts/savings-evidence).
+**Baseline** : The measured spend at catalog list price before any optimization is applied, or the saved reference run of an eval suite. See [Savings Evidence](/concepts/savings-evidence) and [Evals & CI Gates](/guides/evals).
 
 **Bedrock-cache-points** : The S1 optimizer that adds Bedrock-native cache markers to Anthropic Claude models on Amazon Bedrock. It is opt-in and is one of the three paths to verified savings. See [Optimizations](/concepts/optimizations).
 
 **Budget, hard** : A spend cap that blocks traffic at admission when the reservation would exceed it. See [Team and Admin](/guides/team-and-admin).
 
-**Budget, proving** : The monthly cap on agent spend for candidate generation and replay experiments. Defaults to 10% of prior 30-day model spend, capped at 250 USD. See [Built-in AI](/concepts/built-in-ai).
-
 **Budget, soft** : A spend threshold that sends an Inbox item and email when crossed, without blocking traffic. See [Team and Admin](/guides/team-and-admin).
 
-**BYOK (Bring Your Own Key)** : The model where you use your own provider API keys; Caveman routes traffic to your provider with your credentials and never resells access. See [Security Overview](/solutions/security-review).
+**BYOK (Bring Your Own Key)** : The model where you use your own provider API keys (`--pays byok` or `--pays byok_then_credits`). Your own connected keys pay first with zero fee. See [Credits & Models](/guides/credits-and-models) and [Security Overview](/solutions/security-review).
 
 **Byte-safe** : A guarantee that the gateway changes only provider-native hints (not model-visible text) unless the request explicitly asks for compression or another behavioral optimizer. See [Control Optimizations](/guides/control-optimizations).
 
 ## C
 
-**Canary** : A rollout pattern where an optimization runs on a small share of traffic with continuous eval monitoring before expanding. See [Rollout Safety](/concepts/rollout-safety).
+**Canary** : A rollout pattern where an optimization or deployment revision runs on a small share of traffic with continuous eval monitoring before expanding. See [Rollout Safety](/concepts/rollout-safety).
 
 **Cave API key** : See **API key, Cave**.
 
-**Cave Plan** : The ranked list of improvement opportunities per workload, synthesized from detector output and rendered as Moves with inferred headroom. See [Improvements](/guides/improvements).
+**Cave Plan** : The ranked list of optimization opportunities per workload, synthesized from detector output with inferred daily headroom. See [Optimizations](/concepts/optimizations).
 
-**cave-auto** : The agent mode in the CLI that generates and evaluates candidate changes. See [CLI](/cli/cvm).
+**cave-auto** : The model value sent to the gateway so the router chooses a model from your allowed pool per request. See [Model Routing](/guides/model-routing).
 
 **CCR (Compression Counterfactual Recovery)** : The system that stores encrypted compression originals so prompts can be recovered byte-for-byte. See [Data and Privacy](/concepts/data-and-privacy).
 
@@ -54,31 +52,33 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Connect Workload** : The tutorial for routing an existing application's LLM calls through the Caveman gateway. See [Connect Workload](/guides/connect-workload).
 
+**Connector** : An organization-wide MCP server added and signed in once with `cvm connect`, referenced by name in `AGENT.md` with per-deployment tool grants and effect ceilings. See [Connectors & Secrets](/agents/connectors-and-secrets).
+
 **Coverage** : The share of traffic that carries complete, catalog-priced telemetry. Low coverage means some models are unpriced or requests lack token counts. See [Traces and Spend](/guides/traces-and-spend).
 
-**cvm** : The Caveman Cloud CLI. Use it to query traces, run SQL, manage evals, and operate the control plane. See [CLI](/cli/cvm).
+**Credits** : One organization balance (`cvm credits`) paying for connected model providers at provider list price, plus Cloud sandboxes and Drives. See [Credits & Models](/guides/credits-and-models).
+
+**cvm** : The Caveman Cloud CLI (`@caveman-ai/cloud`). Use it to connect coding agents, deploy agents, manage Firecracker sandboxes, query traces, run SQL, and gate evals. See [cvm CLI](/cli/cvm).
 
 ## D
 
 **Decision model** : A dedicated model connected for consistent, independent eval judgments in Compare and route rollouts. See [Decision Models](/guides/decision-models).
 
+**Deployment** : A named agent live on Caveman Cloud, backed by immutable revisions (`cvm deploy`, `cvm deployments rollback`). See [Deploy, Run & Rollback](/agents/deploy-and-run).
+
 **Detector** : A worker process that profiles traffic and writes opportunity rows with inferred headroom. Each detector belongs to a mutex family so headroom is never double-counted. See [Optimizations](/concepts/optimizations).
+
+**Drive** : A versioned, hash-chained cloud filesystem shared across agents and people (`cvm drive`), supporting forks, merges, and human-reviewed changesets. See [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
 
 ## E
 
-**Engineer** : One of five organization roles (owner, admin, engineer, viewer, billing). Engineers can integrate workloads and run queries but cannot modify owner access or publish aggressive policies. See [Team and Admin](/guides/team-and-admin).
+**Engineer** : One of five organization roles (owner, admin, engineer, viewer, billing). Engineers can integrate workloads, deploy agents, and run queries and evals. See [Team and Admin](/guides/team-and-admin).
 
-**Eval gate** : The quality threshold that must be cleared by an experiment before an S1 or S3 optimizer can run in production. See [Evals](/guides/evals) and [Rollout Safety](/concepts/rollout-safety).
-
-**Evidence report** : The structured report attached to every improvement attempt, containing one claim, approach, physics proof, judged proof, evidence links, proving cost, and recommended action. See [Improvements](/guides/improvements).
-
-## F
-
-**Factory proving project** : The special project whose key Caveman internal agents carry. It is pinned to metadata-only retention regardless of organization settings. See [Data and Privacy](/concepts/data-and-privacy).
+**Eval gate** : The quality threshold that must be cleared by an experiment or `*.eval.json` CI suite before shipping. See [Evals & CI Gates](/guides/evals) and [Rollout Safety](/concepts/rollout-safety).
 
 ## G
 
-**Gateway** : The stateless reverse proxy that authenticates requests, applies optimizations, forwards to providers, and emits telemetry. See [How It Works](/concepts/how-it-works).
+**Gateway** : The stateless reverse proxy that authenticates requests, applies optimizations, resolves `maker/model` slugs, forwards to providers, and emits telemetry. See [How It Works](/concepts/how-it-works).
 
 **Gateway URL** : The origin of your Caveman installation, with no trailing slash. Example: `https://gateway.caveman.so`. See [Quickstart](/quickstart).
 
@@ -88,7 +88,9 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Hard cap** : See **Budget, hard**.
 
-**Headroom** : The inferred dollar opportunity detected by a worker for a given workload, expressed as a per-day rate. See [Optimizations](/concepts/optimizations).
+**Harness v4** : The open-source agent engine (`@caveman-ai/harness`) underneath `@caveman-ai/agent` and Caveman Code, featuring model-native loadouts, QuickJS code-mode MCP, and byte-stable prompt prefixes. See [Harness v4 Engine](/agent/harness).
+
+**Headroom** : The inferred dollar opportunity detected for a given workload, expressed as a per-day rate. See [Optimizations](/concepts/optimizations).
 
 **Headroom by class** : The Cave Plan aggregation that splits total inferred headroom across safety classes (S0-S3) so you can see what zero app change earns versus what cooperation unlocks. See [Optimizations](/concepts/optimizations).
 
@@ -96,21 +98,17 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Implied** : See **Inferred**.
 
-**Improvement attempt** : One lap of the self-driving loop focused on a single workload: generate, screen, replay, evaluate, and surface as a reviewable proposal. See [Improvements](/guides/improvements).
-
-**Inbox** : The org-scoped decision queue that shows what Caveman noticed, what it did, and what needs your decision. Every proposal enters the Inbox for human review. See [Automation](/guides/automation) and [Improvements](/guides/improvements).
+**Inbox** : The org-scoped decision queue that surfaces approvals, Drive review changesets, workflow pauses, and alerts requiring human sign-off. See [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
 
 **Inferred** : The rung label for modeled estimates, local counterfactuals, or per-day rates. Inferred is not a promise and cannot be summed with measured or verified. See [Savings Evidence](/concepts/savings-evidence).
 
 **Installation** : A deployed instance of Caveman Cloud, which may be hosted (managed by Caveman) or customer-owned (in your VPC). See [Deployment Options](/solutions/deployment-options).
 
-## J
-
-**Judged proof** : The eval results and model judgments in an Evidence report that depend on task-specific criteria. Contrasts with physics proof. See [Improvements](/guides/improvements).
-
 ## L
 
 **Label** : See **Agent label** and **Workflow label**.
+
+**Listener** : A TTL-bounded event sensor (`cvm listeners`) that evaluates deterministic predicate filters over webhooks, connectors, rooms, or Drives before waking an agent at zero wasted tokens. See [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
 
 **LiteLLM** : An LLM gateway that can send OpenTelemetry traces to Caveman via its exporter, keeping provider credentials in LiteLLM while Caveman receives telemetry. See [Integrations](/integrations/litellm).
 
@@ -124,9 +122,7 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Metadata-only** : The retention mode where Caveman stores only spans, token counts, costs, latency, and hashes; no prompt or response bodies are kept. See [Data and Privacy](/concepts/data-and-privacy).
 
-**Monitor, live** : A configured quality monitor that samples production traffic and alerts on degradation. Requires current qualification, budgets, and provider access. See [Evals](/guides/evals).
-
-**Move** : A ranked improvement opportunity in the Cave Plan, synthesized from detector output and rendered with headroom, safety class, and recommended action. See [Improvements](/guides/improvements).
+**Monitor, live** : A configured quality monitor that samples production traffic and alerts on degradation. Requires current qualification, budgets, and provider access. See [Evals & CI Gates](/guides/evals).
 
 **Mutex family** : A group of overlapping detectors where at most one member survives per `(agent, workflow, model, day)`. This prevents double-counting headroom. See [Optimizations](/concepts/optimizations).
 
@@ -146,15 +142,11 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Per-request key** : An upstream provider key passed in `x-cave-upstream-key` on a single request, used but not stored by Caveman. See [Security Overview](/solutions/security-review).
 
-**Physics proof** : The arithmetic or structural evidence in an Evidence report (token counts, latency, schema checks) that is independent of model judgment. See [Improvements](/guides/improvements).
-
 **Population** : The origin class of a trace: `agent` (production traffic), `engineer` (coding agents), or `unknown`. See [Workloads](/concepts/workloads).
 
 **Project key** : An API key scoped to a single project, typically with `sql:read` and gateway access. See [Connect Workload](/guides/connect-workload).
 
 **Prompt cache** : Provider-native caching of long prefixes, enabled by gateway optimizers such as `anthropic-cache-breakpoints` and `openai-prompt-cache-key`. See [Optimizations](/concepts/optimizations).
-
-**Proving budget** : See **Budget, proving**.
 
 ## R
 
@@ -168,9 +160,9 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Record mode** : The gateway pass-through mode where no optimization runs and requests are forwarded byte-identical. Activated with `x-cave-optimize: off`. See [Control Optimizations](/guides/control-optimizations).
 
-**Replay** : Running a candidate change against recorded traffic to evaluate quality before deployment. Requires payload storage or replay consent. See [Evals](/guides/evals).
+**Replay** : Running a candidate change against recorded traffic to evaluate quality before deployment. Requires payload storage or replay consent. See [Evals & CI Gates](/guides/evals).
 
-**Replay consent** : The per-project consent that permits sending redacted bytes to a third-party model as Factory Builder and judge input. It is on by default. See [Data and Privacy](/concepts/data-and-privacy).
+**Replay consent** : The per-project consent that permits sending redacted recorded bytes to a third-party model for replay and judge evaluation. It is on by default. See [Data and Privacy](/concepts/data-and-privacy).
 
 **Response cache** : The gateway's own stored answers cache, separate from provider prompt cache. Controlled with `x-cave-cache`. See [Control Optimizations](/guides/control-optimizations).
 
@@ -178,9 +170,11 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Role** : One of five organization roles: owner, admin, engineer, viewer, billing. See [Team and Admin](/guides/team-and-admin).
 
-**Rollback** : Reverting an optimization or policy change when eval gates detect quality degradation. See [Rollout Safety](/concepts/rollout-safety).
+**Rollback** : Reverting a deployment (`cvm deployments rollback`) or optimization policy when regressions appear. See [Deploy, Run & Rollback](/agents/deploy-and-run) and [Rollout Safety](/concepts/rollout-safety).
 
 **Rollout safety** : The framework that governs how optimizations move from experiment to production, with eval gates, shadow mode, and canary for higher safety classes. See [Rollout Safety](/concepts/rollout-safety).
+
+**Room** : A shared multi-agent conversation and leasable task board (`cvm room`) decoupled from raw agent sessions, with taint propagation and per-thread cost rollups. See [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
 
 **Routing ask** : A `POST /v1/route` call where the gateway reads the ask text in memory to choose a model and effort, but does not store the text. See [Security Overview](/solutions/security-review).
 
@@ -190,9 +184,15 @@ This glossary defines the terms you will encounter in Caveman Cloud documentatio
 
 **Safety class** : The classification of an optimization's risk level: S0 (byte-safe, default), S1 (provider-native change), S2 (structural, needs SDK cooperation), S3 (behavioral, eval-gated rollout), S4 (lossy compression, opt-in with recovery). See [Optimizations](/concepts/optimizations) and [Rollout Safety](/concepts/rollout-safety).
 
-**Savings evidence** : The three labeled kinds of numbers Caveman reports: measured, inferred, and verified. See [Savings Evidence](/concepts/savings-evidence).
+**Sandbox** : An isolated, zero-credential Firecracker microVM (`cvm run-box`, `cvm sandbox`) driven through the Caveman relay with snapshots, forks, private port URLs, and automatic idle sleep. See [Sandboxes Overview](/sandboxes/overview).
+
+**Savings evidence** : The labeled kinds of numbers Caveman reports: measured, inferred, observed, and verified. See [Savings Evidence](/concepts/savings-evidence).
 
 **Scoped access token** : An integration token that narrows the caller's access to a subset of their role's permissions. Authorization is the intersection of role and scope. See [Team and Admin](/guides/team-and-admin).
+
+**Secret** : A named organization value (`cvm secrets`) injected per command into scoped deployed agents, never stored in builds and never readable back through the API. See [Connectors & Secrets](/agents/connectors-and-secrets).
+
+**Session** : One continuous agent execution backed by a single append-only event log, supporting zero-compute parking, step fencing, time-travel forks (`cvm sessions fork`), and replay eval export (`cvm sessions to-eval`). See [How Agents Work](/agents/overview).
 
 **Shadow mode** : A rollout stage where the optimization executes but its result is not served, used to prove safety before canary. See [Rollout Safety](/concepts/rollout-safety).
 

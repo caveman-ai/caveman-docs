@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Cloud, Terminal, X } from "lucide-react";
+import { Cloud, Code2, Cpu, Terminal, X } from "lucide-react";
 import { Sidebar } from "@/components/shell/sidebar";
 import { SearchDialog } from "@/components/shell/search";
 import type { NavProduct } from "@/lib/nav";
@@ -26,7 +26,7 @@ const ShellContext = React.createContext<{ openSearch: () => void; openNav: () =
 export const useShell = () => React.useContext(ShellContext);
 
 export function ProductGlyph({ id, className }: { id: string; className?: string }) {
-  const Glyph = id === "cloud" ? Cloud : Terminal;
+  const Glyph = id === "cloud" ? Cloud : id === "code" ? Code2 : id === "agent-sdk" ? Cpu : Terminal;
   return <Glyph className={className} strokeWidth={1.75} aria-hidden />;
 }
 

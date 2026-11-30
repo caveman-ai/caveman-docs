@@ -1,164 +1,278 @@
 ---
-title: "Install the cvm CLI to manage Caveman Cloud in terminal"
+title: "cvm CLI Reference: Complete Command Guide for Humans and Agents"
 sidebarTitle: "cvm CLI"
-description: "Install cvm with npm, authenticate with caveman login, bind a project, and run traces, SQL, and Cloud operations from your terminal."
+description: "Complete reference for the cvm CLI (@caveman-ai/cloud): setup, headless signup, agent templates and deploys, Firecracker sandboxes, connectors, secrets, Drives, Rooms, credits, evals, SQL, traces, and MCP."
 ---
 
-The `cvm` CLI is the terminal interface for Caveman Cloud. It wraps every control plane operation so you can list projects, search traces, run SQL, start improvement attempts, and drive evals without leaving your shell.
+The `cvm` CLI (`@caveman-ai/cloud`) is the command-line and stdio MCP interface for Caveman Cloud. It requires Node.js 22+ and ships with zero runtime dependencies. Every command outputs readable tables on a TTY and structured JSON when piped, making it equally clean for interactive terminals, CI pipelines, and coding agents.
 
-## Install and sign in
+Looking for the local open-source compression proxy CLI (`@caveman-ai/cli`)? Use [Caveman CLI Reference](/caveman/cli-reference).
 
-<Steps>
-  <Step title="Install the CLI">
-    ```bash
-    npm i -g @caveman-ai/cloud
-    ```
-  </Step>
-  <Step title="Sign in">
-    ```bash
-    cvm login
-    ```
+## Install and authenticate
 
-    `cvm login` runs `caveman login` under the hood. One sign-in works for both the `caveman` and `cvm` CLIs. If `caveman` is not installed, `cvm login` fetches it once with `npx`.
-  </Step>
-  <Step title="Verify the session">
-    ```bash
-    cvm auth status
-    ```
-  </Step>
-</Steps>
+```bash
+# One-command setup: installs cvm, signs in, installs Cloud skills, registers MCP in your coding agents
+npx -y @caveman-ai/cloud setup
 
-## Project binding and context
+# Or install the CLI directly
+npm install -g @caveman-ai/cloud
+cvm login
+cvm auth status
+```
 
-Most `cvm` commands target a project. You can set the project in several ways, checked in this order:
+`cvm login` opens your browser for RFC 8628 device sign-in (`--no-browser` or `CAVE_NO_BROWSER=1` prints the link) and stores credentials in the macOS Keychain or `~/.caveman/credentials` (mode `0600`). One sign-in works for both `cvm` and `caveman`; `cvm logout` revokes the device session and signs both out.
 
-1. `--project UUID` on the command line
-2. `CAVE_PROJECT_ID` environment variable
-3. `cvm context bind` (writes `.caveman-cloud.json` in the current repository)
-4. Your saved default project
+### Headless signup and CI credentials
+
+```bash
+# Headless agent signup without a browser (saves a scoped code:run key + sends 6-digit OTP)
+cvm signup --email you@company.com --accept-terms
+cvm verify 123456
+
+# Bootstrap a personal 30-day code:run key from your existing cvm login
+cvm key quick --days 30
+
+# Non-interactive CI / self-hosted environment variables
+export CAVE_TOKEN="cave_live_..."
+export CAVE_API_URL="https://api.caveman.so"
+export CAVE_PROJECT_ID="PROJECT_UUID"
+```
+
+Precedence: CLI flags win over environment variables (`CAVE_API_URL`, `CAVE_PROJECT_ID`, `CAVE_TOKEN`), which win over saved login context (`~/.caveman/cloud.json` or `.caveman-cloud.json`). Saved credentials are only sent to the exact origin that issued them.
+
+## Command map
+
+| Group | Commands | What it manages |
+| --- | --- | --- |
+| **Onboarding & auth** | `setup`, `login`, `logout`, `signup`, `verify`, `auth status`, `key quick`, `context` | Sign-in, coding-agent wiring, project binding |
+| **Agents & deploys** | `agent init`, `agent build`, `agent dev`, `deploy`, `run`, `deployments`, `sessions` | `AGENT.md` templates, immutable revisions, rollbacks, forks |
+| **Sandboxes & pools** | `run-box`, `sandbox init\|up\|create\|exec\|cp\|ls\|port-forward\|url\|snapshot\|restore\|fork\|sleep\|resume\|delete\|status`, `pools` | Zero-credential Firecracker microVMs & org pools |
+| **Connectors & secrets** | `connect add\|ls\|test\|diff\|accept\|rotate\|pause\|resume\|allow-writes\|grant\|request\|requests\|rm`, `secrets list\|set\|scope\|delete` | Org-wide MCP servers & scoped secrets |
+| **Platform primitives** | `drive`, `room`, `apps`, `listeners`, `workflows` | Versioned filesystems, multi-agent rooms, tenant Apps, event filters, durable workflows |
+| **Credits, keys & models** | `credits`, `keys create\|pays`, `models` | Org balance, auto-reload, payment modes, live model catalog |
+| **Evals & CI** | `evals init\|validate\|run\|ci\|watch\|compare`, `datasets`, `evaluators` | One-file `*.eval.json` suites, PR gates, baselines |
+| **Telemetry & SQL** | `traces search\|get\|spans\|tail`, `sql`, `reports`, `projects` | Live trace tailing, ClickHouse read-only SQL, spend reports |
+| **Agent surface** | `mcp`, `skills list\|add`, `tools list\|describe`, `human code` | Stdio MCP server, focused skills, live schema discovery |
+
+## Project binding and output formats
 
 ```bash
 cvm projects list
-cvm context bind                    # writes .caveman-cloud.json for this repo
-cvm context show                    # show the active binding
-cvm context use <UUID>              # set the saved default
+cvm context bind                    # writes .caveman-cloud.json in this repo
+cvm context show                    # active API URL and project
+cvm context use PROJECT_UUID        # save default project
 ```
 
-<Tip>
-  When you pipe `cvm` output to another command, it automatically switches to JSON. On an interactive terminal it prints readable tables by default.
-</Tip>
-
-## Output formats
-
-Override the default with `--format`:
-
-| Format | Best for |
-| --- | --- |
-| `json` | Piping to `jq` or other tools |
-| `jsonl` | Streaming or line-oriented processing |
-| `table` | Human-readable columns in a terminal |
+Override output formatting with `--format json|jsonl|table`:
 
 ```bash
 cvm traces search --query "status=error" --format json | jq '.[].trace_id'
 cvm sql "SELECT model, count() FROM requests GROUP BY model" --format table
 ```
 
-## Discover commands
+Help follows the same rule: `cvm`, `cvm <family>`, and `cvm <family> <verb> --help` render human screens on a TTY and machine-readable JSON when piped.
 
-`cvm` commands ship with the Cloud release they were built from, so the command list always matches the server. Commands follow the pattern `cvm <family> <verb>`, which runs the Cloud operation `family.verb`.
+## Agents, templates, and deployments
 
 ```bash
-cvm tools list                      # every operation available to you
-cvm tools describe traces.search    # exact input schema and permissions
-cvm tools describe sql.query         # same for sql.query
+# Scaffold a template (ask, support-slack, pr-reviewer, researcher-drive, ts-tools)
+cvm agent init pr-reviewer ./my-agent
+cvm agent build ./my-agent
+cvm agent dev ./my-agent --port 4317
+
+# Dry-run and deploy immutable revisions
+cvm deploy ./my-agent --budget 2 --dry-run
+cvm deploy ./my-agent --name pr-reviewer --repo acme/app --budget 2
+
+# Stream a session or re-attach by ID
+cvm run pr-reviewer "Review PR #42"
+cvm run --session SESSION_ID
+
+# Manage revisions, rollbacks, schedules, channels, and connected git repos
+cvm deployments list
+cvm deployments get pr-reviewer
+cvm deployments revisions pr-reviewer
+cvm deployments rollback pr-reviewer 2
+cvm deployments pause pr-reviewer
+cvm deployments resume pr-reviewer
+cvm deployments schedules pr-reviewer
+cvm deployments channels pr-reviewer
+cvm deployments connect-repo acme/app --path ./my-agent --name pr-reviewer
+cvm deployments archive pr-reviewer --yes
+
+# Durable session operations
+cvm sessions waits SESSION_ID
+cvm sessions fork SESSION_ID --at 12 --model claude-sonnet-5-5
+cvm sessions to-eval SESSION_ID --out evals/regression.eval.json
+cvm sessions migrate SESSION_ID --revision 4
 ```
 
-Use `cvm tools describe <family>.<verb>` before writing scripts. It prints the input schema, required permissions, effects, and retry rules for that operation.
+Full guides: [Templates](/templates) and [Deploy, Run & Rollback](/agents/deploy-and-run).
 
-## Common command examples
-
-### Traces
+## Sandboxes and computer pools
 
 ```bash
+# 1-call isolated execution
+cvm run-box --network none -- "uname -a && python3 --version"
+
+# Auto-detect repo + zero-secret .env egress brokering + sync
+cvm sandbox init --write
+cvm sandbox up
+
+# Stateful sandbox lifecycle
+cvm sandbox create --name scratch --size 2cpu-4gb --sleep-after 10m
+cvm sandbox exec SANDBOX_ID -- uname -a
+cvm sandbox cp ./script.sh SANDBOX_ID:/home/user/
+cvm sandbox ls SANDBOX_ID /home/user
+cvm sandbox port-forward SANDBOX_ID 8080
+cvm sandbox url SANDBOX_ID 3000 --ttl 1h
+cvm sandbox snapshot SANDBOX_ID --name clean
+cvm sandbox fork SANDBOX_ID SNAPSHOT_ID --name try-2
+cvm sandbox restore SANDBOX_ID SNAPSHOT_ID
+cvm sandbox sleep SANDBOX_ID --wait
+cvm sandbox resume SANDBOX_ID
+cvm sandbox status
+cvm sandbox delete SANDBOX_ID --yes
+
+# Shared computer pools (Cloud + local Macs)
+cvm pools list
+cvm pools create ci-runners
+cvm pools computers ci-runners
+```
+
+Full reference: [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks).
+
+## Connectors and secrets
+
+```bash
+# Org MCP connectors
+cvm connect add linear
+cvm connect add https://tools.acme.dev/mcp --name internal
+cvm connect ls
+cvm connect test linear
+cvm connect diff linear
+cvm connect accept linear --yes
+cvm connect grant linear --to support-slack --ceiling write
+cvm connect allow-writes linear --in production,development
+cvm connect rotate linear
+cvm connect pause linear
+cvm connect resume linear
+cvm connect rm linear --yes
+
+# Scoped org secrets (stdin or --value-file only, never argv)
+cvm secrets set STRIPE_KEY < stripe.key
+cvm secrets set STRIPE_KEY --env preview < stripe-test.key
+cvm secrets list
+cvm secrets scope STRIPE_KEY --agent billing-bot
+cvm secrets delete STRIPE_KEY --yes
+```
+
+Full guide: [Connectors & Secrets](/agents/connectors-and-secrets).
+
+## Drives, Rooms, Apps, Listeners, and Workflows
+
+```bash
+# Versioned Drives
+cvm drive create team-kb
+cvm drive put ./README.md team-kb/README.md
+cvm drive ls team-kb --recursive
+cvm drive grep "policy" team-kb
+cvm drive fork team-kb team-kb-draft
+cvm drive merge team-kb-draft
+cvm drive review team-kb --status pending
+cvm drive approve team-kb CHANGESET_ID --at SEQ
+
+# Multi-agent Rooms & task leases
+cvm room create eng-swarm
+cvm room open eng-swarm "Fix flaky test" --status ready
+cvm room claim eng-swarm THREAD_ID --ttl 300
+cvm room post eng-swarm THREAD_ID "Fix verified"
+cvm room complete eng-swarm THREAD_ID
+cvm room rollup eng-swarm
+
+# Tenant Apps, event Listeners, durable Workflows
+cvm apps create review-ui --kind drive_static --drive ui-drive --scope drive:read
+cvm listeners create webhook-watch --source webhook --target-kind room_post --target eng-swarm --ttl 604800
+cvm workflows run invoice-close --input '{"invoice_id":"inv_123"}'
+```
+
+Full guide: [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
+
+## Credits, gateway keys, and models
+
+```bash
+cvm models claude
+cvm credits
+cvm credits buy 25
+cvm credits auto --below 5 --add 20 --monthly 100
+cvm keys create prod-app --pays byok_then_credits --limit 25/monthly
+cvm keys pays KEY_ID credits
+```
+
+Full guide: [Credits & Models](/guides/credits-and-models).
+
+## Evals, traces, SQL, and discovery
+
+```bash
+# One-file evals & CI gates
+cvm evals init
+cvm evals validate example.eval.json
+cvm evals run example.eval.json --set-baseline-on-pass
+cvm evals ci evals/*.eval.json
+cvm evals ci --suite evals --junit 'reports/junit*.xml' -- npm test
+cvm evals watch RUN_ID
+
+# Traces and live tail
 cvm traces search --query "model=gpt-4o" --window 1h
-cvm traces get <trace-id>
-cvm traces spans <trace-id>
-```
+cvm traces tail
+cvm traces get TRACE_ID
+cvm traces spans TRACE_ID
 
-Captured payloads require the explicit `payload:read` permission and `trace:read_payload` scope. Without them, metadata reads still work but content is omitted.
-
-### SQL
-
-```bash
-cvm sql --schema                              # list tables and rules
-cvm sql --schema requests                      # columns for the requests table
+# Read-only ClickHouse SQL
+cvm sql --schema
+cvm sql --schema requests
 cvm sql "SELECT model, count() AS n FROM requests GROUP BY model" --window 7d
-cvm sql -f spend.sql --from 2026-09-01 --to 2026-09-08 --format csv
 cvm sql "SELECT count() FROM requests WHERE model = {m:String}" --param m=gpt-4o
+
+# Discover every operation & schema live
+cvm tools list
+cvm tools describe traces.search
+cvm mcp
+
+# Manage Cloud skills installed for your coding agents
+cvm skills list
+cvm skills add all
 ```
 
-Results include `columns`, `rows`, `row_count`, `truncated`, `elapsed_ms`, `query_digest`, and `notices`. Agent connections and `sql:read` keys are limited to 101 rows, 128 KiB, and 15 seconds. People get up to 10,000 rows, 8 MiB, and 30 seconds.
+### Human Code lifecycle commands
 
-### Ask Caveman and improvements
-
-```bash
-cvm tools describe agent.run
-cvm agent run --file turn.json --wait
-cvm runs wait <run-uuid>
-cvm runs cancel <run-uuid>
-```
-
-A turn JSON looks like `{"request_id": "...", "input": {"question": "...", "window": {"from": "...", "to": "..."}}}`. Preserve the run ID to inspect results later with `runs.get`, `runs.events`, and `runs.result`.
-
-## Credential storage and CI
-
-Non-secret config lives at `~/.caveman-cloud/config.json` with mode `0600`. Auth tokens are stored in the OS keychain when available, with a `~/.caveman/credentials` fallback.
-
-In CI, set `CAVE_TOKEN` instead of running an interactive login. For a private install, also set `CAVE_API_URL`. If `cvm` is signed out, commands exit with code `3` instead of hanging.
+Inspect or archive your personal Caveman Code Cloud workspaces (uses your human login; agent connections are denied):
 
 ```bash
-export CAVE_TOKEN="cave_live_..."
-export CAVE_API_URL="https://your-install.example.com"
-cvm projects list
+cvm human code computers
+cvm human code runtimes
+cvm human code workspace WORKSPACE_UUID
+cvm human code archive WORKSPACE_UUID --yes
 ```
 
 ## Exit codes
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `0` | Success |  |
-| `1` | Request failed | Check the error message; retry if transient |
-| `2` | Usage or invalid input (HTTP 400/422) | Fix the command arguments or input JSON |
-| `3` | Signed out or forbidden (HTTP 401/403) | Run `cvm login` or check `CAVE_TOKEN` |
-| `4` | Conflict (HTTP 409) | Re-run with the same idempotency key, or inspect state first |
-| `5` | Comparison or gate failed | A comparison or eval gate did not pass |
-| `6` | Timeout, still running, or not enough data | Wait and retry, or check `runs.get` for status |
-| `7` | Rate limited (HTTP 429) | Retry with exponential backoff |
+| `0` | Success | Proceed |
+| `1` | Request failed or runtime error | Check the error message; retry if transient |
+| `2` | Invalid usage or schema validation failure (HTTP 400/422) | Fix flags or input JSON |
+| `3` | Signed out or forbidden (HTTP 401/403) | Run `cvm login` or verify `CAVE_TOKEN` permissions |
+| `4` | Conflict, paused deployment, or feature disabled (HTTP 409) | Inspect state or check installation flags |
+| `5` | Eval comparison or CI gate failed | Inspect failing cases and criterion regressions |
+| `6` | Timeout, still running, parked waiting on action, or not enough data | Re-attach (`cvm run --session` / `cvm evals watch`) or add cases |
+| `7` | Rate limited or transient host unreachable (HTTP 429) | Retry with exponential backoff |
 
 ## Uninstall
 
-Remove the `cvm` CLI with npm:
-
 ```bash
+cvm setup --remove
 npm uninstall -g @caveman-ai/cloud
 ```
 
-The `caveman` CLI is a separate package, `@caveman-ai/cli`. If you installed it too, follow [Uninstall Caveman](/caveman/installation#uninstall). That guide removes agent integrations before you remove the package.
-
-Uninstalling either package leaves your local config and credentials in place. These include `~/.caveman-cloud/config.json` and, when the OS keychain is unavailable, `~/.caveman/credentials`. Review [SECURITY.md](https://github.com/JuliusBrussee/caveman/blob/main/SECURITY.md#local-storage) before you delete `~/.caveman` or `~/.caveman-cloud`.
-
-## Next steps
-
-<CardGroup>
-  <Card title="Query with SQL" icon="database" href="/guides/query-with-sql">
-    Run read-only SELECT over requests, spans, and evals.
-  </Card>
-
-  <Card title="Traces and spend" icon="chart-line" href="/guides/traces-and-spend">
-    Search traces, inspect spans, and understand spend attribution.
-  </Card>
-
-  <Card title="Connect a coding agent" icon="robot" href="/cli/mcp">
-    Use MCP to let Claude Code or Cursor operate Caveman Cloud.
-  </Card>
-</CardGroup>
+Uninstalling leaves local config and credentials (`~/.caveman/cloud.json`, `~/.caveman/credentials`) intact until you run `cvm logout` or delete them yourself.

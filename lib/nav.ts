@@ -31,15 +31,25 @@ export interface NavProduct {
  * shown beside every product name, and where that product lives outside the
  * docs. Keyed by product id (`docs.json` name minus "Caveman"). */
 export const PRODUCT_META: Record<string, { tag: string; where: string; link: { label: string; href: string } }> = {
+  cloud: {
+    tag: "Hosted & VPC",
+    where: "Agents, sandboxes, gateway & evals",
+    link: { label: "Open console", href: "https://app.caveman.so" },
+  },
+  code: {
+    tag: "Open source",
+    where: "Desktop, CLI, Web & Cloud computers",
+    link: { label: "GitHub", href: "https://github.com/caveman-ai/caveman-code" },
+  },
+  "agent-sdk": {
+    tag: "Open source",
+    where: "Harness v4 & TypeScript Agent SDK",
+    link: { label: "GitHub", href: "https://github.com/caveman-ai/agent-sdk" },
+  },
   caveman: {
     tag: "Open source",
-    where: "Runs on your machine",
+    where: "Local skill, CLI, proxy & Engine",
     link: { label: "GitHub", href: "https://github.com/JuliusBrussee/caveman" },
-  },
-  cloud: {
-    tag: "Hosted",
-    where: "Cost and proof for your agents",
-    link: { label: "Open console", href: "https://app.caveman.so" },
   },
 };
 

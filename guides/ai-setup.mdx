@@ -81,26 +81,21 @@ Each step is governed by a skill served raw from the console. You can read them 
 
 ## Install skills via the CLI
 
-If your agent supports a skill pack mechanism, you can install the skills directly from the Caveman CLI so they are available offline.
+Run `cvm setup` once to install the core Cloud skills (`caveman-cloud`, `caveman-deploy`, `caveman-sandbox`, `caveman-drive`) and register the `caveman-cloud` MCP server in Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, and Caveman Code. Add additional focused skills any time with `cvm skills add`:
 
 <Tip>
-  These are Caveman Cloud setup skills, installed with the `cvm` CLI from `@caveman-ai/cloud`. To install the Caveman response skill, which tells Claude Code, Codex, Kiro, opencode, and other agents to write with less filler, use the [per-agent install matrix](/caveman/installation#per-agent-install-matrix) instead.
+  These are Caveman Cloud skills installed with the `cvm` CLI (`@caveman-ai/cloud`). To install the open-source Caveman response brevity skill, use the [per-agent install matrix](/caveman/installation#per-agent-install-matrix) instead.
 </Tip>
 
 ```bash
-cvm skills install caveman-setup
-cvm skills install caveman-onboard
-cvm skills install caveman-cloud-connect
-cvm skills install caveman-cloud-project
-cvm skills install caveman-discover
-cvm skills install caveman-cloud-evals
+npx -y @caveman-ai/cloud setup
+cvm skills list
+cvm skills add rooms
+cvm skills add workflows
+cvm skills add all
 ```
 
-Use `cvm skills list` to see installed skills and `cvm skills remove <id>` to clean up. Installed skills are local to your machine; the MCP connection still authenticates project access live.
-
-<Note>
-  Skill installation is optional. The console prompt fetches skills at runtime, so setup works without a local install.
-</Note>
+Use `cvm setup --remove` to remove every skill and MCP entry `cvm` installed while keeping your sign-in intact. See [Cloud Skills](/cli/skills) for the full skill catalog.
 
 ## Revoke the agent connection
 

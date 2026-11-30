@@ -9,9 +9,203 @@
   "navigation": {
     "products": [
       {
+        "product": "Caveman Cloud",
+        "icon": "cloud",
+        "description": "Deploy durable agents, run zero-credential Firecracker sandboxes, route models with one balance, and prove every saving",
+        "tabs": [
+          {
+            "tab": "Documentation",
+            "groups": [
+              {
+                "group": "Get Started",
+                "pages": [
+                  "index",
+                  "quickstart",
+                  "guides/agent-native-setup",
+                  "authentication",
+                  "reference/repositories",
+                  "why-caveman"
+                ]
+              },
+              {
+                "group": "Templates & Quick Setups",
+                "pages": [
+                  "templates/index",
+                  "templates/ask-caveman",
+                  "templates/support-slack",
+                  "templates/pr-reviewer",
+                  "templates/researcher-drive",
+                  "templates/ts-tools"
+                ]
+              },
+              {
+                "group": "Build & Deploy Agents",
+                "pages": [
+                  "agents/overview",
+                  "agents/agent-md",
+                  "agents/deploy-and-run",
+                  "agents/connectors-and-secrets",
+                  "agents/drives-rooms-workflows"
+                ]
+              },
+              {
+                "group": "Sandboxes",
+                "pages": [
+                  "sandboxes/overview",
+                  "sandboxes/cli-and-sdks"
+                ]
+              },
+              {
+                "group": "Gateway & Models",
+                "pages": [
+                  "guides/connect-workload",
+                  "guides/credits-and-models",
+                  "guides/control-optimizations",
+                  "guides/model-routing",
+                  "concepts/optimizations",
+                  "concepts/rollout-safety"
+                ]
+              },
+              {
+                "group": "Observe, Eval & Govern",
+                "pages": [
+                  "concepts/how-it-works",
+                  "concepts/workloads",
+                  "concepts/savings-evidence",
+                  "concepts/data-and-privacy",
+                  "guides/traces-and-spend",
+                  "guides/query-with-sql",
+                  "guides/evals",
+                  "guides/decision-models",
+                  "guides/connect-coding-agent",
+                  "guides/ai-setup",
+                  "guides/budgets-and-guardrails",
+                  "guides/team-and-admin"
+                ]
+              },
+              {
+                "group": "Analytics",
+                "pages": [
+                  "analytics/overview",
+                  "analytics/coding-agents",
+                  "analytics/team-analytics",
+                  "analytics/apps",
+                  "analytics/custom-dashboards"
+                ]
+              },
+              {
+                "group": "Governance & Billing",
+                "pages": [
+                  "governance/overview",
+                  "governance/api-keys",
+                  "governance/access-and-limits",
+                  "governance/budgets",
+                  "governance/cost-allocation",
+                  "governance/billing",
+                  "governance/import-gateway-config"
+                ]
+              },
+              {
+                "group": "Help",
+                "pages": [
+                  "reference/troubleshooting",
+                  "reference/faq",
+                  "reference/glossary"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "CLI, MCP & SDKs",
+            "groups": [
+              {
+                "group": "CLI & Agent Surface",
+                "pages": [
+                  "cli/cvm",
+                  "cli/mcp",
+                  "cli/skills"
+                ]
+              },
+              {
+                "group": "SDKs",
+                "pages": [
+                  "sdks/typescript",
+                  "sdks/python",
+                  "sdks/go"
+                ]
+              },
+              {
+                "group": "Integrations",
+                "pages": [
+                  "integrations/openai",
+                  "integrations/anthropic",
+                  "integrations/google-and-http",
+                  "integrations/frameworks",
+                  "integrations/litellm"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Solutions",
+            "groups": [
+              {
+                "group": "By Role",
+                "pages": [
+                  "solutions/developers",
+                  "solutions/engineering-leaders",
+                  "solutions/finance"
+                ]
+              },
+              {
+                "group": "Evaluate and Adopt",
+                "pages": [
+                  "solutions/adoption-playbook",
+                  "solutions/reporting-savings",
+                  "solutions/security-review",
+                  "solutions/deployment-options"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "product": "Caveman Code",
+        "icon": "code",
+        "description": "Desktop, CLI, Web, and Mobile coding agent on Harness v4 with persistent Cloud computers",
+        "groups": [
+          {
+            "group": "Caveman Code",
+            "pages": [
+              "code/index",
+              "code/cli",
+              "code/cloud-computers",
+              "code/mcp-and-plugins"
+            ]
+          }
+        ]
+      },
+      {
+        "product": "Caveman Agent SDK",
+        "icon": "cpu",
+        "description": "Open-source Harness v4 engine, TypeScript Agent SDK, Caveman Gates, and deterministic evals",
+        "groups": [
+          {
+            "group": "Agent SDK & Harness v4",
+            "pages": [
+              "agent/index",
+              "agent/harness",
+              "agent/sessions-and-gates",
+              "agent/evals-and-protocol"
+            ]
+          }
+        ]
+      },
+      {
         "product": "Caveman",
         "icon": "terminal",
-        "description": "Open source skill, CLI, proxy, and Engine",
+        "description": "Open-source skill, local CLI, proxy, compression engine, memory, shrink, and browse",
         "groups": [
           {
             "group": "Get Started",
@@ -61,143 +255,6 @@
               "caveman/accounting-and-evidence",
               "caveman/benchmarks",
               "caveman/glossary"
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Caveman Cloud",
-        "icon": "cloud",
-        "description": "See what your agents cost. Cut it, with proof.",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Get Started",
-                "pages": [
-                  "index",
-                  "why-caveman",
-                  "quickstart",
-                  "authentication"
-                ]
-              },
-              {
-                "group": "Self-Driving AI",
-                "pages": [
-                  "concepts/built-in-ai",
-                  "guides/connect-coding-agent",
-                  "guides/ai-setup",
-                  "guides/improvements",
-                  "guides/automation",
-                  "guides/decision-models"
-                ]
-              },
-              {
-                "group": "Core Concepts",
-                "pages": [
-                  "concepts/how-it-works",
-                  "concepts/workloads",
-                  "concepts/savings-evidence",
-                  "concepts/optimizations",
-                  "concepts/rollout-safety",
-                  "concepts/data-and-privacy"
-                ]
-              },
-              {
-                "group": "Tutorials",
-                "pages": [
-                  "guides/connect-workload",
-                  "guides/control-optimizations",
-                  "guides/model-routing",
-                  "guides/traces-and-spend",
-                  "guides/query-with-sql",
-                  "guides/budgets-and-guardrails",
-                  "guides/evals",
-                  "guides/team-and-admin"
-                ]
-              },
-              {
-                "group": "Analytics",
-                "pages": [
-                  "analytics/overview",
-                  "analytics/coding-agents",
-                  "analytics/team-analytics",
-                  "analytics/apps",
-                  "analytics/custom-dashboards"
-                ]
-              },
-              {
-                "group": "Governance & Billing",
-                "pages": [
-                  "governance/overview",
-                  "governance/api-keys",
-                  "governance/access-and-limits",
-                  "governance/budgets",
-                  "governance/cost-allocation",
-                  "governance/billing",
-                  "governance/import-gateway-config"
-                ]
-              },
-              {
-                "group": "Help",
-                "pages": [
-                  "reference/troubleshooting",
-                  "reference/faq",
-                  "reference/glossary"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "Solutions",
-            "groups": [
-              {
-                "group": "By Role",
-                "pages": [
-                  "solutions/developers",
-                  "solutions/engineering-leaders",
-                  "solutions/finance"
-                ]
-              },
-              {
-                "group": "Evaluate and Adopt",
-                "pages": [
-                  "solutions/adoption-playbook",
-                  "solutions/reporting-savings",
-                  "solutions/security-review",
-                  "solutions/deployment-options"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "Integrations & SDKs",
-            "groups": [
-              {
-                "group": "Integrations",
-                "pages": [
-                  "integrations/openai",
-                  "integrations/anthropic",
-                  "integrations/google-and-http",
-                  "integrations/frameworks",
-                  "integrations/litellm"
-                ]
-              },
-              {
-                "group": "SDKs",
-                "pages": [
-                  "sdks/typescript",
-                  "sdks/python"
-                ]
-              },
-              {
-                "group": "CLI & MCP",
-                "pages": [
-                  "cli/cvm",
-                  "cli/mcp"
-                ]
-              }
             ]
           }
         ]

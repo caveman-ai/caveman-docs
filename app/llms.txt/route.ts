@@ -20,11 +20,19 @@ export function GET() {
     "",
     `> ${SITE.description}`,
     "",
-    "This site documents two products.",
+    "This site documents four products in the Caveman ecosystem.",
     "",
-    `Caveman is open source under Apache-2.0, at ${SITE.github}. The response skill makes a coding agent answer with less filler and leaves code, commands, paths and error messages untouched. The CLI installs it and launches agents through a local proxy, where the Engine compresses logs, JSON, diffs, web pages and other tool output before the model reads it, and keeps every original on disk so the agent can fetch it back. It runs on your machine with your keys and needs no account to use locally.`,
+    "- **Caveman Cloud**: Deploy durable agents from AGENT.md folders or containers, run zero-credential Firecracker sandboxes, share versioned Drives and Rooms, route models through one gateway with your own keys or unified credits, and grade changes with evals and honest evidence labels (measured, inferred, observed, verified). Operated from the `cvm` CLI (`@caveman-ai/cloud`), stdio or remote MCP, and TypeScript, Python, and Go SDKs.",
+    "- **Caveman Code** (`caveman-ai/caveman-code`, Apache-2.0): Desktop, CLI (`@caveman-ai/code`), Web, and Mobile coding agent built on Harness v4 with first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, plus persistent Firecracker Cloud computers.",
+    "- **Caveman Agent SDK** (`caveman-ai/agent-sdk`, Apache-2.0 / MIT): Open-source Harness v4 engine (`@caveman-ai/harness`), high-level TypeScript SDK (`@caveman-ai/agent`), fail-closed Caveman Gates, Sensors, 30 fail-closed eval graders (`@caveman-ai/evals`), and Session Protocol v1 (`@caveman-ai/protocol`).",
+    `- **Caveman** (${SITE.github}, Apache-2.0): Local-first response skill, \`@caveman-ai/cli\`, local loopback proxy, compression engine, durable memory (\`cavemem\`), output shrinker, and browser bridge. Runs on your machine with your keys and needs no account.`,
     "",
-    "Caveman Cloud is the hosted product. It shows what your agents cost and cuts it, with proof: it records the coding agents a team runs and the agents it ships, ties their cost to the work they did, and offers traces, spend, evals, model routing, budgets and governance. Changes ship only after they clear eval gates. Every number carries an evidence label (measured, inferred, tested or verified), and verified savings stay zero until the evidence exists.",
+    "Fastest commands for coding agents:",
+    "",
+    "- Connect Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, or Caveman Code: `npx -y @caveman-ai/cloud setup`",
+    "- Headless zero-browser signup: `cvm signup --email you@company.com --accept-terms` then `cvm verify <OTP>`",
+    "- Scaffold and deploy an agent template: `cvm agent init pr-reviewer ./my-agent && cvm deploy ./my-agent --budget 2`",
+    "- Run one command in an isolated Firecracker sandbox: `cvm run-box --network none -- \"uname -a\"`",
     "",
     "How to read this site without HTML:",
     "",
@@ -49,7 +57,10 @@ export function GET() {
   lines.push("## Optional", "");
   lines.push(`- [Caveman](${SITE.app}): the product site and pricing.`);
   lines.push(`- [Product index for machines](${SITE.app}/llms.txt): that site's own llms.txt.`);
-  lines.push(`- [Caveman source](${SITE.github}): the open source skill, CLI, proxy and Engine.`);
+  lines.push("- [Cloud SDK & CLI](https://github.com/caveman-ai/cloud-sdk): `cvm` CLI, TS/Python/Go SDKs, and Cloud skills.");
+  lines.push("- [Agent SDK & Harness v4](https://github.com/caveman-ai/agent-sdk): open-source Harness v4 and `@caveman-ai/agent`.");
+  lines.push("- [Caveman Code](https://github.com/caveman-ai/caveman-code): Desktop, CLI, Web, and Mobile coding agent.");
+  lines.push(`- [Caveman local tools](${SITE.github}): open-source skill, CLI, proxy, and Engine.`);
   lines.push("");
 
   return new Response(lines.join("\n"), {

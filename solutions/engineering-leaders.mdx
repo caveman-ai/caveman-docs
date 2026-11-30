@@ -23,9 +23,9 @@ Caveman Cloud answers every question with a labeled evidence rung: measured (wha
 
 The gateway records every request with its agent and workflow labels, so you slice spend by any dimension. Coding sessions (Claude Code, Codex, Gemini CLI, OpenCode) link to their branch and to the change that merged, so each pull request shows the sessions behind it and what they cost. The console surfaces this under **Traces**, **Workloads**, and **Developers**.
 
-### Cave Plan: ranked moves with daily dollar figures
+### Cave Plan: ranked opportunities with daily dollar figures
 
-Caveman reads your traffic for repeated work, bloated context, and the wrong model for the job. Each finding becomes a brief: what was found, the proposed change, and how to verify it. The brief carries an inferred daily dollar figure, a sample size, and a confidence. You choose what to act on. See [Improvements](/guides/improvements) for how to review proposals and [Built-in AI](/concepts/built-in-ai) for how the system generates them.
+Caveman reads your traffic for repeated work, bloated context, and the wrong model for the job. Each finding becomes a brief: what was found, the proposed change, and how to verify it. The brief carries an inferred daily dollar figure, a sample size, and a confidence. You choose what to act on and validate every candidate with [Evals & CI Gates](/guides/evals).
 
 ### Evidence ladder: four labeled rungs
 
@@ -63,9 +63,9 @@ Optimizers are gated by safety class:
 
 An optimizer rolls out through record, replay, shadow, canary, and active stages. Each stage has a gate, and live quality monitors sample production traffic. If a monitor detects regression, the system auto-rolls back to the prior state. The rollback is automatic; the re-activation is human. See [Rollout Safety](/concepts/rollout-safety) for the stage definitions.
 
-### Reviewable PRs, never silent auto-merges
+### Human-gated deploys, never silent auto-merges
 
-When the Cave Agent proposes a code change, it holds the change and its evidence in the Inbox. A person with repository connect permission chooses **Publish**, and only then does Caveman's GitHub App push the branch and open a draft PR. An agent session cannot choose Publish. Your team reviews, merges, and releases. We recommend enabling GitHub Workflow Execution Protections and leaving Caveman's GitHub App off the allowed list, so a person on your team starts CI.
+Deployed agents and scheduled workflows never push code straight to main or widen their own permissions. Pull-request builds run only as isolated preview deployments without production secrets, Drives mounted with `review: true` hold edits as changesets until a person approves them, and connector grants require manager sign-off. Your team reviews, merges, and releases.
 
 ### Who can approve what
 
@@ -178,8 +178,8 @@ Run the pilot for at least two billing cycles and track these numbers:
     Projects, roles, SSO, keys, budgets, and guardrails.
   </Card>
 
-  <Card title="Improvements" icon="wand-magic-sparkles" href="/guides/improvements">
-    Prepare workloads, review Evidence reports, and merge proposed changes.
+  <Card title="Build & Deploy Agents" icon="rocket" href="/agents/overview">
+    Deploy immutable agent revisions with per-session budgets, connectors, and scoped secrets.
   </Card>
 
   <Card title="Budgets and Guardrails" icon="sliders" href="/guides/budgets-and-guardrails">
