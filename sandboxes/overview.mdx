@@ -76,9 +76,9 @@ Three ways to get a key:
 - Commands, file transfers (`cp`, `ls`), and port forwarding flow through the Caveman relay rather than opening SSH daemons or placing SSH keys inside the VM.
 - Set `--network none` whenever executing untrusted code or model-generated scripts.
 
-## Pricing and Free limits
+## Pricing and plan limits
 
-Firecracker sandbox compute (CPU and RAM) is billed pay-as-you-go only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
+Firecracker sandbox compute (CPU and RAM) uses the same pay-as-you-go rates across all plans, drawn from included universal credits or pay-as-you-go, and bills only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
 
 | Resource | Rate |
 | --- | --- |
@@ -87,12 +87,22 @@ Firecracker sandbox compute (CPU and RAM) is billed pay-as-you-go only while awa
 | **Paused RAM** | \$0 |
 | **Disk and network egress** | \$0 |
 | **Snapshots** | \$0.0002 / GiB-hour while stored (about \$0.146 / GiB-month) |
-| **Hosted Agent Harness** | \$0.08 / session-hour |
+| **Hosted Agent Harness** | \$0.08 / hour (runs outside the microVM so the VM sleeps during LLM waits) |
 | **Persistent Drives** | \$0.05 / GB-month |
 
 Example awake sandbox hourly rates: `2x4` (\$0.03/hr), `2x8` (\$0.04/hr), `4x16` (\$0.08/hr), `8x32` (\$0.16/hr), `16x64` (\$0.32/hr).
 
-On the **Free** plan, sandboxes are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM). See [Billing](/governance/billing) for paid plans and credit top-ups.
+Per-plan Cloud sandbox limits (unlimited seats on every plan):
+
+| Plan | Concurrent (awake RAM) | Start rate | Max awake session | Max shape | Kept sandboxes | Concurrent harness runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Hobby (\$0/mo)** | 3 (24 GiB) | 10/min (1,000/mo) | 1 hour (auto-pauses on idle) | `2x8` | 3 (auto-archived after 7d idle) | 2 |
+| **Pro (\$25/mo)** | 20 (160 GiB) | 30 → 120/min (unlimited/mo) | 24 hours | `8x32` | 25 | 25 (excess queues cleanly) |
+| **Scale (\$300/mo)** | 100 (800 GiB) | 120 → 600/min | Unlimited (idle auto-pause) | `16x64` | 100 | 100 |
+| **Business (\$750/mo)** | 300 (2.4 TiB) | 300 → 1,500/min | Unlimited (idle auto-pause) | `16x64+` | 300 | 400 |
+| **Enterprise (Custom)** | 1,000+ | Custom | Unlimited | Custom | Custom | Custom |
+
+Hobby includes **30 hours/mo** of `2x4` Firecracker sandboxes recurring monthly. **Business** adds **Warm Snapshot Pools (`<200ms`)**. On **Pro**, **Scale**, or **Business**, bolt on a **Concurrency Pack (+\$50/mo)** in one click for `+25` concurrent sandboxes (`+200 GiB` awake), `+30/min` base start rate, `+25` kept sandboxes, and `+25` concurrent harness runs. See [Billing](/governance/billing) for full workspace plans and credit top-ups.
 
 ## Check live sandbox availability
 

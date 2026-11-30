@@ -33,12 +33,12 @@ Cloud computers use the same pay-as-you-go Firecracker pricing as Caveman Sandbo
 | **Paused RAM** | \$0 |
 | **Disk and network egress** | \$0 |
 | **Snapshots** | \$0.0002 / GiB-hour while stored (about \$0.146 / GiB-month) |
-| **Hosted Agent Harness** | \$0.08 / session-hour |
+| **Hosted Agent Harness** | \$0.08 / hour (runs outside the microVM so the VM sleeps during LLM waits) |
 | **Persistent Drives** | \$0.05 / GB-month |
 
 Example awake hourly rates: `2x4` (\$0.03/hr), `2x8` (\$0.04/hr), `4x16` (\$0.08/hr), `8x32` (\$0.16/hr), `16x64` (\$0.32/hr).
 
-On the **Free** plan, Cloud computers are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM). See [Billing](/governance/billing#caveman-code-plans) for Pro, Go, Max, and Max 20 plans.
+On the **Caveman Code Free** plan, Cloud computers are capped at **1 kept `2x8` computer** (8 GiB awake RAM) and **1 GB Drive**. Paid Code subscriptions raise this up to `40` kept `16x64` computers and `100 GB` Drive. See [Billing](/governance/billing#caveman-code-plans) for Pro, Pro \$60, Max \$100, and Max \$200 plans.
 
 ## Manage personal workspaces from `cvm`
 
