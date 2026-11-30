@@ -1,22 +1,22 @@
 ---
 title: "Caveman Cloud billing: plans, usage pricing, and limits"
 sidebarTitle: "Billing"
-description: "How Caveman Cloud bills: plans, free monthly allowances, graduated usage tiers for events, agent runs, and routing, plus billing limits and AI credits."
+description: "How Caveman Cloud bills: Free, Team, and Enterprise plans, free monthly allowances, graduated usage tiers, Firecracker sandbox and Drive pricing, Caveman Code plans, credit top-ups, and billing limits."
 ---
 
-Caveman Cloud bills for usage of its own products, not for seats or for your model traffic. Each metered product has a free monthly allowance, graduated prices past it, and an optional billing limit so you never pay more than you choose. Manage everything on the **Billing** page.
+Caveman Cloud bills for usage of its own products, not for seats or for your BYOK model traffic. Each metered product has a free monthly allowance, graduated prices past it, and an optional billing limit so you never pay more than you choose. Manage everything on the **Billing** page.
 
 <Note>
-  Your model provider bill (OpenAI, Anthropic, Google, and others) is separate and paid to the provider. Control that spend with [Budgets](/governance/budgets) and [per-key limits](/governance/api-keys#per-key-limits).
+  Your model provider bill (OpenAI, Anthropic, Google, and others) is separate and paid to the provider when you use your own keys (BYOK). Control that spend with [Budgets](/governance/budgets) and [per-key limits](/governance/api-keys#per-key-limits). When you pay through a Caveman Cloud credit balance, model tokens pass through at provider list price with zero markup.
 </Note>
 
 ## Plans
 
-| Plan | Card required | Usage beyond the free allowance |
-| --- | --- | --- |
-| **Free** | No | Not available. Each product stops at its free allowance until the month resets. |
-| **Pay-as-you-go** | Yes | Billed monthly on graduated tiers, up to the billing limit you set |
-| **Enterprise** | No | Billed by contract. The Billing page shows usage only. |
+| Plan | Price | Card required | Usage and included allowance |
+| --- | --- | --- | --- |
+| **Free** | \$0 | No | Includes free monthly allowances across Cloud products, 1 kept sandbox up to `2x8` (8 GiB awake RAM), and \$1/month AI allowance. Each product stops at its free allowance until the month resets. |
+| **Team** | \$300 / month | Yes | Includes \$150/month usage across Cloud products starting December 2026 (existing plans started before December 2026 keep \$300/month included through November 2026). Usage beyond the included allowance is billed monthly on graduated tiers up to the billing limits you set. |
+| **Enterprise** | Contract | No | Billed by contract. The Billing page shows usage only. |
 
 There is no per-seat charge. Usage resets on the first of each month, UTC.
 
@@ -24,18 +24,19 @@ There is no per-seat charge. Usage resets on the first of each month, UTC.
 
 | Product | Unit | Free each month |
 | --- | --- | --- |
-| **LLM observability** | Event | 100,000 events |
-| **Agent runs** | Minute | 600 minutes |
-| **Routing** | Decision | 100,000 decisions |
+| **LLM observability** | Event | 25,000 events |
+| **Agent runs** | Minute | 120 minutes |
+| **Routing** | Decision | 10,000 decisions |
+| **Compression models** | Input token | 5M tokens (`cave-trim`), 1M tokens (`cave-compact`) |
 
-Pricing is graduated: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price.
+Events, agent runs, and routing use graduated pricing past their free monthly allowance: each unit is priced at the rate of the tier it falls in, so only usage above a threshold gets that tier's price. For `cave-trim` and `cave-compact`, the 5M and 1M monthly input-token allowances are included free each month; usage beyond those allowances is billed through your Caveman credit balance or Team usage.
 
 <AccordionGroup>
   <Accordion title="LLM observability (per event)">
     | Events per month | Price per event |
     | --- | --- |
-    | First 100,000 | Free |
-    | 100,001 to 150,000 | \$0.00035 |
+    | First 25,000 | Free |
+    | 25,001 to 150,000 | \$0.00035 |
     | 150,001 to 250,000 | \$0.000175 |
     | 250,001 to 500,000 | \$0.0001 |
     | 500,001 to 1,000,000 | \$0.00008 |
@@ -47,30 +48,78 @@ Pricing is graduated: each unit is priced at the rate of the tier it falls in, s
   <Accordion title="Agent runs (per minute)">
     | Minutes per month | Price per minute |
     | --- | --- |
-    | First 600 | Free |
-    | 601 to 10,000 | \$0.012 |
-    | 10,001 to 100,000 | \$0.01 |
-    | Above 100,000 | \$0.008 |
+    | First 120 | Free |
+    | 121 to 10,000 | \$0.02 |
+    | 10,001 to 100,000 | \$0.015 |
+    | Above 100,000 | \$0.012 |
   </Accordion>
 
   <Accordion title="Routing (per decision)">
     | Decisions per month | Price per decision |
     | --- | --- |
-    | First 100,000 | Free |
-    | 100,001 to 2,000,000 | \$0.0001 |
-    | 2,000,001 to 10,000,000 | \$0.000045 |
-    | 10,000,001 to 50,000,000 | \$0.000025 |
-    | Above 50,000,000 | \$0.00001 |
+    | First 10,000 | Free |
+    | 10,001 to 2,000,000 | \$0.001 |
+    | 2,000,001 to 10,000,000 | \$0.0006 |
+    | 10,000,001 to 50,000,000 | \$0.0004 |
+    | Above 50,000,000 | \$0.0003 |
   </Accordion>
 </AccordionGroup>
 
 The Billing page always shows the current tier table for each product, so treat it as the source of truth if these figures change.
 
+## Sandboxes, agent harness, and Drives
+
+Firecracker sandboxes, the hosted agent harness, and Persistent Drives are billed pay-as-you-go:
+
+| Resource | Rate | Notes |
+| --- | --- | --- |
+| **Awake sandbox CPU** | \$0.01 / vCPU-hour | Billed only while the VM is awake |
+| **Awake sandbox RAM** | \$0.0025 / GiB-hour | Billed only while the VM is awake |
+| **Paused sandbox RAM** | \$0 | Idle sandboxes pause automatically and preserve disk state |
+| **Sandbox disk and network egress** | \$0 | Included |
+| **Sandbox snapshots** | \$0.0002 / GiB-hour | Billed while stored (approximately \$0.146 / GiB-month) |
+| **Hosted Agent Harness** | \$0.08 / session-hour | Active session compute only; parked sessions cost \$0 |
+| **Persistent Drives** | \$0.05 / GB-month | Versioned storage shared across agents and people |
+
+Example awake sandbox hourly rates:
+
+| Shape | vCPU / RAM | Awake hourly rate |
+| --- | --- | --- |
+| `2x4` | 2 vCPU / 4 GiB | \$0.03 / hour |
+| `2x8` | 2 vCPU / 8 GiB | \$0.04 / hour |
+| `4x16` | 4 vCPU / 16 GiB | \$0.08 / hour |
+| `8x32` | 8 vCPU / 32 GiB | \$0.16 / hour |
+| `16x64` | 16 vCPU / 64 GiB | \$0.32 / hour |
+
+On the **Free** plan, Cloud sandboxes are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM).
+
+## Caveman Code plans
+
+Caveman Code works locally for free with your own provider subscriptions or API keys. Hosted Caveman Code plans add monthly included usage across models, Cloud computers, and Drives:
+
+| Plan | Monthly | Annual (20% off) | Included usage | Notes |
+| --- | --- | --- | --- | --- |
+| **Free** | \$0 | \$0 | Free allowance | Unlimited on your own subscriptions/keys; 30 free Caveman requests/day; 1 kept sandbox up to `2x8` (8 GiB awake RAM) |
+| **Pro** | \$20 / month | \$192 / year | \$14 (`1x`) | Paid hosted models, Cloud computers, and Drives |
+| **Go** | \$60 / month | \$576 / year | \$42 (`3x`) | 3x Pro included usage |
+| **Max** | \$100 / month | \$960 / year | \$70 (`5x`) | 5x Pro included usage |
+| **Max 20** | \$200 / month | \$1,920 / year | \$140 (`10x`) | 10x Pro included usage |
+
+## Credit top-ups
+
+Pay-as-you-go credit top-ups fund model calls, Firecracker sandboxes, the hosted agent harness, and Persistent Drives from one organization balance:
+
+- **Token markup**: 0% markup on model token prices (billed at provider list price).
+- **Card processing fee**: **5.5% + \$0.30** per credit top-up (\$10 minimum purchase).
+- **BYOK priority**: On keys using `byok_then_credits` (or `byok`), your own connected provider keys pay first with zero fee wherever connected. Keys set to `credits` spend your organization credit balance directly.
+
+See [Credits & Models](/guides/credits-and-models) for CLI commands, auto-reload, and per-key payment policies.
+
 ## Read your usage
 
-On Pay-as-you-go, the top of the page shows:
+On Team, the top of the page shows:
 
-- **This month**: charges so far in the current period.
+- **This month**: charges so far in the current period, alongside your included usage.
 - **Projected**: this month's usage carried to month end at the same pace, priced on each product's tiers.
 
 Each product card shows usage against its free allowance, this month's and projected charges, its billing limit, and its tier table.
@@ -111,7 +160,7 @@ Add or remove Boost and Scale on the Billing page. If you remove a package, cont
 
 ## Your included AI
 
-Every user gets a monthly AI credit allowance (currently \$10) for Caveman's built-in agents and automatic model decisions. It is personal and shared across all organizations you belong to, valued at catalog list prices, and renews monthly.
+On the **Free** plan, Caveman's built-in AI features and free gateway allowance are capped at **\$1/month per user** (personal balance shared across Free workspaces) and **\$1/month per Free organization**, with rate limits of **20 requests/min**, **500k tokens/min**, and **2 concurrent requests**. Both caps are valued at catalog list prices and renew monthly; reaching either cap pauses Caveman's built-in AI work until reset.
 
 - **AI credits remaining** and **AI credits used** show your balance. In-flight requests reserve credits until their cost is known.
 - Caveman uses Luna for routine work and Sol for complex tasks.

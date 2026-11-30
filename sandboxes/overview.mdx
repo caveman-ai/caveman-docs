@@ -76,6 +76,24 @@ Three ways to get a key:
 - Commands, file transfers (`cp`, `ls`), and port forwarding flow through the Caveman relay rather than opening SSH daemons or placing SSH keys inside the VM.
 - Set `--network none` whenever executing untrusted code or model-generated scripts.
 
+## Pricing and Free limits
+
+Firecracker sandbox compute (CPU and RAM) is billed pay-as-you-go only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
+
+| Resource | Rate |
+| --- | --- |
+| **Awake CPU** | \$0.01 / vCPU-hour |
+| **Awake RAM** | \$0.0025 / GiB-hour |
+| **Paused RAM** | \$0 |
+| **Disk and network egress** | \$0 |
+| **Snapshots** | \$0.0002 / GiB-hour while stored (about \$0.146 / GiB-month) |
+| **Hosted Agent Harness** | \$0.08 / session-hour |
+| **Persistent Drives** | \$0.05 / GB-month |
+
+Example awake sandbox hourly rates: `2x4` (\$0.03/hr), `2x8` (\$0.04/hr), `4x16` (\$0.08/hr), `8x32` (\$0.16/hr), `16x64` (\$0.32/hr).
+
+On the **Free** plan, sandboxes are capped at **1 kept sandbox**, up to **8 GiB awake RAM**, and max size **`2x8`** (2 vCPU / 8 GiB RAM). See [Billing](/governance/billing) for paid plans and credit top-ups.
+
 ## Check live sandbox availability
 
 Check real-time sandbox health from the public status endpoint (no authentication required):
