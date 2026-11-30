@@ -137,6 +137,7 @@ const QUICK_SETUPS = [
   { href: "/templates", label: "Deployable templates" },
   { href: "/sandboxes/overview", label: "Firecracker sandboxes" },
   { href: "/cli/cvm", label: "cvm CLI reference" },
+  { href: "/reference/repositories", label: "Repositories & packages" },
   { href: "/caveman/quickstart", label: "Local CLI & skill" },
 ] as const;
 

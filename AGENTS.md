@@ -64,8 +64,8 @@ The content is Mintlify's format, and this site renders it unchanged:
 
 | Path | What it is |
 |---|---|
-| `docs.json` | **The navigation.** Products, tabs, groups and page order, in Mintlify's format. A page that is not listed here does not exist. |
-| `<dir>/<name>.mdx` | One page. `caveman/*.mdx` is Caveman; `index.mdx`, `concepts/`, `guides/` and the other directories are Caveman Cloud. |
+| `docs.json` | **The navigation.** Products (`Caveman Cloud`, `Caveman Code`, `Caveman Agent SDK`, `Caveman`), tabs, groups and page order, in Mintlify's format. A page that is not listed here does not exist. |
+| `<dir>/<name>.mdx` | One page per route: Cloud (`index.mdx`, `quickstart.mdx`, `templates/`, `agents/`, `sandboxes/`, `cli/`, `sdks/`, `guides/`, `concepts/`, `analytics/`, `governance/`, `integrations/`, `solutions/`, `reference/`), Caveman Code (`code/`), Agent SDK (`agent/`), and local Caveman (`caveman/`). |
 | `lib/content.ts` | **The content index.** `docs.json` plus the generated content. The sidebar, pager, search, sitemap, `llms.txt` and the Markdown mirror all list pages through it. |
 | `scripts/build-content.mjs` | **The content build.** Runs before dev, build and type-check: reads every page, compiles it, records its headings and last commit, and writes `.generated/`. Nothing at request time reads a file. |
 | `lib/mdx-plugins.mjs` | The two plugins the Mintlify dialect needs: code fence meta, and GitHub-slugged heading ids. |

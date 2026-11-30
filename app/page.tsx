@@ -297,8 +297,12 @@ export default async function Home() {
           </div>
           <p className="mt-3 text-[13px] text-muted-foreground">
             Every product works on its own or together: local tools never require Cloud, and the same <code className="font-mono text-[12.5px] text-foreground/90">AGENT.md</code> folder or Harness v4 code deploys to Cloud when you are ready.{" "}
+            <Link href={page("reference/repositories").href} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
+              Repositories & packages map
+            </Link>
+            {" · "}
             <Link href={page("caveman/product-model").href} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
-              How the pieces fit
+              Local layer model
             </Link>
           </p>
         </section>
