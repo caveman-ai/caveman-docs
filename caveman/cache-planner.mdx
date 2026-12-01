@@ -10,6 +10,24 @@ Cache planner inspects a request, identifies stable prefix boundaries, and adds 
 
 Built-in planners cover Anthropic, OpenAI, Amazon Bedrock, and Google Gemini. Unknown providers pass through unchanged.
 
+## Cache lifetime and older context
+
+Version 5 source adds two separate controls. Anthropic split cache TTLs put a one-hour lifetime on eligible static tool/system breakpoints while retaining five-minute message breakpoints. Max profile enables `anthropic-split-cache-ttl`; an explicit optimizer override can disable it. Longer retention is provider metadata, not proof that a request received a cache hit.
+
+Aged-context compaction revisits older tool results. `epoch_compact: ttl_only` waits for the tracked cache lifetime to expire. The default `ttl_aware` also permits a rewrite in a long active session when the implementation's provider-specific break-even checks allow it. Use `off` to disable that extra compaction stage. The newest four tool-result blocks and blocks estimated at 220 tokens or fewer remain protected (`proxy/internal/gateway/epoch.go`).
+
+```mermaid
+flowchart TD
+    A[Older tool result] --> B{Protected recent or short block?}
+    B -- Yes --> C[Keep existing bytes]
+    B -- No --> D{TTL expired or policy permits rewrite?}
+    D -- No --> C
+    D -- Yes --> E[Check reduction and save recovery source]
+    E --> F[Emit eligible compact result]
+```
+
+These checks use local policy and estimates; they do not observe a provider's internal cache eviction or certify a billing result. See [configuration and off-switches](/caveman/configuration#compression-profiles-in-version-5) and [recovery](/caveman/context-recovery).
+
 ## Fail-safe cases
 
 Planner keeps the original request when it sees any of the following:
