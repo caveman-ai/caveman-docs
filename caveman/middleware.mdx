@@ -6,12 +6,14 @@ description: "Add Caveman compression to your AI framework with TypeScript and P
 
 Caveman middleware provides native framework adapters for the Caveman compression runtime. Your framework keeps its inference client, tools, retries, streams, and original conversation. Caveman projects eligible tool-result text into a copied outbound request, while inference stays with your provider.
 
+Published TypeScript client 2.0.0 removes `@caveman-ai/sdk/middleware`. Keep the runtime client pinned to 1.2.0 for these adapters. Middleware and client packages have independent versions.
+
 Install the client packages:
 
 <CodeGroup>
 
 ```bash TypeScript
-npm install @caveman-ai/middleware @caveman-ai/sdk
+npm install --save-exact @caveman-ai/middleware@1.2.0 @caveman-ai/sdk@1.2.0
 ```
 
 ```bash Python

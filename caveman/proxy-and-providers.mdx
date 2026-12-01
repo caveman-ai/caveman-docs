@@ -140,9 +140,17 @@ The header is the only thing the path decides on its own. If the upstream answer
 
 Unknown mode becomes `record`. Standard local CLI workflows expose record, compress, and pixel; other modes support controlled evaluation paths.
 
+In version 5 source, compress mode also selects the max profile unless overridden. Review [compression profiles](/caveman/configuration#compression-profiles-in-version-5) before upgrading a shared proxy, especially when tool schemas or reasoning settings must stay under application control.
+
 ## Streaming
 
 Proxy preserves provider streaming protocols and status behavior. Request transforms finish before upstream dispatch; streaming response stays streaming.
+
+### Responses WebSockets
+
+Version 5 source handles eligible client `response.create` text frames on `/v1/responses`, `/openai/v1/responses` and `/chatgpt/responses`. It applies canonical tool ordering and eligible live-context compression with recovery. The implementation is `proxy/internal/gateway/websocket_transform.go`; local frame and route tests cover transformation and transparent relay.
+
+Only complete, unfragmented, masked text frames are candidates. Binary, control, compressed, fragmented, oversized, non-create and non-shrinking frames pass through unchanged. This does not establish compression for every WebSocket protocol or every provider client.
 
 ## Provider authentication
 

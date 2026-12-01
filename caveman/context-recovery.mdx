@@ -24,6 +24,12 @@ caveman tools retrieve ccr_0123456789abcdef0123456789abcdef
 
 MCP clients can call the recovery tool instead.
 
+## Query-targeted recovery
+
+The Engine's `RetrieveQuery(handle, query)` returns complete matching sections in source order, with a marker between sections that were not adjacent. An empty query returns the exact original bytes. If no section can be ranked or nothing matches, recovery also returns the full original (`engine/retrieve_query.go`).
+
+Version 5.1 recognizes Claude Code's numbered `Read` gutters when splitting stored code into sections. A query-targeted view is a selection, so use full recovery for exhaustive review, whole-file edits or counting all occurrences. Omission summaries in compressed context help locate relevant material but do not replace the archived source.
+
 ## Stored record
 
 A recovery record includes:
@@ -34,6 +40,12 @@ A recovery record includes:
 - local timestamps and accounting fields needed by the store
 
 Compression output contains the handle and enough explanation for a tool-aware agent to request source when needed.
+
+## Recovery across compression stages
+
+Version 5 proxy source uses the same recovery requirement for contextual pruning, eligible Responses WebSocket compression and aged tool-result compaction. A smaller representation must retain a way to retrieve its source before it replaces model-visible context. Keep the recovery store available for the lifetime of conversations that contain its handles.
+
+Cache lifetime and recovery lifetime serve different purposes. A provider cache entry expiring does not make a local recovery handle disposable. See [older-context compaction](/caveman/cache-planner#cache-lifetime-and-older-context) for the policy controlling when context can be rewritten.
 
 ## Typed objects
 

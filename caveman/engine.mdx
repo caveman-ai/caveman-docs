@@ -1,7 +1,7 @@
 ---
 title: "Caveman Engine: Local Context Compression for AI Agents"
 sidebarTitle: "Engine"
-description: "Learn how Caveman Engine detects, compresses, and recovers agent context. Covers the compression pipeline, 16 built-in compressors, recovery, token accounting, and CLI usage."
+description: "Learn how Caveman Engine detects, compresses, and recovers agent context. Covers the compression pipeline, content types, recovery, token accounting, and CLI usage."
 ---
 
 Caveman Engine is a local Go library and command-line runtime for reducing model context. It detects input shape, chooses a matching compressor, stores exact source when a lossy transform needs recovery, and emits output only when the result passes size and safety checks. Engine runs locally without a Caveman account.
@@ -40,6 +40,18 @@ flowchart LR
 
 No compressor, parse error, larger result, or recovery-store failure returns original bytes. Unknown modes also return original bytes. `record` mode always passes input through.
 
+## Contextual tool-output pruning
+
+Version 5 source adds an embedded contextual line selector in `engine/trim2`, paired with structural compression by the proxy. It uses the current request's query to select relevant tool-result lines. Ordinary user prompts are not inputs to this tool-result pruning stage. Vague or exhaustive requests can keep the original output instead of removing lines.
+
+The proxy's `smart_max` setting preserves balanced handling for code and diffs while using max pruning for eligible non-code output. This selector is separate from the general compressor registry and is excluded from the WebAssembly build. Use [proxy configuration](/caveman/configuration#compression-profiles-in-version-5) to control it; do not assume an existing Engine API or WASM call enables it.
+
+### Pruning behavior in 5.1
+
+Version 5.1 adds deterministic summaries of omitted spans: recognized log statuses, declaration ranges, diff files, Markdown headings and structured keys. These summaries describe patterns found in the removed input; they do not prove program correctness or billing savings. Retrieve the original whenever the task needs details beyond that summary (`engine/trim2/annotate.go`).
+
+Selection now groups related language and document units, including Go, Python, Rust, TSX, CSS, SQL, HCL, diffs and Markdown. Claude Code's numbered `Read` gutters are removed for shape analysis. Exhaustive and line-by-line review requests can decline pruning. When contextual pruning declines a code payload, the proxy keeps its verbatim bytes rather than falling back to query-independent code-body removal (`proxy/internal/standalone/standalone.go`).
+
 ## Automatic detection
 
 Automatic detection recognizes:
@@ -60,7 +72,7 @@ Some compressors are explicit-only because automatic selection would be ambiguou
 
 ## Compressor registry
 
-Default registry contains 16 compressors:
+The registry includes these compressor families:
 
 1. JSON
 2. log

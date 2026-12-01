@@ -6,6 +6,14 @@ description: "Discover Caveman's TypeScript and Python SDKs, shared contracts, p
 
 Caveman distributes its developer surface as standalone packages for application integration, schemas, evaluation, and framework adapters. This page explains how the packages fit together, what each one covers, and how to build and test them.
 
+## Published versions and source ownership
+
+Checked November 26, 2026: `@caveman-ai/sdk` 2.0.0 and `@caveman-ai/agent` 1.0.0 are published. The TypeScript source paths and compression-client examples below describe client 1.2.0 in `JuliusBrussee/caveman`; they are not the source tree for client 2.0.0, whose package points to `caveman-ai/cloud-sdk`.
+
+The client 2.0.0 artifact retains `Cave` but removes the `@caveman-ai/sdk/middleware` export. Existing middleware integrations must retain their 1.x client pin until migrated. Agent SDK 1.0.0 uses `defineAgent`, `tool` and `runInProcess`; older `agent`, `auto`, standalone `run` and testing subpaths are not interchangeable with that release. React 0.1.0 is published but still consumes the earlier `kind`-based stream, rather than the Agent SDK 1.0 `type`/`data` event shape.
+
+A source package can still say 1.0.0 while containing changes newer than the published artifact. Verify exports from the installed package before copying an example from the default branch. These checks establish package compatibility boundaries, not live provider or hosted-service validation.
+
 ## TypeScript and Python SDKs
 
 The TypeScript SDK lives in `packages/sdk/typescript` and the Python SDK lives in `packages/sdk/python`. Both implement the same high-level operations:
@@ -24,7 +32,7 @@ Field names and `/sdk/v1/*` request contracts stay aligned across both languages
 Install the TypeScript SDK:
 
 ```bash
-npm install @caveman-ai/sdk
+npm install @caveman-ai/sdk@1.2.0
 ```
 
 Install the Python SDK:

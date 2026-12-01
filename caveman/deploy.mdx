@@ -6,6 +6,8 @@ description: "Deploy the caveman-proxy binary as a shared team service in Docker
 
 The same `caveman-proxy` binary that runs on a laptop can run as one shared service inside a private network. Every developer points `CAVE_GATEWAY_URL` at it instead of at `127.0.0.1:8787`. Provider keys live on the server, not on the laptops.
 
+Version 5 source changes the default compression profile for the shared server as well as the laptop. Set an explicit [compression profile](/caveman/configuration#compression-profiles-in-version-5) before upgrading if applications depend on unchanged tool schemas or reasoning settings. Upgrade the server binary separately from clients, and retain its recovery store for active conversations.
+
 ## What changes versus the laptop proxy
 
 |  | Laptop (`caveman start`) | Shared service |
