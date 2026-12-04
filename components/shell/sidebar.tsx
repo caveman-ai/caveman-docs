@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronRight, Rocket, Search } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Plug, Rocket, Search } from "lucide-react";
 import { CaveMark } from "@/components/ui/cave-mark";
 import { ProductGlyph, useShell } from "@/components/shell/shell";
 import { PRODUCT_META, locate, type NavProduct } from "@/lib/nav";
@@ -12,23 +12,25 @@ import { cn } from "@/lib/cn";
 /* ==========================================================================
  *  The sidebar answers two questions in order: which product am I in, and
  *  where in it. The product switch stays on screen, and quick-setup groups
- *  (Get Started, Templates & Quick Setups, Build & Deploy Agents) stay open
- *  beside the active group so readers can jump straight to a template or CLI
- *  command without hunting through folded folders.
+ *  stay open beside the active group so readers can jump straight to a
+ *  template, Agent SDK guide, or Caveman Code feature without hunting.
  * ======================================================================== */
 
 const PINNED_OPEN_GROUPS = new Set([
   "Get Started",
   "Templates & Quick Setups",
+  "Build & Deploy Agents",
   "CLI & Agent Surface",
-  "Caveman Code",
-  "Agent SDK & Harness v4",
+  "App & Features",
+  "Runtime & Architecture",
+  "Build Agents",
+  "Cloud, Evals & Protocol",
 ]);
 
 export function Sidebar({ nav }: { nav: NavProduct[] }) {
   const pathname = usePathname();
   const here = locate(nav, pathname);
-  const { openSearch } = useShell();
+  const { openSearch, openConnect } = useShell();
 
   return (
     <div className="flex h-full flex-col bg-shell text-sidebar-foreground">
@@ -103,8 +105,16 @@ export function Sidebar({ nav }: { nav: NavProduct[] }) {
       </div>
 
       <div className="shrink-0 border-t border-border px-3 py-2.5">
+        <button
+          type="button"
+          onClick={openConnect}
+          className="mb-2 flex h-8 w-full items-center gap-2 rounded-md border border-border bg-white/[0.03] px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:border-input hover:bg-sidebar-accent"
+        >
+          <Plug className="size-3.5 text-muted-foreground" aria-hidden />
+          <span className="flex-1 text-left">Connect agent (MCP)</span>
+        </button>
         <ul className="space-y-0.5 text-[12.5px]">
-          <FooterLink href="/llms.txt" internal>llms.txt (for agents)</FooterLink>
+          <FooterLink href="/llms.txt" internal>llms.txt &amp; skill.md</FooterLink>
           <FooterLink href="https://caveman.so">caveman.so</FooterLink>
           <FooterLink href="https://app.caveman.so">Cloud console</FooterLink>
         </ul>
@@ -133,12 +143,13 @@ function FooterLink({ href, internal, children }: { href: string; internal?: boo
 
 const QUICK_SETUPS = [
   { href: "/quickstart", label: "60-second quickstart" },
+  { href: "/agent/declarative-agents", label: "Declarative agents (plan & deploy)" },
+  { href: "/code/chiefs", label: "Caveman Code Chiefs" },
+  { href: "/code/review-and-workflows", label: "Guided PR review" },
   { href: "/guides/agent-native-setup", label: "Agent-native setup" },
   { href: "/templates", label: "Deployable templates" },
   { href: "/sandboxes/overview", label: "Firecracker sandboxes" },
   { href: "/cli/cvm", label: "cvm CLI reference" },
-  { href: "/reference/repositories", label: "Repositories & packages" },
-  { href: "/caveman/quickstart", label: "Local CLI & skill" },
 ] as const;
 
 /** On the home page surface direct quick-setup destinations right in the rail. */

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plug, Search } from "lucide-react";
 import { DocIcon } from "@/components/mdx/icon";
-import { SearchButton } from "@/components/shell/nav-button";
+import { ConnectAgentButton, SearchButton } from "@/components/shell/nav-button";
 import { HeaderRow, Panel } from "@/components/shell/panel";
 import { ProductGlyph } from "@/components/shell/shell";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -43,7 +43,7 @@ const CHOOSER = [
   {
     id: "code",
     summary:
-      "Desktop, CLI, Web, and Mobile coding agent on Harness v4 alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, plus Cloud computers.",
+      "Desktop, CLI, Web, and Mobile coding agent with mission-driven Chiefs, guided PR review, parallel worktrees, Harness v4, and persistent Cloud computers.",
     lang: "bash",
     label: "Install the CLI (shares the local daemon with Desktop)",
     snippet: [
@@ -55,14 +55,14 @@ const CHOOSER = [
       "caveman-code trace",
     ].join("\n"),
     start: "code/index",
-    links: ["code/cli", "code/cloud-computers", "code/mcp-and-plugins", "agent/harness"],
+    links: ["code/chiefs", "code/review-and-workflows", "code/how-it-uses-our-stack", "code/cloud-computers"],
   },
   {
     id: "agent-sdk",
     summary:
-      "Build and run production agents in TypeScript on the open-source Harness v4 engine with model-native tool surfaces, QuickJS code-mode MCP, Caveman Gates, and 30 fail-closed graders.",
+      "Define agents declaratively in TypeScript or AGENT.md, run locally on Harness v4 with Caveman Gates and 30 fail-closed graders, then plan, diff, and deploy to Caveman Cloud.",
     lang: "typescript",
-    label: "Define and run an agent in-process (Node 22+)",
+    label: "Define locally, run in-process, or deploy to Cloud",
     snippet: [
       'import { defineAgent, runInProcess } from "@caveman-ai/agent";',
       "",
@@ -74,7 +74,7 @@ const CHOOSER = [
       'const res = await runInProcess({ agent: helper, task: "Summarize status", model: "anthropic/claude-sonnet-4-6" });',
     ].join("\n"),
     start: "agent/index",
-    links: ["agent/harness", "agent/sessions-and-gates", "agent/evals-and-protocol", "agents/agent-md"],
+    links: ["agent/declarative-agents", "agent/harness", "agent/sessions-and-gates", "agent/cloud-and-sandboxes"],
   },
   {
     id: "caveman",
@@ -105,14 +105,14 @@ const TEMPLATES: { slug: string; icon: string; cmd: string }[] = [
 ];
 
 const POPULAR: { slug: string; icon: string }[] = [
+  { slug: "agent/declarative-agents", icon: "rocket" },
+  { slug: "code/chiefs", icon: "sparkles" },
+  { slug: "code/review-and-workflows", icon: "shield-check" },
+  { slug: "code/how-it-uses-our-stack", icon: "cpu" },
+  { slug: "agent/cloud-and-sandboxes", icon: "server" },
   { slug: "guides/agent-native-setup", icon: "robot" },
   { slug: "cli/cvm", icon: "terminal" },
-  { slug: "agents/agent-md", icon: "book-open" },
-  { slug: "sandboxes/cli-and-sdks", icon: "server" },
-  { slug: "guides/credits-and-models", icon: "coins" },
   { slug: "guides/evals", icon: "flask" },
-  { slug: "cli/mcp", icon: "plug" },
-  { slug: "caveman/benchmarks", icon: "chart-line" },
 ];
 
 export default async function Home() {
@@ -133,55 +133,131 @@ export default async function Home() {
       header={
         <HeaderRow
           actions={
-            <a
-              href="https://app.caveman.so"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-7 items-center gap-1 rounded-md border border-border px-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
-            >
-              Cloud console
-              <ArrowUpRight className="size-3.5" aria-hidden />
-            </a>
+            <div className="flex items-center gap-1.5">
+              <ConnectAgentButton />
+              <a
+                href="https://app.caveman.so"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden h-7 items-center gap-1 rounded-md border border-border px-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
+              >
+                Cloud console
+                <ArrowUpRight className="size-3.5" aria-hidden />
+              </a>
+            </div>
           }
         >
           <span className="text-[13px] text-foreground">Documentation</span>
         </HeaderRow>
       }
     >
-      <main id="main" className="mx-auto max-w-[1120px] px-5 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-20">
+      <main id="main" className="mx-auto max-w-[1120px] px-5 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-16">
         {/* -- Hero ----------------------------------------------------- */}
-        <section className="max-w-[900px]">
+        <section className="max-w-[920px]">
           <h1 className="text-balance text-[28px] font-semibold leading-[1.12] tracking-[-0.028em] text-foreground sm:text-[42px]">
             Caveman docs.{" "}
             <span className="text-muted-foreground">
-              Deploy durable agents, run zero-credential Firecracker sandboxes, route models through one gateway, and prove every token saved.
+              Build declarative agents on Harness v4, ship with Caveman Code Chiefs and review guides, run Firecracker sandboxes, and prove every dollar saved.
             </span>
           </h1>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <SearchButton className="group flex h-11 w-full max-w-[460px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:border-input hover:text-foreground">
+          <div className="mt-7 flex flex-wrap items-center gap-2.5">
+            <SearchButton className="group flex h-11 w-full max-w-[420px] items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:border-input hover:text-foreground">
               <Search className="size-4" aria-hidden />
-              <span className="flex-1">Search all products, CLI commands, templates</span>
+              <span className="flex-1">Search products, CLI, Agent SDK, Chiefs</span>
               <kbd className="rounded border border-border bg-secondary px-1.5 text-[11px] leading-[18px]">⌘K</kbd>
             </SearchButton>
+            <ConnectAgentButton className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-[10px] bg-primary px-4 text-[13.5px] font-medium text-primary-foreground transition-transform active:scale-[0.98]">
+              <Plug className="size-4" aria-hidden />
+              <span>Connect your agent</span>
+            </ConnectAgentButton>
             <Link
               href="/guides/agent-native-setup"
-              className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-[13.5px] text-foreground transition-colors hover:border-input hover:bg-accent"
+              className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-[10px] border border-border bg-card px-4 text-[13.5px] text-foreground transition-colors hover:border-input hover:bg-accent"
             >
               Agent-native setup
               <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
             </Link>
           </div>
           <p className="mt-3.5 text-[13px] text-muted-foreground">
-            Reading as an agent? Start at{" "}
+            Reading as an agent? Connect via MCP at{" "}
+            <a href="/mcp" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
+              /mcp
+            </a>
+            , fetch{" "}
+            <a href="/skill.md" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
+              /skill.md
+            </a>{" "}
+            or{" "}
             <a href="/llms.txt" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
               /llms.txt
             </a>
-            ,{" "}
-            <a href="/llms-index.json" className="font-mono text-[12.5px] text-foreground/90 underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
-              /llms-index.json
-            </a>
-            , or append <code className="font-mono text-[12.5px] text-foreground/90">.md</code> to any page URL.
+            , or append <code className="font-mono text-[12.5px] text-foreground/90">.md</code> to any URL.
           </p>
+        </section>
+
+        {/* -- Visual product preview strip ----------------------------- */}
+        <section aria-label="Product previews" className="mt-12 grid gap-4 lg:grid-cols-2">
+          <Link
+            href="/code"
+            className="group overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-input"
+          >
+            <div className="relative overflow-hidden p-4 sm:p-5">
+              <img
+                src="/images/showcase/backdrop-hills.webp"
+                alt=""
+                aria-hidden
+                className="pixel-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-black/20" aria-hidden />
+              <div className="relative overflow-hidden rounded-[9px] border border-white/15 bg-shell shadow-overlay">
+                <img
+                  src="/images/showcase/code-backgrounds.webp"
+                  alt="Caveman Code desktop app showing the Aurora living background through frosted glass, Chiefs in folders, and the One Auto composer"
+                  className="block aspect-[16/10] w-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[14px] font-medium text-foreground">Caveman Code</p>
+                <p className="truncate text-[12.5px] text-muted-foreground">
+                  Chiefs in folders, living backgrounds, guided PR review, and Cloud computers
+                </p>
+              </div>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
+            </div>
+          </Link>
+
+          <Link
+            href="/cloud"
+            className="group overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-input"
+          >
+            <div className="relative overflow-hidden p-4 sm:p-5">
+              <img
+                src="/images/showcase/backdrop-mountains.webp"
+                alt=""
+                aria-hidden
+                className="pixel-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-black/25" aria-hidden />
+              <div className="relative overflow-hidden rounded-[9px] border border-white/15 bg-shell shadow-overlay">
+                <img
+                  src="/images/showcase/cloud-home.webp"
+                  alt="Caveman Cloud console showing Build, Deploy, Run blocks, ready-to-deploy templates, Connectors, Traces, and Evals"
+                  className="block aspect-[16/10] w-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[14px] font-medium text-foreground">Caveman Cloud &amp; Agent SDK</p>
+                <p className="truncate text-[12.5px] text-muted-foreground">
+                  Declarative AGENT.md deploys, Firecracker sandboxes, traces, and eval gates
+                </p>
+              </div>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
+            </div>
+          </Link>
         </section>
 
         {/* -- Quick deploy templates ----------------------------------- */}
@@ -392,10 +468,11 @@ export default async function Home() {
 
         <footer className="mt-20 flex flex-col gap-3 border-t border-border pt-6 text-[12.5px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            For agents: <a href="/llms.txt" className="text-foreground/80 hover:text-foreground">llms.txt</a>,{" "}
-            <a href="/llms-full.txt" className="text-foreground/80 hover:text-foreground">llms-full.txt</a>,{" "}
-            <a href="/llms-index.json" className="text-foreground/80 hover:text-foreground">llms-index.json</a>, and any page as
-            Markdown at its URL plus <code className="font-mono text-[12px] text-foreground/80">.md</code>.
+            For agents: <a href="/mcp" className="text-foreground/80 hover:text-foreground">/mcp</a>,{" "}
+            <a href="/skill.md" className="text-foreground/80 hover:text-foreground">/skill.md</a>,{" "}
+            <a href="/llms.txt" className="text-foreground/80 hover:text-foreground">llms.txt</a>,{" "}
+            <a href="/llms-index.json" className="text-foreground/80 hover:text-foreground">llms-index.json</a>, and any page plus{" "}
+            <code className="font-mono text-[12px] text-foreground/80">.md</code>.
           </p>
           <p className="flex gap-4">
             <a href="https://caveman.so" className="hover:text-foreground">caveman.so</a>

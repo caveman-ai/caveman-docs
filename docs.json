@@ -173,14 +173,22 @@
       {
         "product": "Caveman Code",
         "icon": "code",
-        "description": "Desktop, CLI, Web, and Mobile coding agent on Harness v4 with persistent Cloud computers",
+        "description": "Desktop, CLI, Web, and Mobile coding agent with Chiefs, guided PR review, and persistent Cloud computers",
         "groups": [
           {
-            "group": "Caveman Code",
+            "group": "App & Features",
             "pages": [
               "code/index",
+              "code/chiefs",
+              "code/review-and-workflows",
+              "code/cloud-computers"
+            ]
+          },
+          {
+            "group": "Runtime & Architecture",
+            "pages": [
+              "code/how-it-uses-our-stack",
               "code/cli",
-              "code/cloud-computers",
               "code/mcp-and-plugins"
             ]
           }
@@ -189,14 +197,21 @@
       {
         "product": "Caveman Agent SDK",
         "icon": "cpu",
-        "description": "Open-source Harness v4 engine, TypeScript Agent SDK, Caveman Gates, and deterministic evals",
+        "description": "Open-source Harness v4 engine, declarative AGENT.md builds, Caveman Gates, and seamless Cloud deployment",
         "groups": [
           {
-            "group": "Agent SDK & Harness v4",
+            "group": "Build Agents",
             "pages": [
               "agent/index",
+              "agent/declarative-agents",
               "agent/harness",
-              "agent/sessions-and-gates",
+              "agent/sessions-and-gates"
+            ]
+          },
+          {
+            "group": "Cloud, Evals & Protocol",
+            "pages": [
+              "agent/cloud-and-sandboxes",
               "agent/evals-and-protocol"
             ]
           }

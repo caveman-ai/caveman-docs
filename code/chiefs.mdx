@@ -1,0 +1,117 @@
+---
+title: "Chiefs: Mission-Driven Coordinators in Caveman Code"
+sidebarTitle: "Chiefs"
+description: "Hand ongoing missions and one-off goals to Chiefs. Learn how deterministic routing, the 10-state Board, Soul and Crew rules, autonomy levels, and safe handoff work."
+---
+
+A **Chief** is an autonomous coordinator in Caveman Code that owns outcomes on your behalf, inside a chat that reads like a messenger. You hand a Chief a mission ("keep CI green in api-gateway", "run a security review every morning"), and the Chief sorts the note, tracks it on a board, starts and steers the background coding chats that do the work, and pings you only for a result, a failure, or a decision.
+
+Looking to run a single interactive coding chat directly in a repository? Start at [Overview & Desktop App](/code).
+
+<Showcase
+  src="/images/showcase/code-chiefs.webp"
+  alt="Caveman Code Chief messenger view showing Chief folders with pixel-art scene backdrops, messenger-style bubble replies with live chat status pills, and a 1 task needs you banner"
+  backdrop="mountains"
+  eyebrow="Messenger-style Chief replies and sidebar folders"
+  caption="Chiefs group into folders in the sidebar with detailed pixel-art scene backdrops, stream replies as clean messenger bubbles linking directly to worker chats, and surface human decisions in a single needs-you bar."
+/>
+
+## Why a Chief never touches code directly
+
+Chiefs deliberately have **no shell, no file reader, and no browser**. A Chief only calls coordination tools (`chat_start`, `queue_add`, `queue_update`, `remember`, board updates, and routine scheduling). That strict separation solves three problems at once:
+
+1. **Small, fast coordination turns.** A Chief's context never fills up with 40 KB build logs or raw diffs. Worker chats absorb the heavy code context and report concise outcomes back.
+2. **Clear scope across projects.** Chiefs belong to you, not to a single repository. One Chief can watch every project in your workspace, or you can create specialized Chiefs scoped to specific repositories (for example, an infrastructure Chief for `api-gateway` and a UI Chief for `web-dashboard`).
+3. **Fail-closed isolation.** Only engines that can drop their own shell and file tools can run a Chief: **Caveman (Harness v4)**, **Claude Agent** (with built-in CLI tools disabled and Chief tools exposed over an in-process MCP server), and **Codex** (read-only dynamic tools with local hooks and external MCP servers disabled). Any engine that insists on bringing its own shell refuses a Chief thread rather than falling back to a coding session.
+
+## Deterministic routing (zero model calls)
+
+When you send a quick note via the global capture shortcut, a quote, or the CLI without naming a specific Chief, Caveman Code routes it deterministically in code before invoking any model:
+
+1. **Resolve the project** from explicit names, file paths mentioned in the note, or the active chat on screen (falling back to the project with the most recent chat activity).
+2. **Pick the tightest matching Chief.** A Chief scoped specifically to that project wins over a Chief scoped to several projects, which wins over an all-projects Chief. Ties break by oldest Chief first.
+3. **Fall back to latest activity** when no project is matched, routing to the Chief with the most recent workspace or board update.
+
+## The 10-state board and Queue
+
+Every mission lives on one Chief's board and carries a short tracking key derived from the Chief's name (for example, `APP-12`). Items move through ten explicit states so you always know what is waiting on the agent versus what is waiting on you:
+
+```mermaid
+flowchart LR
+  U[unsorted] --> Q[queued]
+  Q --> P[proposed]
+  Q --> S[scheduled]
+  P --> ST[started]
+  S --> ST
+  ST --> R[review]
+  ST --> NY[needs_you]
+  ST --> B[blocked]
+  NY --> ST
+  B --> Q
+  R --> D[done]
+  Q --> DR[dropped]
+```
+
+| State | Meaning |
+| --- | --- |
+| `unsorted` | Raw incoming note waiting for the Chief to triage |
+| `queued` | Accepted mission waiting for a free slot or draft |
+| `proposed` | Chief drafted a plan and awaits your go-ahead (at autonomy level 1) |
+| `scheduled` | Recurring routine waiting for its next cron window |
+| `started` | One or more background worker chats are actively executing |
+| `blocked` | Waiting on an external dependency, CI run, or missing access |
+| `review` | Worker finished; pull request or diff is ready for your inspection |
+| `needs_you` | Chief hit a product call, ambiguity, or approval gate that requires a human answer |
+| `done` | Outcome verified and closed |
+| `dropped` | Cancelled by you or superseded |
+
+Dragging an item on the board pins its priority order so the Chief respects your sequence before picking up lower-priority missions. Mark finished items done, drop them, or clear completed work in a few moves with hover buttons, keyboard shortcuts, or multi-select. An **Undo** bar brings accidental clears right back, and older finished items remain accessible under the **Cleared** shelf.
+
+## Folders, portraits, Soul, and Crew rules
+
+Organize Chiefs into **sidebar folders** (stored on the runtime so Desktop, Web, and Mobile stay in sync) and drag the hairline divider between Chiefs and coding chats to give either section more room. Every Chief has its own editable profile:
+
+- **Name, portrait, and pixel-art scene backdrop:** Unique case-insensitive name (new unnamed Chiefs default to Ugg, Thog, Ruk, Oona, Brak, Krag, Mog, Zug). Open any Chief's look editor to pick a custom color, emoji, pixel icon, or one of **six detailed pixel-art scene backdrops** (`Dusk`, `Night`, `Meadow`, `Ember`, `Snow`, and `Cave`).
+- **Role:** A single-line job description (up to 140 characters) injected at the top of the Chief's prompt prefix.
+- **Project scope:** Either a specific list of repositories or every project in your workspace (including newly added ones). A Chief refuses to start chats in repositories outside its scope.
+- **Model pick:** Pin a specific engine, model, and subscription, or leave on **Auto** (prefers the Caveman engine's fast model when connected, falling back to a Claude subscription via Claude Agent).
+- **Access:** Default approval mode passed down to the coding chats the Chief spawns (`approval-required`, `auto-accept-edits`, or `full-access`).
+- **Messenger-style replies:** A Chief's turn streams as clean message bubbles with inline clickable status pills for every worker chat it started, keeping fanned-out chats neatly tucked underneath.
+
+### Soul and Crew rules
+
+Write standing instructions in Markdown in two places:
+
+1. **Shared Soul (Settings > Chiefs):** Prepended to every Chief's prompt prefix. Put organization-wide norms here (branch naming, PR conventions, testing expectations).
+2. **Per-Chief Soul:** Appended after the shared Soul for that specific Chief's domain.
+
+Any `## Crew rules` section in either Soul is automatically forwarded as `<crew_rules>` into **every coding chat the Chief starts**, so worker agents inherit your standards without repeating instructions per mission.
+
+## Autonomy levels
+
+Control how far a Chief goes before asking you, either globally in **Settings > Chiefs** or per Chief:
+
+| Level | Name | Behavior |
+| --- | --- | --- |
+| **1** | `ask` | Triages notes, drafts plans (`proposed`), and waits for your go-ahead before starting coding chats |
+| **2** | `start` (default) | Starts worker chats automatically on clear missions and pings you for review, failures, or product calls |
+| **3** | `manage` | Coordinates multi-chat follow-ups, retries flaky runs, and manages recurring routines end to end, escalating only blockers and final decisions |
+
+Changes to a Chief's Soul, role, project scope, or autonomy level take effect cleanly on the next turn without losing board state or history.
+
+## Chiefs on Cloud computers and safe removal
+
+- **Cloud computers:** Chiefs run identically on persistent [Cloud computers](/code/cloud-computers), operating on the repositories mounted there and sleeping with the computer when idle so you pay nothing while waiting.
+- **Zero-loss handoff when removing a Chief:** Removing a Chief transfers every open and running board item in a single transaction to the next matching Chief for each item's project. Running worker chats continue uninterrupted, and quoted notes remain linked. Caveman Code refuses to remove the last Chief if open items still need an owner.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Guided Review & Worktrees" icon="shield-check" href="/code/review-and-workflows">
+    Inspect the PRs and diffs your Chiefs' worker chats produce.
+  </Card>
+
+  <Card title="How It Uses Our Stack" icon="cpu" href="/code/how-it-uses-our-stack">
+    See how Chiefs, worker chats, and Harness v4 fit together underneath.
+  </Card>
+</CardGroup>

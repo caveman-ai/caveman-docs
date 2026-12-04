@@ -1,14 +1,34 @@
 ---
 title: "Caveman Code: Desktop, CLI, Web, and Mobile Coding Agent"
-sidebarTitle: "Overview"
-description: "Run Harness v4 alongside Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP coding agents on one structured transcript, locally or on persistent Cloud computers."
+sidebarTitle: "Overview & Desktop App"
+description: "Run parallel coding agents across git worktrees, delegate missions to Chiefs, walk through guided PR reviews, and hand long sessions off to persistent Cloud computers."
 ---
 
-Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for Desktop, CLI, Web, and Mobile. It runs the open-source [Harness v4](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript.
+Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for macOS, Linux, Windows, CLI, Web, and Mobile. It runs the open-source [Harness v4](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript and one local daemon.
 
-Building a custom non-interactive agent in TypeScript? Use [Caveman Agent SDK](/agent). Looking to deploy unattended agents on Caveman Cloud? Start at [Templates & Quick Setups](/templates).
+Building a custom non-interactive agent in TypeScript? Use [Caveman Agent SDK](/agent). Deploying unattended production agents from `AGENT.md` folders? Start at [Declarative Agents](/agent/declarative-agents).
 
-## Install the CLI
+<Showcase
+  src="/images/showcase/code-backgrounds.webp"
+  alt="Caveman Code desktop app showing the Aurora living background through frosted glass, Chiefs organized in folders, and the One Auto composer"
+  backdrop="hills"
+  eyebrow="Living backgrounds and Chiefs in folders"
+  caption="Calmer top-lit living paintings sit behind frosted glass, with Chiefs organized into sidebar folders, a single Auto model picker across connected providers, and one-click This Mac or Cloud targeting."
+/>
+
+## Active workspaces, diffs, and Cloud handoff
+
+<Showcase
+  src="/images/showcase/code-workspace.webp"
+  alt="Caveman Code desktop workspace showing a Cloud computer session, Chiefs in folders, parallel Working chats, One Auto picker, and a structured Changed 4 files diff card"
+  backdrop="mountains"
+  eyebrow="Structured transcripts and parallel worktrees"
+  caption="Every turn records a hidden-ref checkpoint with Undo, Keep, and Review right inside the transcript while parallel worktree chats run in the sidebar."
+/>
+
+## Install the Desktop app or CLI
+
+Download the Desktop app at [caveman.so](https://caveman.so), or install the CLI (`@caveman-ai/code`). Both connect to the same local daemon, so workspaces, git worktrees, Chiefs, approval rules, and session journals stay in sync.
 
 ```bash
 npm install -g @caveman-ai/code
@@ -34,20 +54,44 @@ Commands:
   config       Read or update Caveman Code configuration
 ```
 
-## How Caveman Code works
+## What makes the app different
 
-- **One structured transcript across engines.** Tool calls, file diffs, approvals, subagents, and token usage render as typed events rather than scraped terminal text, whether the turn runs on Caveman Harness v4, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter.
-- **One local daemon shared by Desktop and CLI.** Workspaces, git worktrees, approval rules, MCP servers, and session journals live in one local daemon. Start a task in `caveman-code chat`, then inspect diffs or answer approvals in Desktop without switching context.
-- **Local first, Cloud optional.** Interactive chats stay on your machine using your own subscriptions and keys unless you enable sync or launch a [Cloud Computer](/code/cloud-computers).
-- **Isolated workspaces and worktrees.** Run multiple agents in parallel across separate git worktrees with native GitHub, GitLab, Bitbucket, Azure DevOps, and Forgejo pull-request and diff integrations.
+- **Structured transcripts across every engine.** Tool calls, file diffs, approvals, subagents, and token usage render as typed events rather than terminal scrapes, whether a turn runs on Caveman Harness v4, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter.
+- **Mission-driven Chiefs in folders.** Hand recurring or multi-step outcomes ("keep CI green", "run a daily security review") to a [Chief](/code/chiefs). Organize Chiefs into sidebar folders, dress each Chief in a custom pixel-art scene backdrop (`Dusk`, `Night`, `Meadow`, `Ember`, `Snow`, or `Cave`), and read replies in messenger-style bubbles.
+- **Living backgrounds and themes.** Pick from built-in living GLSL paintings (`Aurora`, `Campfire`, `Dusk`, `Horizon`, `Snow`, `Mist`), pixel creature packs, or color-matched wallpaper themes lit calmly from above behind frosted glass, plus a built-in dark theme inspired by T3 Code.
+- **Co-drawn whiteboards and live browser capture.** Open the side-panel whiteboard to sketch alongside the agent, collect images in the Media Drawer, and annotate live browser captures. Every turn sees the entire placed board so visual references stay accurate.
+- **One Auto model and queued messages.** The model picker shows one **Auto** entry that routes across every provider you connected. Queued follow-up messages appear above the composer with one-click **Send now**, **Edit**, and **Send all** controls.
+- **Guided PR review.** Open any pull request in [Review](/code/review-and-workflows) for a step-by-step walkthrough with Before/After behavior summaries, inline agent annotations, product-call flags, CI check status, and one-click Squash and merge.
+- **Parallel git worktrees and local-to-cloud sync.** Run multiple agents concurrently in isolated git worktrees with hidden-ref turn checkpoints, and bring your local environment, settings, and memory onto [Cloud computers](/code/cloud-computers) without rebuilding by hand.
+
+## Connect providers and pick an engine per thread
+
+Open **Settings > Models & keys** to attach API keys (Anthropic, OpenAI, Google, or a Caveman Cloud balance) or detect supported local CLI subscriptions already signed in on your machine. You can switch engines per thread without losing project context:
+
+| Engine | Best for | Runs Chiefs? |
+| --- | --- | --- |
+| **Caveman (Harness v4)** | Default coding and general turns with model-native loadouts, QuickJS `with_mcp`, and 270 s cache keepalive | Yes (full access to Chief tools) |
+| **Claude Agent** | Teams with an existing Claude subscription or Anthropic key | Yes (isolated Chief MCP surface) |
+| **Codex** | Teams with a ChatGPT subscription or OpenAI key | Yes (read-only dynamic tools) |
+| **Cursor, Pi, OpenCode, ACP** | Running external local agents inside the same structured UI and worktrees | Coding threads only |
+
+## Approval modes
+
+Set a workspace default or override approval behavior per chat:
+
+| Mode | Behavior |
+| --- | --- |
+| `approval-required` | Stops before shell commands and file edits for explicit approval |
+| `auto-accept-edits` | Applies file edits automatically and asks before external commands or network actions |
+| `full-access` | Executes tools without pausing for approval (recommended inside isolated worktrees or Cloud computers) |
 
 ## Plans and pricing
 
-Caveman Code is unlimited locally with your own provider subscriptions or API keys. Hosted plans add included usage across models, Cloud computers, and Drives:
+Caveman Code is unlimited locally with your own provider subscriptions and keys. Hosted plans add included usage across models, Cloud computers, and Drives:
 
 | Plan | Monthly | Annual (20% off) | Included credits | Cloud computers & Drives |
 | --- | --- | --- | --- | --- |
-| **Free** | \$0 | \$0 | Free allowance | Unlimited on your own subscriptions/keys; 30 free Caveman requests/day; 1 kept `2x8` computer (8 GiB awake), 1 GB Drive |
+| **Free** | \$0 | \$0 | Free allowance | Unlimited on your own subscriptions and keys; 30 free Caveman requests/day; 1 kept `2x8` computer (8 GiB awake), 1 GB Drive |
 | **Pro** | \$20 / month | \$192 / year | \$14 / month | 10 kept up to `4x16`, 10 GB Drive |
 | **Pro \$60** | \$60 / month | \$576 / year | \$42 / month | 20 kept up to `8x32`, 25 GB Drive |
 | **Max \$100** | \$100 / month | \$960 / year | \$70 / month | 30 kept up to `16x64`, 50 GB Drive |
@@ -58,19 +102,19 @@ Pay-as-you-go credit top-ups carry a **5.5% + \$0.30** card processing fee and *
 ## Explore Caveman Code
 
 <CardGroup cols={2}>
-  <Card title="CLI & Local Daemon" icon="terminal" href="/code/cli">
-    Install `@caveman-ai/code`, run `caveman-code chat`, manage workspaces, and inspect traces.
+  <Card title="Chiefs" icon="sparkles" href="/code/chiefs">
+    Mission-driven coordinators with a 10-state board, Soul and Crew rules, autonomy levels, and zero-loss handoff.
+  </Card>
+
+  <Card title="Guided Review & Worktrees" icon="shield-check" href="/code/review-and-workflows">
+    Walk through PRs with Before/After diffs, product-call prompts, parallel git worktrees, and automations.
+  </Card>
+
+  <Card title="How It Uses Our Stack" icon="cpu" href="/code/how-it-uses-our-stack">
+    See how Caveman Code runs directly on open-source Harness v4, Session Protocol v1, and the Caveman Cloud relay.
   </Card>
 
   <Card title="Cloud Computers & Sync" icon="server" href="/code/cloud-computers">
-    Hand long builds off to persistent Firecracker computers where credentials stay outside the VM.
-  </Card>
-
-  <Card title="MCP Servers & Plugins" icon="plug" href="/code/mcp-and-plugins">
-    Isolated stdio MCP servers (`inheritEnv: false`), workspace plugins, and lazy-loaded skills.
-  </Card>
-
-  <Card title="Harness v4 Engine" icon="cpu" href="/agent/harness">
-    Explore the open-source model-native harness underneath Caveman Code.
+    Hand long builds off to persistent Firecracker computers where credentials never enter the VM.
   </Card>
 </CardGroup>

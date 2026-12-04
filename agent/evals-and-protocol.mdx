@@ -1,44 +1,110 @@
 ---
-title: "Evals, 30 Fail-Closed Graders, Session Protocol, and Recipes"
-sidebarTitle: "Evals & Protocol"
-description: "Grade agent outputs offline with @caveman-ai/evals (30 fail-closed graders), inspect Session Protocol v1 schemas in @caveman-ai/protocol, and run the 5 starter recipes."
+title: "Evals, 30 Fail-Closed Graders, React Hooks, and Session Protocol v1"
+sidebarTitle: "Evals, React & Protocol"
+description: "Grade agent outputs locally and in CI with 30 fail-closed graders (@caveman-ai/evals and caveman-evals), build streaming approval UIs with @caveman-ai/react, and implement Session Protocol v1."
 ---
 
-`@caveman-ai/evals` (MIT) and `@caveman-ai/protocol` (MIT) ship open-source contracts and graders that run identically offline in CI and on Caveman Cloud.
+`@caveman-ai/evals` (MIT), `caveman-evals` (Python, MIT), `@caveman-ai/react` (Apache-2.0), and `@caveman-ai/protocol` (MIT) give you one shared grading, streaming, and wire layer that behaves identically offline in CI, inside [Caveman Code](/code), and on **Caveman Cloud**.
 
-## 30 fail-closed graders (`@caveman-ai/evals`)
+Looking to gate pull requests with saved Cloud baselines? See [Evals & CI Gates](/guides/evals).
 
-Install the TypeScript grader package (or `caveman-evals` for Python parity):
+## Run fail-closed graders (`@caveman-ai/evals` & `caveman-evals`)
 
-```bash
-npm install @caveman-ai/evals
+All 30 graders share one canonical registry (`packages/protocol/schemas/grader-registry.json`). Unknown grader types, malformed regexes, invalid JSON Schemas, missing cost or token fields, and SSRF violations always **fail closed** instead of silently passing.
+
+<CodeGroup>
+```ts TypeScript
+import { grade } from "@caveman-ai/evals";
+
+const check = await grade(
+  { type: "tool_called", tool: "lookup_invoice" },
+  {
+    text: "Invoice 4411 is paid ($42).",
+    tool_calls: [{ name: "lookup_invoice", arguments: { id: "4411" } }],
+  },
+);
+
+console.log(check.passed, check.score, check.reason);
 ```
 
-Every grader fails closed on missing fields, schema mismatches, or invalid targets. Categories include:
+```bash Install (TS & Python)
+# TypeScript
+npm install @caveman-ai/evals
 
-- **Deterministic text & JSON checks**: `exact_match`, `contains`, `regex`, `json_schema`, `json_path`, forbidden substring checks.
-- **Agent tool-call checks**: `tool_called`, ordered tool assertions, argument validation, `cost_threshold`, latency and token bounds.
-- **Metric & retrieval graders**: BLEU, ROUGE, localization F1.
-- **Webhook & rubric judges**: SSRF-pinned webhook graders and bias-guarded LLM rubric judges.
+# Python parity
+pip install caveman-evals
+```
+</CodeGroup>
+
+### The four grader families
+
+| Family | Included graders | Built-in safety |
+| --- | --- | --- |
+| **Deterministic text** | `exact_match`, `contains`, `not_contains`, `regex`, `not_regex`, `blocklist`, `bleu_score`, `rouge_score` | Worker-bounded regex execution prevents catastrophic backtracking |
+| **Structured & tool calls** | `json_schema`, `json_path_assertion`, `tool_called`, `tool_not_called`, `tool_sequence`, `tool_argument_assertion`, `localization_f1` | Strict schema validation fails closed on malformed JSON or missing tool arguments |
+| **Operational thresholds** | `http_status`, `latency_threshold`, `cost_threshold`, `token_threshold`, `no_pii` | Missing telemetry fields fail closed rather than defaulting to zero |
+| **Webhooks & LLM judges** | `custom_webhook`, `llm_judge`, `llm_pairwise`, `llm_answer_match` | DNS-pinned SSRF guard with redirect refusal; pairwise judges run both AB and BA orderings with same-family bias guards |
+
+## Gate pull requests with `*.eval.json`
+
+Check one declarative eval file into `evals/` beside your `AGENT.md` and run it locally or in CI:
+
+```bash
+cvm evals init
+cvm evals validate evals/core.eval.json
+cvm evals run evals/core.eval.json --set-baseline-on-pass
+cvm evals ci evals/*.eval.json
+```
+
+Use `policy: "strict"` for small suites (fails if any criterion regresses on any case) or `policy: "statistical"` for larger suites (30+ cases, decides on paired confidence intervals and exits `6` when more data is needed).
+
+## Streaming UIs & Gate approvals (`@caveman-ai/react`)
+
+`@caveman-ai/react` provides typed React hooks for rendering live `SessionEvent` timelines, token counters, and interactive **Caveman Gate** approval prompts directly inside your application UI without manually parsing NDJSON streams:
+
+```bash
+npm install @caveman-ai/react
+```
+
+Pair `@caveman-ai/react` with `cave.sessions.create()` on your backend to stream assistant messages, tool invocations, and `requires_action` approval cards to the browser while keeping provider credentials strictly server-side.
 
 ## Session Protocol v1 (`@caveman-ai/protocol`)
 
-`@caveman-ai/protocol` exports the canonical types and JSON Schemas shared across Harness v4, Caveman Code, and Caveman Cloud:
+`@caveman-ai/protocol` exports the wire contract and JSON Schemas shared across `@caveman-ai/agent`, `@caveman-ai/harness`, Caveman Code, and Caveman Cloud. External frameworks can implement this protocol using `@caveman-ai/adapter-kit`.
 
-- `SessionEvent` and `UserEvent` wire envelopes
-- Headless exit codes `0..6`
-- `agent-build.schema.json` (deterministic `AGENT.md` -> `agent.json` manifest)
-- `eval-file.schema.json` (one-file `*.eval.json` CI suites)
-- `grader-registry.json` (canonical grader option schemas)
+### Output stream (`SessionEvent`)
 
-## React hooks & external framework adapters
+Events stream as newline-delimited JSON objects with monotonically increasing `seq` numbers:
 
-- **`@caveman-ai/react`**: React hooks for streaming `SessionEvent` timelines and interactive Caveman Gate approval dialogs.
-- **`@caveman-ai/adapter-kit`**: Interfaces for adapting external agent runtimes onto the Caveman Session Protocol.
+| Event `type` | Meaning |
+| --- | --- |
+| `session.status` | Lifecycle state (`starting`, `running`, `requires_action`, `idle`, `terminated`) plus `stop_reason` |
+| `user.message` | Input message accepted by the session |
+| `agent.message` | Assistant text output |
+| `agent.thinking` | Model reasoning stream |
+| `agent.tool_use` | Tool invocation carrying `id`, `name`, and `input` |
+| `agent.tool_result` | Tool execution output carrying `tool_use_id`, `is_error`, and `output` |
+| `requires_action` | Pending `ToolAsk`, `ApprovalAsk`, or `QuestionAsk` |
+| `session.usage` | Cumulative `input_tokens`, `output_tokens`, `cache_read_tokens`, and `cost_usd` |
+| `session.error` | Structured failure with stable `code` and `message` |
 
-## Five verified starter recipes
+Callers send `user.message`, `user.interrupt`, `user.approval`, `user.answer`, and `user.tool_result` back into a live session.
 
-Every recipe under `examples/basics/` in `caveman-ai/agent-sdk` is a standalone 30 to 65 line TypeScript file verified offline in CI:
+### Headless exit codes (`0..6`)
+
+| Code | Constant | Meaning |
+| --- | --- | --- |
+| `0` | `ENDED` | Turn or session finished cleanly |
+| `1` | `ERROR` | Unhandled execution error |
+| `2` | `USAGE` | Invalid CLI flags, frontmatter, or agent file |
+| `3` | `BUDGET_REACHED` | Hard USD or token budget reached |
+| `4` | `TIME_LIMIT` | Wall-clock deadline reached |
+| `5` | `PARKED_WAITING` | Zero-compute park waiting on approval, tool, or Sensor timer |
+| `6` | `PARKED_IDLE` | Zero-compute park idle between conversational turns |
+
+## Five CI-verified starter recipes
+
+Every recipe under `examples/basics/` in `caveman-ai/agent-sdk` is a standalone 30 to 65 line TypeScript file verified offline in CI (`pnpm test`):
 
 | # | Recipe | What it teaches |
 | --- | --- | --- |
@@ -48,4 +114,14 @@ Every recipe under `examples/basics/` in `caveman-ai/agent-sdk` is a standalone 
 | `04` | `04-deterministic-build.ts` | Compiling an agent definition into a byte-stable `AGENT.md` + SHA-256 manifest |
 | `05` | `05-evals-and-graders.ts` | Grading agent runs locally with `@caveman-ai/evals` (`contains`, `tool_called`, `cost_threshold`) |
 
-Next: gate pull requests on Caveman Cloud with [Evals & CI Gates](/guides/evals).
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Evals & CI Gates on Cloud" icon="flask" href="/guides/evals">
+    Track eval runs, compare datasets, and gate GitHub Actions PRs on Caveman Cloud.
+  </Card>
+
+  <Card title="Declarative Agents" icon="rocket" href="/agent/declarative-agents">
+    Wire evals directly into your `AGENT.md` plan, diff, and deploy pipeline.
+  </Card>
+</CardGroup>

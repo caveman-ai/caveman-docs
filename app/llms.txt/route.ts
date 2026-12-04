@@ -36,6 +36,8 @@ export function GET() {
     "",
     "How to read this site without HTML:",
     "",
+    `- Connect your coding agent over Streamable HTTP MCP: ${SITE.url}/mcp (tools: search_docs, read_page, list_pages, get_quickstart).`,
+    `- Read the agent discovery skill: ${SITE.url}/skill.md.`,
     "- Every link below is a page's Markdown twin. Drop the `.md` for the HTML page, or send `Accept: text/markdown` to the HTML URL.",
     `- ${SITE.url}/llms-full.txt is every page in one file.`,
     `- ${SITE.url}/llms-index.json is the routing index: every page with its headings and anchors.`,

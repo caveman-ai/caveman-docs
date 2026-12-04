@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { FileText, Plug } from "lucide-react";
+import { useShell } from "@/components/shell/shell";
 import { cn } from "@/lib/cn";
 
 type Heading = { id: string; text: string; depth: 2 | 3 };
 
-/* "On this page", with scroll-spy. The headings come from the compiler, so
- * every id here is the id on the page. The active one is the last heading
- * whose top has passed under the sticky header. */
-export function Toc({ headings }: { headings: Heading[] }) {
+/* "On this page", with scroll-spy and quick agent actions. */
+export function Toc({ headings, markdownHref }: { headings: Heading[]; markdownHref?: string }) {
   const [active, setActive] = React.useState<string>(headings[0]?.id ?? "");
+  const { openConnect } = useShell();
 
   React.useEffect(() => {
     if (headings.length === 0) return;
@@ -48,30 +49,59 @@ export function Toc({ headings }: { headings: Heading[] }) {
     };
   }, [headings]);
 
-  if (headings.length < 2) return null;
-
   return (
-    <nav aria-label="On this page" className="text-[13px]">
-      <p className="mb-3 text-xs font-medium text-muted-foreground">On this page</p>
-      <ul className="relative space-y-px border-l border-border">
-        {headings.map((h) => (
-          <li key={h.id}>
-            <a
-              href={`#${h.id}`}
-              aria-current={active === h.id ? "location" : undefined}
-              className={cn(
-                "-ml-px block border-l py-1 leading-snug transition-colors duration-150",
-                h.depth === 3 ? "pl-6" : "pl-3",
-                active === h.id
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
+    <div className="space-y-6 text-[13px]">
+      {headings.length >= 2 ? (
+        <nav aria-label="On this page">
+          <p className="mb-3 text-xs font-medium text-muted-foreground">On this page</p>
+          <ul className="relative space-y-px border-l border-border">
+            {headings.map((h) => (
+              <li key={h.id}>
+                <a
+                  href={`#${h.id}`}
+                  aria-current={active === h.id ? "location" : undefined}
+                  className={cn(
+                    "-ml-px block border-l py-1 leading-snug transition-colors duration-150",
+                    h.depth === 3 ? "pl-6" : "pl-3",
+                    active === h.id
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
+      <div className="border-t border-border pt-4">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">For agents</p>
+        <ul className="space-y-1 text-[12.5px]">
+          <li>
+            <button
+              type="button"
+              onClick={openConnect}
+              className="flex w-full items-center gap-2 rounded-md py-1 text-left text-muted-foreground transition-colors hover:text-foreground"
             >
-              {h.text}
-            </a>
+              <Plug className="size-3.5 shrink-0" aria-hidden />
+              <span>Connect via MCP</span>
+            </button>
           </li>
-        ))}
-      </ul>
-    </nav>
+          {markdownHref ? (
+            <li>
+              <a
+                href={markdownHref}
+                className="flex items-center gap-2 rounded-md py-1 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <FileText className="size-3.5 shrink-0" aria-hidden />
+                <span>View as Markdown</span>
+              </a>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+    </div>
   );
 }

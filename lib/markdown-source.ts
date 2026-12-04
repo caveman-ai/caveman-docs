@@ -240,6 +240,25 @@ function render(tag: Tag, body: string[], ctx: Context): string[] {
   const { name, attrs } = tag;
   if (name === "Card") return card(attrs, body);
   if (CALLOUTS.has(name)) return callout(name, attrs, body);
+  if (name === "Showcase") {
+    const alt = attrs.alt ?? attrs.eyebrow ?? "Screenshot";
+    const img = attrs.src ? `![${alt}](${attrs.src})` : "";
+    const note = [attrs.eyebrow, attrs.caption].filter(Boolean).join(": ");
+    return [img, ...(note ? [`*${note}*`] : [])].filter(Boolean);
+  }
+  if (name === "Prompt") {
+    const label = attrs.title ?? "Prompt";
+    const text = trimBlank(body);
+    return [`**${label}**`, "", "```text", ...text, "```"];
+  }
+  if (name === "ParamField" || name === "ResponseField") {
+    const parts = [`\`${attrs.name ?? ""}\``];
+    if (attrs.type) parts.push(`(${attrs.type})`);
+    if (attrs.required === "true") parts.push("required");
+    if (attrs.default) parts.push(`default: \`${attrs.default}\``);
+    return titled(parts.join(" "), body);
+  }
+  if (name === "Badge") return trimBlank(body);
   if (name === "Step") {
     const n = attrs.stepNumber ?? (ctx.steps ? String(++ctx.steps.count) : undefined);
     const label = n ? `Step ${n}` : "Step";
@@ -323,13 +342,33 @@ function convert(lines: string[], ctx: Context, topLevel: boolean): string[] {
     const text = stripComments(line, comment);
     if (text === null) continue;
 
-    const tag = readTag(text);
+    // Multi-line self-closing or opening component tags (e.g. <Showcase\n  src="..."\n/>).
+    let tag = readTag(text);
+    let tagEndLine = i;
+    if (!tag && /^\s*<[A-Z][A-Za-z0-9]*(?:\s|$)/.test(text) && !text.includes(">")) {
+      const joinedParts = [text];
+      for (let j = i + 1; j < Math.min(lines.length, i + 25); j++) {
+        const nextLine = stripComments(lines[j] ?? "", comment);
+        if (nextLine === null) continue;
+        joinedParts.push(nextLine.trim());
+        if (/>/.test(nextLine)) {
+          const candidate = readTag(joinedParts.join(" "));
+          if (candidate) {
+            tag = candidate;
+            tagEndLine = j;
+          }
+          break;
+        }
+      }
+    }
+
     if (tag) {
+      i = tagEndLine;
       let block: string[] | null = null;
       if (tag.inline !== undefined) {
         block = render(tag, convert([tag.inline], {}, false), ctx);
       } else if (tag.selfClosing) {
-        block = tag.name === "Card" ? card(tag.attrs, []) : null;
+        block = tag.name === "Card" || tag.name === "Showcase" ? render(tag, [], ctx) : null;
         if (!block) {
           // A self-closing component this file cannot describe is left as written.
           out.push(text);

@@ -1,0 +1,169 @@
+---
+title: "Declarative Agents: Plan, Diff, Deploy, and Rollback"
+sidebarTitle: "Declarative Agents"
+description: "Author agents as declarative AGENT.md folders or TypeScript definitions, compile deterministic SHA-256 manifests, preview exact plans with --dry-run, diff connectors, and ship immutable revisions."
+---
+
+Production agents break when prompts, tool schemas, MCP servers, budgets, and secrets drift across laptops, CI, and production. Caveman treats an agent definition like declarative infrastructure: **author once, compile offline to a deterministic SHA-256 manifest, preview the exact diff before applying, ship an immutable revision, and roll back in one command.**
+
+Want the full 14-key frontmatter specification? See [AGENT.md Format](/agents/agent-md).
+
+## The declarative lifecycle
+
+| Phase | Infrastructure equivalent | Caveman command or API | Guarantee |
+| --- | --- | --- | --- |
+| **Declare** | Config modules | `AGENT.md` folder or `defineAgent()` | Prompt, tools, connectors, drives, schedules, channels, and evals live in git |
+| **Compile** | Lock / artifact hash | `cvm agent build ./my-agent` or `compileAgentFolder()` | Byte-stable `agent.json` + SHA-256 digest; zero timestamps, local paths, or secrets |
+| **Test** | Unit & policy checks | `cvm evals ci evals/*.eval.json` | 30 fail-closed graders gate regressions against a saved baseline |
+| **Plan / Diff** | `plan` | `cvm deploy ./my-agent --dry-run` & `cvm connect diff` | Inspect exact revision changes and MCP connector schema diffs before touching production |
+| **Apply** | `apply` | `cvm deploy ./my-agent --budget 2` | Idempotent: unchanged builds create zero new revisions; changes create a numbered immutable revision |
+| **Rollback** | Revert state | `cvm deployments rollback my-agent 2` | Creates a new revision pointing cleanly back to revision `2` |
+
+## One folder, zero hidden state
+
+Every piece of an agent lives in a plain directory checked into your repository:
+
+```text
+support-triage/
+├── AGENT.md                  # Frontmatter (model, computer, connectors, drives, schedules) + instructions
+├── skills/
+│   └── refunds/
+│       └── SKILL.md          # Lazy-loaded skill (body loaded only when activated)
+├── agents/
+│   └── escalation/
+│       └── AGENT.md          # Nested subagent definition
+├── tools/
+│   └── prorate_refund.mjs    # Custom code tool annotated with // @caveman-tool
+└── evals/
+    └── core.eval.json        # Eval suite run locally and in CI before deploy
+```
+
+### Example `AGENT.md`
+
+```markdown AGENT.md
+---
+name: support-triage
+description: Route billing tickets and draft approved refunds
+engine: caveman
+model: fast
+computer: none
+connectors:
+  linear:
+    tools: [list_issues, create_issue]
+    after_untrusted: approve
+drives:
+  /kb: support-kb
+  /memory: { drive: support-memory, write: true, review: true }
+secrets: [STRIPE_KEY]
+budgets:
+  tools: 4000
+channels:
+  slack:
+    events: [app_mention, direct_message]
+    thread_mode: session
+    approvals: interactive
+schedules:
+  morning-digest:
+    cron: "0 9 * * 1-5"
+    timezone: "UTC"
+    task: "Summarize open billing escalations from the past 24 hours."
+    concurrency: skip
+    budget_usd: 2
+---
+
+Classify incoming billing requests using /kb. Check invoice status before
+drafting a response. Never issue a refund without interactive approval.
+```
+
+<ParamField name="computer" type="none | code | linux" default="none">
+  Controls compute outside the loop. `none` strips all coding and shell tools to keep prompt prefixes minimal; `code` adds sandboxed code-tool execution; `linux` provisions an isolated Firecracker microVM lazily on the first tool call.
+</ParamField>
+
+<ParamField name="connectors" type="string[] | Record<string, ConnectorPolicy>">
+  References org-wide MCP connectors by name only (never URLs or tokens). Scope allowed `tools`, set `after_untrusted: approve` to gate side effects after reading untrusted input, and cap token usage with `budgets.tools`.
+</ParamField>
+
+<ParamField name="drives" type="Record<string, string | DriveMount>">
+  Mounts versioned persistent filesystems. Set `review: true` so agent writes land in a reviewable changeset instead of mutating shared knowledge directly.
+</ParamField>
+
+<ParamField name="secrets" type="string[]">
+  Declares org secret names injected per command inside Linux sandboxes. Secret values never enter `agent.json`, git history, or preview builds unless explicitly opted into `preview`.
+</ParamField>
+
+## Compile identically from CLI or TypeScript
+
+Both `cvm agent build` and `@caveman-ai/agent`'s `compileAgentFolder()` run the same deterministic compiler offline with zero network calls:
+
+<CodeGroup>
+```bash Terminal
+cvm agent build ./support-triage --format json
+```
+
+```ts TypeScript
+import { compileAgentFolder } from "@caveman-ai/agent";
+
+const build = compileAgentFolder("./support-triage");
+console.log(build.digest); // sha256:... byte-identical on every machine
+```
+</CodeGroup>
+
+Files are sorted bytewise by relative path. Symlinks, binary non-UTF-8 files, single files over `2 MiB`, `AGENT.md` over `256 KiB`, or builds over `8 MiB` / `1,000` files fail closed with exit code `2`.
+
+## Plan, diff, apply, and roll back
+
+Run `--dry-run` first to verify the exact digest, connector tool card, and API requests before deploying:
+
+```bash
+# 1. Inspect connector tool schema changes before accepting them
+cvm connect diff linear
+cvm connect accept linear
+cvm connect grant linear --to support-triage
+
+# 2. Plan the deploy without mutating production
+cvm deploy ./support-triage --budget 2 --dry-run
+
+# 3. Apply an immutable revision (idempotent if digest is unchanged)
+cvm deploy ./support-triage --budget 2
+
+# 4. Run a smoke session against the deployed revision
+cvm run support-triage "Check invoice 4411 and summarize status"
+
+# 5. Inspect revision history and roll back cleanly if needed
+cvm deployments revisions support-triage
+cvm deployments rollback support-triage 1
+```
+
+## Preview isolation and CI promotion
+
+When deployed from a pull request branch in CI:
+
+- **Isolated preview deployments.** Pull-request deploys never replace the agent's latest production revision and receive only secrets explicitly opted into `preview`.
+- **Eval-gated promotion.** Run `cvm evals ci evals/*.eval.json` in GitHub Actions or GitLab CI so any quality, tool-call, or cost regression blocks merge before `cvm deploy` promotes the new digest.
+- **Session-to-eval feedback loop.** Export any failed production session directly into a deterministic regression case with `cvm sessions to-eval`, or fork it at any sequence number (`cvm sessions fork`) to test a new model or prompt before changing `AGENT.md`.
+
+## Delegate the workflow to your coding agent
+
+<Prompt title="Convert an existing agent script into a declarative Caveman deployment">
+Inspect our agent code in this repository, generate a clean AGENT.md folder with explicit computer tier, tool budgets, and connector allowlists (zero hardcoded secrets), add 5 starter cases in evals/basic.eval.json, run cvm agent build and cvm deploy --dry-run, and show me the plan before applying.
+</Prompt>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Cloud & Firecracker Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
+    Connect local SDK code to Cloud sessions, SandboxEnv microVMs, Drives, and Rooms.
+  </Card>
+
+  <Card title="AGENT.md Complete Reference" icon="book-open" href="/agents/agent-md">
+    Every frontmatter key, syntax rule, and parser failure condition.
+  </Card>
+
+  <Card title="Connectors & Secrets" icon="key" href="/agents/connectors-and-secrets">
+    Configure org-wide MCP servers and environment-scoped secrets safely.
+  </Card>
+
+  <Card title="Evals & CI Gates" icon="flask" href="/guides/evals">
+    Gate pull requests with strict and statistical paired baselines.
+  </Card>
+</CardGroup>

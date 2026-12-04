@@ -76,7 +76,7 @@ export default async function DocPage({ params }: Props) {
 
         <aside className="hidden w-[220px] shrink-0 xl:block">
           <div className="scrollbar-thin sticky top-[128px] max-h-[calc(100dvh-160px)] overflow-y-auto pb-6">
-            <Toc headings={headings} />
+            <Toc headings={headings} markdownHref={`${page.href}.md`} />
           </div>
         </aside>
       </div>

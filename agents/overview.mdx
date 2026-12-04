@@ -6,7 +6,15 @@ description: "Understand the four core primitives of Caveman Cloud agents: deter
 
 An agent on Caveman Cloud is a plain folder holding an `AGENT.md` file (or a TypeScript `defineAgent()` definition that compiles to the same manifest). You build it deterministically, deploy immutable revisions under a deployment name, run durable sessions that park at zero compute between turns, and attach sandboxes, connectors, secrets, and Drives cleanly outside the loop.
 
-Want to deploy a working agent immediately? Start from a template in [Templates & Quick Setups](/templates).
+Want to deploy a working agent immediately? Start from a template in [Templates & Quick Setups](/templates), or read the full TypeScript-to-Cloud walkthrough in [Declarative Agents](/agent/declarative-agents).
+
+<Showcase
+  src="/images/showcase/cloud-agents.webp"
+  alt="Caveman Cloud Build / Agents console showing live deployments, immutable revisions, sessions, automations, and agent directory"
+  backdrop="hills"
+  eyebrow="Deployments & Revisions"
+  caption="Every deployed AGENT.md folder tracks its immutable revision history, active model, Harness v4 runtime, sessions, and scheduled automations."
+/>
 
 ## The four core primitives
 
