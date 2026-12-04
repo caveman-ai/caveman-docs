@@ -1,0 +1,71 @@
+---
+title: "Guided PR Review, Parallel Worktrees, and Automations"
+sidebarTitle: "Guided Review & Worktrees"
+description: "Walk through pull requests with Before/After diffs, inline agent commentary, product-call prompts, isolated git worktrees, hidden-ref checkpoints, and recurring automations."
+---
+
+Shipping faster with parallel coding agents shifts the bottleneck from writing diffs to reviewing them accurately. Caveman Code pairs **Guided Review** with isolated **git worktrees**, automatic **turn checkpoints**, and declarative **automations** so you can inspect, steer, and merge agent-authored pull requests without drowning in raw file lists.
+
+Looking for mission-level delegation across multiple repos? See [Chiefs](/code/chiefs).
+
+<Showcase
+  src="/images/showcase/code-review.webp"
+  alt="Caveman Code Guided Review showing a numbered walkthrough, Before and After behavior summary, inline Caveman commentary, Your call contract decision prompt, CI checks, and Squash and merge"
+  backdrop="water"
+  eyebrow="Guided PR Review"
+  caption="Numbered walkthroughs pair Before/After behavior diffs with inline Caveman notes, explicit Your call contract prompts, live CI checks, and one-click Squash and merge."
+/>
+
+## Guided PR review
+
+Open **Review** in the sidebar to inspect open pull requests across GitHub, GitLab, Bitbucket, Azure DevOps, and Forgejo. Instead of dumping every hunk alphabetically, Guided Review organizes the PR into a numbered narrative:
+
+- **TL;DR and What changes.** One-line summary plus why each change exists, followed by a numbered reading list (`01` through `05`) that tracks which steps you have marked **Read** (`R`).
+- **Before / After behavior diff.** Contrasts the exact pre-change failure or behavior against the new guarantees before you dive into line-level code.
+- **Inline agent commentary.** Anchored directly to the relevant function or branch in the diff so non-obvious invariants (for example, auth resolution order or fallback rules) are explained right where you look.
+- **Your call (Product calls).** Highlights trade-offs the author or coding agent cannot decide unilaterally (default behavior changes, compatibility choices, deprecation paths) so you approve or request changes deliberately.
+- **Checks, Ask agent, and Squash and merge.** Live CI check counts sit in the top bar beside **Ask agent** (opens a chat bound to the PR diff) and one-click **Squash and merge**.
+
+## Parallel git worktrees and turn checkpoints
+
+When you run three tasks in the same repository at once, sharing one working directory breaks builds and mixes diffs. Caveman Code avoids this by default:
+
+- **Isolated worktrees per thread.** Launch each task in its own git worktree branched from your default branch. Agents run tests, install dependencies, and edit files in parallel without interfering with your main checkout.
+- **Hidden-ref turn checkpoints.** Every agent turn records a lightweight git checkpoint on a hidden ref. If an agent takes a wrong turn three steps in, click **Undo** on the file summary card to restore the exact workspace state before that turn without polluting your commit history.
+- **Instant Keep or Review.** Inspect the per-file `+ / -` diff card directly inside the transcript, keep the changes, undo them, or jump straight into Review.
+
+## Co-drawn whiteboards and live browser capture
+
+Open the **Whiteboard** in the side panel to sketch architecture flows, drop reference images from the **Media Drawer**, and annotate live browser captures directly on the canvas. On every turn, the agent sees the complete placed board (shapes, drawings, notes, and screenshots together), eliminating tedious verbal descriptions of layout bugs or UI targets.
+
+## Automations and Night Shift metric-ratchets
+
+Automations run repeatable workflows on a schedule or from the CLI using YAML files checked into your repository under `.caveman/automations/<name>.yaml`. Alongside rubric-graded workflows, automations support a **metric-ratchet outcome mode** and ready-made **Night Shift** templates (overnight benchmark hill-climbing, vertical-slice builds, and daily fix sweeps) that keep only commits that produce a measured improvement.
+
+Run or inspect automations from the terminal with the shared CLI:
+
+```bash
+caveman-code automation list
+caveman-code automation run nightly-deps
+```
+
+Common patterns teams automate inside Caveman Code:
+
+| Workflow | Mode | Output |
+| --- | --- | --- |
+| Night Shift hill-climb | Metric-ratchet | Keeps only iterations that beat the recorded benchmark metric |
+| Flaky test triage | Scheduled or CI webhook | Isolated worktree branch with reproduction and fix PR |
+| Security and dependency sweep | Daily schedule | Chief board item plus reviewed patch PR |
+| Release notes and changelog draft | Tag or release branch | Structured summary queued for review |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Cloud Computers & Sync" icon="server" href="/code/cloud-computers">
+    Keep worktrees and long builds running on Firecracker computers after you close your laptop.
+  </Card>
+
+  <Card title="How It Uses Our Stack" icon="cpu" href="/code/how-it-uses-our-stack">
+    Explore the open-source Harness v4 and Session Protocol layers powering every session.
+  </Card>
+</CardGroup>

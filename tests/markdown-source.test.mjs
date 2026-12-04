@@ -248,6 +248,40 @@ test('drops top-level ESM but keeps prose, tables and unknown components\' text'
   ].join('\n'));
 });
 
+test('converts Showcase, Prompt, and ParamField cleanly to Markdown', () => {
+  const result = toMarkdown([
+    '<Showcase',
+    '  src="/images/showcase/code-chiefs.webp"',
+    '  alt="Chief messenger view"',
+    '  backdrop="mountains"',
+    '  eyebrow="Chiefs"',
+    '  caption="Messenger bubbles and sidebar folders."',
+    '/>',
+    '',
+    '<Prompt title="Deploy an agent">',
+    '  Run cvm deploy --dry-run first.',
+    '</Prompt>',
+    '',
+    '<ParamField name="computer" type="none | code | linux" default="none">',
+    '  Controls compute outside the loop.',
+    '</ParamField>',
+  ].join('\n'));
+  assert.equal(result, [
+    '![Chief messenger view](/images/showcase/code-chiefs.webp)',
+    '*Chiefs: Messenger bubbles and sidebar folders.*',
+    '',
+    '**Deploy an agent**',
+    '',
+    '```text',
+    'Run cvm deploy --dry-run first.',
+    '```',
+    '',
+    '**`computer` (none | code | linux) default: `none`**',
+    '',
+    'Controls compute outside the loop.',
+  ].join('\n'));
+});
+
 test('every page in docs.json converts with no component tags or indented code left over', () => {
   const docs = JSON.parse(readFileSync(new URL('../docs.json', import.meta.url), 'utf8'));
   const slugs = [];

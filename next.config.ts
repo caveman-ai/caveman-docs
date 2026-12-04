@@ -126,6 +126,8 @@ const nextConfig: NextConfig = {
       value: [
         '</sitemap.xml>; rel="sitemap"; type="application/xml"',
         '</llms.txt>; rel="describedby"; type="text/markdown"',
+        '</skill.md>; rel="alternate"; type="text/markdown"; title="Caveman Docs Skill"',
+        '</mcp>; rel="service"; type="application/json"; title="Caveman Docs MCP"',
         '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
         '<https://caveman.so/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1"',
       ].join(", "),
@@ -143,7 +145,7 @@ const nextConfig: NextConfig = {
       },
       // Agents fetch these without a browser; make them cheap and cacheable.
       {
-        source: "/:path(llms.txt|llms-full.txt)",
+        source: "/:path(llms.txt|llms-full.txt|skill.md)",
         headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }],
       },
     ];

@@ -44,28 +44,21 @@ cvm verify 123456
 
 After running `cvm setup`, open Claude Code, Codex, Cursor, or Caveman Code in your repository and give it one of these tasks:
 
-<Tabs>
-  <Tab title="Deploy an agent">
-    ```text
-    Initialize a Caveman agent in ./agents/triage using `cvm agent init`, configure its AGENT.md for our support workflow, test it locally with `cvm agent build`, and deploy it with a $2 session budget using `cvm deploy --dry-run` first so I can review the plan.
-    ```
-  </Tab>
-  <Tab title="Wire gateway telemetry">
-    ```text
-    Verify our Caveman Cloud project with `caveman_context`, find every LLM callsite in this repo, wire them to the Caveman gateway in record mode with `x-cave-agent` and `x-cave-workflow` headers, send one small verification call, and show me the trace ID from `cvm traces search`.
-    ```
-  </Tab>
-  <Tab title="Add CI evals">
-    ```text
-    Create an eval suite with `cvm evals init evals/core.eval.json`, add 5 real test cases from our fixtures, validate it with `cvm evals validate`, and run `cvm evals run evals/core.eval.json --set-baseline-on-pass`.
-    ```
-  </Tab>
-  <Tab title="Spin up a sandbox">
-    ```text
-    Run `cvm sandbox init` to inspect this repo's stack and `.env` bindings, show me the plan (zero secrets inside the VM), then run `cvm sandbox up` and execute our test suite inside the sandbox.
-    ```
-  </Tab>
-</Tabs>
+<Prompt title="Deploy a declarative agent">
+Initialize a Caveman agent in ./agents/triage using cvm agent init, configure its AGENT.md for our support workflow, verify it offline with cvm agent build, and run cvm deploy ./agents/triage --budget 2 --dry-run first so I can review the plan.
+</Prompt>
+
+<Prompt title="Wire gateway telemetry">
+Verify our Caveman Cloud project with caveman_context, find every LLM callsite in this repo, wire them to the Caveman gateway in record mode with x-cave-agent and x-cave-workflow headers, send one small verification call, and show me the trace ID from cvm traces search.
+</Prompt>
+
+<Prompt title="Add CI evals">
+Create an eval suite with cvm evals init evals/core.eval.json, add 5 real test cases from our fixtures, validate it with cvm evals validate, and run cvm evals run evals/core.eval.json --set-baseline-on-pass.
+</Prompt>
+
+<Prompt title="Spin up a Firecracker sandbox">
+Run cvm sandbox init to inspect this repo's stack and .env bindings, show me the plan (zero secrets inside the VM), then run cvm sandbox up and execute our test suite inside the sandbox.
+</Prompt>
 
 ## How coding agents discover live schemas
 
@@ -83,15 +76,23 @@ Over MCP, agents start with `caveman_context`, then discover operations via `cav
 
 ## Reading docs.caveman.so as an agent
 
-Every page on this documentation site has a clean Markdown twin generated from the exact same source:
+Connect any MCP-compatible coding agent directly to this documentation site, or fetch clean Markdown twins over HTTP:
 
 | Endpoint | What it returns |
 | --- | --- |
+| [`/mcp`](/mcp) | Hosted Streamable HTTP MCP server exposing `search_docs`, `read_page`, `list_pages`, and `get_quickstart`. |
+| [`/skill.md`](/skill.md) | Agent capability discovery skill with exact MCP setup commands and high-value page URLs. |
 | `<page-url>.md` | That page as plain Markdown with YAML front matter (for example, `https://docs.caveman.so/cli/cvm.md`). |
 | `Accept: text/markdown` | Sending this header to any page URL returns a `303` redirect to its `.md` twin. |
-| `/llms.txt` | Compact reading index of all products, groups, and `.md` URLs. |
-| `/llms-index.json` | Machine routing index with every page's headings, anchor IDs, and product metadata. |
-| `/llms-full.txt` | Every documentation page concatenated in reading order. |
+| [`/llms.txt`](/llms.txt) | Compact reading index of all products, groups, and `.md` URLs. |
+| [`/llms-index.json`](/llms-index.json) | Machine routing index with every page's headings, anchor IDs, and product metadata. |
+| [`/llms-full.txt`](/llms-full.txt) | Every documentation page concatenated in reading order. |
+
+```bash
+# Register the live docs MCP server in Claude Code or Codex
+claude mcp add --transport http caveman-docs https://docs.caveman.so/mcp
+codex mcp add caveman-docs --url https://docs.caveman.so/mcp
+```
 
 ## Verify and undo
 

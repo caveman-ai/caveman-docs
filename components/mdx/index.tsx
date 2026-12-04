@@ -1,5 +1,8 @@
 import type { MDXComponents } from "mdx/types";
 import { CodeGroup, Pre } from "@/components/mdx/code";
+import { Badge, ParamField, ResponseField } from "@/components/mdx/fields";
+import { Prompt } from "@/components/mdx/prompt";
+import { Frame, Showcase } from "@/components/mdx/showcase";
 import {
   Accordion,
   AccordionGroup,
@@ -33,13 +36,19 @@ export const mdxComponents: MDXComponents = {
 
   Accordion,
   AccordionGroup,
+  Badge,
   Card,
   CardGroup,
   Check,
   CodeGroup,
   Danger,
+  Frame,
   Info,
   Note,
+  ParamField,
+  Prompt,
+  ResponseField,
+  Showcase,
   Step,
   Steps,
   Tab,

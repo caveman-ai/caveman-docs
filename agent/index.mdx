@@ -1,28 +1,46 @@
 ---
-title: "Caveman Agent SDK: Build Production Agents on Harness v4"
+title: "Caveman Agent SDK: Build Locally, Deploy Declaratively to Cloud"
 sidebarTitle: "Overview & Quickstart"
-description: "Install @caveman-ai/agent to define, gate, evaluate, and run AI agents in-process on the open-source Harness v4 engine or deploy the exact same definition to Caveman Cloud."
+description: "Define agents in TypeScript or AGENT.md on open-source Harness v4, gate high-risk tools with Caveman Gates, grade runs with 30 fail-closed graders, and deploy immutable revisions to Caveman Cloud."
 ---
 
-`@caveman-ai/agent` (`caveman-ai/agent-sdk`, Apache-2.0) is the TypeScript Agent SDK built directly on the open-source **Harness v4** engine (`@caveman-ai/harness`). Run an agent in-process with Node.js 22+ and your own Anthropic or OpenAI key (zero daemon, no account required), or run the exact same definition on Caveman Cloud with durable zero-compute parking.
+`@caveman-ai/agent` (`caveman-ai/agent-sdk`, Apache-2.0) is a TypeScript Agent SDK built directly on the open-source **Harness v4** engine (`@caveman-ai/harness`), the exact same harness that powers [Caveman Code](/code). Start in-process on your laptop with Node.js 22+ and your own Anthropic or OpenAI key (zero daemon, zero account), then compile, diff, evaluate, and deploy that exact same agent definition to **Caveman Cloud** with zero code rewrites.
 
-Want to deploy an `AGENT.md` template straight from the CLI with zero TypeScript setup? Go to [Templates & Quick Setups](/templates).
+Want to scaffold a ready-to-run Cloud template without writing TypeScript first? Go to [Templates & Quick Setups](/templates).
 
-## Install or scaffold a project
+## Why Harness v4 instead of a raw LLM loop
+
+Most agent frameworks wrap an LLM `while` loop and leave tool-surface engineering, prompt-cache economics, approval gates, secret isolation, and production deployment to you. Caveman builds those into the runtime:
+
+- **Model-native tool surfaces.** `appLoadoutFor(model)` gives OpenAI Responses API models the Codex QuickJS `exec` surface (`app-gpt`), gives Claude the compact 5-tool surface with 270 s cache keepalive (`app-claude`), and strips all coding tools when `computer: "none"` (`app-general`).
+- **QuickJS code-mode MCP (`with_mcp`).** Attached MCP servers run inside a sandboxed QuickJS WASM cell with one-line tool signatures and `ask()` fan-out instead of bloating every turn with raw JSON schemas.
+- **Declarative, byte-stable builds.** TypeScript `defineAgent()` and folder-based `AGENT.md` definitions both compile to the same deterministic `agent.json` + SHA-256 digest, so you can plan, diff, deploy, and roll back agents like infrastructure.
+- **Fail-closed safety by default.** Sensitive tools require explicit **Caveman Gate** approvals, subprocesses run with `inheritEnv: false`, and all 30 eval graders fail closed on missing fields or schema mismatches.
+
+```mermaid
+flowchart LR
+  A["Author (TS defineAgent or AGENT.md)"] --> B["Deterministic Build (agent.json + SHA-256)"]
+  B --> C["Local Run (Harness v4 in-process)"]
+  B --> D["CI Gate (30 fail-closed graders)"]
+  D --> E["Plan & Diff (cvm deploy --dry-run)"]
+  E --> F["Caveman Cloud (Immutable revision + Firecracker sandboxes)"]
+```
+
+## Install or scaffold
 
 ```bash
-# Add to an existing project (Node.js 22+)
+# Add to an existing Node.js 22+ project
 npm install @caveman-ai/agent
 
-# Or scaffold a starter project
+# Or scaffold a starter project with examples and evals
 npm create @caveman-ai/agent
 ```
 
-## Run an agent in-process (zero daemon, no account)
+## Step 1: Define and run locally (zero daemon, no account)
 
-Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run:
+Export `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run an agent directly in-process:
 
-```ts
+```ts TypeScript
 import { defineAgent, runInProcess, tool } from "@caveman-ai/agent";
 
 const lookupInvoice = tool(
@@ -49,51 +67,118 @@ console.log(result.text);
 console.log(result.usage);
 ```
 
-## Run the exact same definition on Caveman Cloud
+Setting `computer: "none"` selects the `app-general` loadout, sending only your instructions and `lookup_invoice` with zero coding tools in the prompt prefix.
 
-Pass your Caveman Cloud API key to `new Caveman(...)` to run durable sessions with zero-compute parking, event logs, and Cloud sandboxes:
+## Step 2: Gate high-risk actions fail-closed
 
-```ts
+Attach `{ gate: { risk: "high" } }` to any irreversible tool. Execution pauses before the tool runs (including calls made inside QuickJS cells or MCP) until your `gateProvider` approves. Without a provider, gated tools are denied by default.
+
+```ts TypeScript
+import { createMemoryGateProvider, defineAgent, runInProcess, tool } from "@caveman-ai/agent";
+
+const issueRefund = tool(
+  "issue_refund",
+  "Issue a refund for an invoice.",
+  {
+    type: "object",
+    properties: { id: { type: "string" }, amountUsd: { type: "number" } },
+    required: ["id", "amountUsd"],
+  },
+  async ({ id, amountUsd }: { id: string; amountUsd: number }) => ({ refunded: true, id, amountUsd }),
+  { gate: { risk: "high", summary: (input) => `Refund ${JSON.stringify(input)}` } },
+);
+
+const billing = defineAgent({
+  name: "billing",
+  instructions: "Use issue_refund when a customer was double-charged.",
+  computer: "none",
+  tools: [issueRefund],
+});
+
+const result = await runInProcess({
+  agent: billing,
+  task: "Refund $42 on invoice 4411",
+  model: "anthropic/claude-sonnet-4-6",
+  gateProvider: createMemoryGateProvider(async (req) => ({
+    gateId: req.gateId,
+    status: "approved",
+    decidedBy: "ops-reviewer",
+  })),
+});
+```
+
+## Step 3: Run and deploy the exact same agent on Caveman Cloud
+
+Move from local runs to durable Cloud sessions, zero-compute parking, org connectors, Firecracker sandboxes, and immutable revisions without rewriting agent logic:
+
+<CodeGroup>
+```ts TypeScript SDK
 import { Caveman } from "@caveman-ai/agent";
 
 const cave = new Caveman({ apiKey: process.env.CAVEMAN_API_KEY });
+
 const result = await cave.run({
   agent: "billing",
   task: "Check invoice 4411",
+  model: "fast",
+  escalate: ["base", "frontier"],
   budget: { usd: 1 },
 });
+
 console.log(result.text);
 ```
+
+```bash Declarative CLI (plan, deploy, rollback)
+# Compile offline into a deterministic SHA-256 agent.json manifest
+cvm agent build ./billing
+
+# Preview the exact revision diff and connector plan before shipping
+cvm deploy ./billing --budget 2 --dry-run
+
+# Apply an immutable revision on Caveman Cloud
+cvm deploy ./billing --budget 2
+
+# Run against production and roll back cleanly if needed
+cvm run billing "Check invoice 4411"
+cvm deployments rollback billing 1
+```
+</CodeGroup>
+
+## Let your coding agent scaffold one for you
+
+<Prompt title="Scaffold, gate, and plan a Caveman agent">
+Install @caveman-ai/agent, create a declarative agent folder in ./agents/triage with an AGENT.md, one gated high-risk tool, and an evals/basic.eval.json suite. Run cvm agent build ./agents/triage and cvm deploy ./agents/triage --budget 2 --dry-run so I can review the build digest and plan before deploying.
+</Prompt>
 
 ## Package ecosystem
 
 | Package | License | Purpose |
 | --- | --- | --- |
 | `@caveman-ai/agent` | Apache-2.0 | `defineAgent`, `tool`, `runInProcess`, `Caveman`, `Session`, `compileAgentFolder`, Caveman Gates, Sensors, plus `@caveman-ai/agent/harness` |
-| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness v4 engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `DockerEnv`, `SandboxEnv`, QuickJS code-mode MCP) |
+| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness v4 engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `DockerEnv`, `SandboxEnv`, QuickJS `with_mcp`) |
 | `@caveman-ai/protocol` | MIT | Canonical `SessionEvent`, `UserEvent`, exit codes `0..6`, and JSON Schemas (`agent-build.schema.json`, `eval-file.schema.json`) |
-| `@caveman-ai/evals` | MIT | 30 fail-closed TypeScript graders (deterministic checks, tool-call checks, BLEU/ROUGE, SSRF-pinned webhooks, bias-guarded judges) |
+| `@caveman-ai/evals` | MIT | 30 fail-closed TypeScript graders (deterministic, tool-call, BLEU/ROUGE, SSRF-pinned webhooks, bias-guarded judges) |
 | `caveman-evals` (Python) | MIT | Python eval runner and grader parity |
-| `@caveman-ai/react` | Apache-2.0 | React hooks for streaming sessions and approval UIs |
-| `@caveman-ai/adapter-kit` | Apache-2.0 | Adapter interfaces for bringing external frameworks onto the Caveman protocol |
+| `@caveman-ai/react` | Apache-2.0 | React hooks for streaming `SessionEvent` timelines and interactive Gate approval UIs |
+| `@caveman-ai/adapter-kit` | Apache-2.0 | Interfaces for bringing external frameworks onto the Caveman Session Protocol |
 | `@caveman-ai/create-agent` | Apache-2.0 | Project scaffolder (`npm create @caveman-ai/agent`) |
 
-## Explore the Agent SDK
+## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Harness v4 Engine" icon="cpu" href="/agent/harness">
-    Model-native tool surfaces, QuickJS `with_mcp` code mode, 270 s cache keepalive, and execution environments.
+  <Card title="Declarative Agents (Plan, Diff & Deploy)" icon="rocket" href="/agent/declarative-agents">
+    Treat agents like versioned infrastructure: byte-stable SHA-256 builds, dry-run plans, connector diffs, and instant rollbacks.
   </Card>
 
-  <Card title="Sessions, Gates & Escalation" icon="shield-check" href="/agent/sessions-and-gates">
-    Multi-turn streaming sessions, fail-closed Caveman Gates, Sensors, and cheap-first model escalation.
+  <Card title="Harness v4 Engine & Loadouts" icon="cpu" href="/agent/harness">
+    Model-native tool surfaces, QuickJS code-mode MCP, 270 s cache keepalive, and published benchmarks.
   </Card>
 
-  <Card title="Evals, Graders & Protocol" icon="flask" href="/agent/evals-and-protocol">
-    30 fail-closed graders, Session Protocol v1 schemas, and the 5 verified starter recipes.
+  <Card title="Sessions, Gates & Sensors" icon="shield-check" href="/agent/sessions-and-gates">
+    Multi-turn streaming, fail-closed Caveman Gates, zero-compute parking, step fencing, and cheap-first escalation.
   </Card>
 
-  <Card title="AGENT.md Format" icon="book-open" href="/agents/agent-md">
-    Compile identical deterministic `agent.json` manifests from folders or TypeScript.
+  <Card title="Cloud & Firecracker Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
+    Connect your SDK agent to Firecracker sandboxes, org connectors, Drives, Slack/GitHub channels, and cron schedules.
   </Card>
 </CardGroup>

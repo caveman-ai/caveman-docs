@@ -191,7 +191,7 @@ await Promise.all(
 );
 
 /* Served by the site itself rather than by a page or a file in public/. */
-const ROUTES = new Set(["/llms.txt", "/llms-full.txt", "/llms-index.json", "/sitemap.xml", "/robots.txt", "/search-index.json", "/og", "/index.md"]);
+const ROUTES = new Set(["/llms.txt", "/llms-full.txt", "/llms-index.json", "/skill.md", "/mcp", "/sitemap.xml", "/robots.txt", "/search-index.json", "/og", "/index.md"]);
 
 function resolvePath(raw) {
   let path = raw.split("?")[0] ?? "";

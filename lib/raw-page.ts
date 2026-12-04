@@ -47,6 +47,8 @@ export function rawPage(page: DocPage): string {
 const HOW_TO_READ = [
   "How to read this site without HTML:",
   "",
+  `- Connect via Streamable HTTP MCP: ${SITE.url}/mcp (tools: search_docs, read_page, list_pages, get_quickstart).`,
+  `- Fetch the agent capability file: ${SITE.url}/skill.md.`,
   "- Append `.md` to any page URL, or send `Accept: text/markdown` to the page URL itself.",
   `- ${SITE.url}/llms.txt is the reading index; ${SITE.url}/llms-full.txt is every page in one file.`,
   `- ${SITE.url}/llms-index.json is the routing index: every page with its headings and anchors.`,

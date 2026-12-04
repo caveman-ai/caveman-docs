@@ -35,7 +35,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * here: next.config.ts redirects those first. */
 export const config = {
   matcher: [
-    "/((?!_next/|raw(?:/|$)|og(?:/|$)|llms|\\.well-known(?:/|$)|search-index\\.json|favicon|brand(?:/|$)|images(?:/|$)|examples(?:/|$)|.*\\.[^/]+$).*)",
+    "/((?!_next/|raw(?:/|$)|og(?:/|$)|mcp(?:/|$)|skill\\.md$|llms|\\.well-known(?:/|$)|search-index\\.json|favicon|brand(?:/|$)|images(?:/|$)|examples(?:/|$)|.*\\.[^/]+$).*)",
   ],
 };
 
@@ -43,6 +43,8 @@ export const config = {
 const DISCOVERY_LINKS = [
   '</sitemap.xml>; rel="sitemap"; type="application/xml"',
   '</llms.txt>; rel="describedby"; type="text/markdown"',
+  '</skill.md>; rel="alternate"; type="text/markdown"; title="Caveman Docs Skill"',
+  '</mcp>; rel="service"; type="application/json"; title="Caveman Docs MCP"',
   '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
   '<https://caveman.so/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1"',
 ];

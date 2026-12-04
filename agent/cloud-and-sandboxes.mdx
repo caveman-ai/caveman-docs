@@ -1,0 +1,135 @@
+---
+title: "Running SDK Agents on Caveman Cloud and Firecracker Sandboxes"
+sidebarTitle: "Cloud & Sandboxes"
+description: "Promote local @caveman-ai/agent and Harness v4 code to Caveman Cloud for durable zero-compute parking, Firecracker SandboxEnv microVMs, org connectors, Drives, and trace attribution."
+---
+
+Every agent written with `@caveman-ai/agent` or `@caveman-ai/harness` runs locally first and scales onto **Caveman Cloud** without rewriting prompts, tools, or event handlers. Swap `runInProcess()` for `new Caveman({ apiKey })` or swap `LocalEnv` for `SandboxEnv`, and your agent gains durable sessions, Firecracker isolation, org-managed connectors, versioned Drives, and full trace observability.
+
+Looking to script bare Firecracker sandboxes directly from the CLI or Go/Python SDKs? See [Sandboxes CLI & SDKs](/sandboxes/cli-and-sdks).
+
+<Showcase
+  src="/images/showcase/cloud-traces.webp"
+  alt="Caveman Cloud Traces console showing per-session cost, latency, token counts, status, and Analyze with agent"
+  backdrop="water"
+  eyebrow="Cloud Traces for SDK Agents"
+  caption="Every turn, tool call, approval wait, and token count from SDK and deployed agents streams into Traces with measured cost, latency, and one-click agent analysis."
+/>
+
+## Local to Cloud in one change
+
+### 1. High-level SDK (`@caveman-ai/agent`)
+
+Locally, `new Caveman()` drives the local runtime. Passing your Cloud API key (`CAVEMAN_API_KEY`) runs the same `cave.run()` and `cave.sessions.create()` calls on Caveman Cloud with durable append-only event logs and zero-compute parking:
+
+```ts TypeScript
+import { Caveman } from "@caveman-ai/agent";
+
+const cave = new Caveman({
+  apiKey: process.env.CAVEMAN_API_KEY,
+});
+
+const result = await cave.run({
+  agent: "support-triage",
+  task: "Investigate invoice 4411 and prepare a summary",
+  model: "fast",
+  check: "pnpm test",
+  escalate: ["base", "frontier"],
+  budget: { usd: 2 },
+});
+
+console.log(result.text, result.usage);
+```
+
+### 2. Direct Harness v4 (`SandboxEnv`)
+
+When embedding `HarnessSession` directly, `ExecEnv` decouples the agent loop from where shell commands and file edits execute. Swap `LocalEnv` for `SandboxEnv` to execute untrusted code inside an isolated Firecracker microVM while keeping model API keys strictly in your host harness process:
+
+```ts TypeScript
+import {
+  HarnessSession,
+  SandboxEnv,
+  appLoadoutFor,
+  resolveHarnessModel,
+} from "@caveman-ai/agent/harness";
+
+const { model, stream } = resolveHarnessModel("anthropic/claude-sonnet-4-6");
+
+const env = new SandboxEnv({
+  controlURL: "https://api.caveman.so",
+  apiKey: process.env.CAVEMAN_API_KEY!,
+  cwd: "/workspace",
+});
+
+const session = new HarnessSession({
+  model,
+  stream,
+  loadout: appLoadoutFor(model),
+  env,
+});
+
+try {
+  const outcome = await session.runTurn("Run the test suite and report any failing specs.");
+  console.log(outcome.finalText, outcome.usage);
+} finally {
+  await session.close();
+}
+```
+
+`SandboxEnv` provisions the microVM lazily on the first tool call that requires compute. When a session parks waiting on an LLM response or human approval, the microVM sleeps at `$0` paused RAM and `$0` disk/egress cost.
+
+## Choosing the right `computer` tier
+
+Compute sits outside the agent loop as an opt-in capability:
+
+| `computer` tier | What runs | Cost profile | Best for |
+| --- | --- | --- | --- |
+| `none` | Hosted harness only; declared tools, connectors, and Drives | Lowest cost; smallest prompt prefix | Support triage, Slack bots, PR reviews, research digests |
+| `code` | Sandboxed code-tool execution without a full Linux shell | Zero VM boot latency | Structured transforms, calculations, validation checks |
+| `linux` | Isolated Firecracker microVM (`2x4` up to `16x64`) | Awake CPU/RAM only (`$0` while paused) | Running builds, test suites, browsers, CLI tools, untrusted code |
+
+## What Cloud adds to your SDK agents
+
+- **Zero-credential security boundary.** Provider API keys, OAuth tokens, and user logins never enter a Firecracker sandbox or an `agent.json` build. Org MCP connectors (`cvm connect`) authenticate through the Cloud relay, and named org secrets (`secrets: [NAME]`) inject only into declared Linux commands.
+- **Zero-compute parking (`exit 5` / `exit 6`).** When a session hits a Caveman Gate approval, waits for a Slack thread reply, or sleeps on a `defineSensor(...)` timer, Cloud reclaims compute immediately and resumes from the append-only event log when the event arrives.
+- **Drives, Rooms, Channels, and Schedules.** Mount versioned persistent filesystems (`drives`), coordinate multi-agent task leases (`rooms`), receive Slack and GitHub webhooks (`channels`), and run cron jobs (`schedules`) directly from `AGENT.md`. See [Drives, Rooms & Workflows](/agents/drives-rooms-workflows).
+- **One balance across providers (0% token markup).** Route Anthropic, OpenAI, Google, and open-weight models through one Cloud gateway balance at provider list price, or use your own keys first (BYOK). See [Credits & Models](/guides/credits-and-models).
+- **Time-travel replay and eval conversion.** Fork any Cloud session at any sequence number to test a cheaper model or revised prompt, or export a production failure directly into an eval case (`cvm sessions to-eval`).
+
+## Direct sandbox control alongside your agent
+
+Need to pre-warm, snapshot, fork, or expose preview ports from a Firecracker sandbox outside the harness loop? Use `@caveman-ai/sdk/sandboxes` directly:
+
+```ts TypeScript
+import { Sandboxes } from "@caveman-ai/sdk/sandboxes";
+
+const sandboxes = new Sandboxes({
+  controlURL: "https://api.caveman.so",
+  apiKey: process.env.CAVE_TOKEN!,
+});
+
+const sb = await sandboxes.create({ name: "ci-runner", size: "2cpu-4gb" });
+const out = await sb.exec(["uname", "-a"]);
+console.log(out.stdout);
+await sb.sleep(); // pauses VM at $0 RAM while preserving disk
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Declarative Agents" icon="rocket" href="/agent/declarative-agents">
+    Compile, diff, deploy, and roll back `AGENT.md` builds cleanly.
+  </Card>
+
+  <Card title="Sandboxes CLI & SDKs" icon="terminal" href="/sandboxes/cli-and-sdks">
+    Full TypeScript, Python, Go, and `cvm sandbox` reference.
+  </Card>
+
+  <Card title="Connectors & Secrets" icon="key" href="/agents/connectors-and-secrets">
+    Manage org MCP connectors and preview/production secrets.
+  </Card>
+
+  <Card title="Evals, React & Protocol v1" icon="flask" href="/agent/evals-and-protocol">
+    30 fail-closed graders, React streaming hooks, and wire schemas.
+  </Card>
+</CardGroup>

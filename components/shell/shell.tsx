@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Cloud, Code2, Cpu, Terminal, X } from "lucide-react";
+import { ConnectAgentDialog } from "@/components/shell/connect-agent";
 import { Sidebar } from "@/components/shell/sidebar";
 import { SearchDialog } from "@/components/shell/search";
 import type { NavProduct } from "@/lib/nav";
@@ -14,13 +15,14 @@ import { cn } from "@/lib/cn";
  *  it. The window scrolls, not the panel, so anchors, find-in-page, the space
  *  bar and scroll restoration behave like any web page.
  *
- *  Search and the mobile drawer live here, once, and any button in a page
- *  opens them through `useShell()`.
+ *  Search, Connect Agent, and the mobile drawer live here, once, and any
+ *  button in a page opens them through `useShell()`.
  * ======================================================================== */
 
-const ShellContext = React.createContext<{ openSearch: () => void; openNav: () => void }>({
+const ShellContext = React.createContext<{ openSearch: () => void; openNav: () => void; openConnect: () => void }>({
   openSearch: () => {},
   openNav: () => {},
+  openConnect: () => {},
 });
 
 export const useShell = () => React.useContext(ShellContext);
@@ -33,6 +35,7 @@ export function ProductGlyph({ id, className }: { id: string; className?: string
 export function Shell({ nav, children }: { nav: NavProduct[]; children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [navOpen, setNavOpen] = React.useState(false);
+  const [connectOpen, setConnectOpen] = React.useState(false);
   const pathname = usePathname();
 
   React.useEffect(() => setNavOpen(false), [pathname]);
@@ -61,7 +64,11 @@ export function Shell({ nav, children }: { nav: NavProduct[]; children: React.Re
   }, [navOpen]);
 
   const value = React.useMemo(
-    () => ({ openSearch: () => setSearchOpen(true), openNav: () => setNavOpen(true) }),
+    () => ({
+      openSearch: () => setSearchOpen(true),
+      openNav: () => setNavOpen(true),
+      openConnect: () => setConnectOpen(true),
+    }),
     [],
   );
 
@@ -104,6 +111,7 @@ export function Shell({ nav, children }: { nav: NavProduct[]; children: React.Re
       </div>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} nav={nav} />
+      <ConnectAgentDialog open={connectOpen} onClose={() => setConnectOpen(false)} />
     </ShellContext.Provider>
   );
 }

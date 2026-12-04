@@ -1,0 +1,109 @@
+---
+title: "How Caveman Code Uses Our Own Stack"
+sidebarTitle: "How It Uses Our Stack"
+description: "Architecture walkthrough showing how Caveman Code runs directly on open-source Harness v4, Session Protocol v1, Caveman Gates, and the Caveman Cloud zero-credential relay."
+---
+
+Caveman Code is built directly on the same open-source packages you install when building your own agents: **`@caveman-ai/harness`** (Harness v4), **`@caveman-ai/protocol`** (Session Protocol v1), and optionally **Caveman Cloud** for gateway routing, Firecracker computers, and Drives. There is no private fork of the harness underneath the desktop app.
+
+Want to embed the exact same engine in your own TypeScript service? Go to [Harness v4 Engine](/agent/harness).
+
+## End-to-end architecture
+
+Every client surface (Desktop, CLI, Web, and Mobile) speaks one typed session protocol to one runtime daemon. That daemon delegates Caveman turns directly to `@caveman-ai/harness` and external engine turns to first-class adapters, all producing identical structured transcript events.
+
+```mermaid
+flowchart TB
+  subgraph Clients["Client Surfaces"]
+    D[Desktop - Electron]
+    C[CLI - caveman-code]
+    W[Web SPA]
+    M[Mobile - Expo]
+  end
+
+  subgraph Runtime["Local or Cloud Runtime Daemon (packages/runtime)"]
+    J[Append-Only Event Journal & Projections]
+    WT[Git Worktrees & Turn Checkpoints]
+    CH[Chiefs Board & Deterministic Router]
+    MCP[Isolated MCP Host - inheritEnv: false]
+  end
+
+  subgraph Engines["Open-Source Engine & Adapters"]
+    H4["provider-caveman -> @caveman-ai/harness (Harness v4)"]
+    EXT["Adapters: Claude Agent, Codex, Cursor, Pi, OpenCode, ACP"]
+    PROTO["@caveman-ai/protocol (SessionEvent & UserEvent)"]
+  end
+
+  subgraph Cloud["Optional Caveman Cloud"]
+    RL["Zero-Credential Relay & Git Proxy"]
+    FC["Firecracker Computers (Sleep/Wake)"]
+    GW["Gateway & Credits / Traces / Evals"]
+  end
+
+  D --> J
+  C --> J
+  W --> RL
+  M --> RL
+  J --> H4
+  J --> EXT
+  H4 --> PROTO
+  EXT --> PROTO
+  WT --> H4
+  CH --> J
+  MCP --> H4
+  J -. optional sync .-> RL
+  RL --> FC
+  H4 -. optional gateway .-> GW
+```
+
+## Layer by layer
+
+### 1. `@caveman-ai/harness` (Harness v4) runs Caveman turns
+
+`packages/provider-caveman` depends directly on the public `@caveman-ai/harness` package rather than vendoring internal code. When you run a coding chat or a Chief on the Caveman engine, you get every optimization published in the open-source benchmarks:
+
+- **Model-native tool surfaces (`appLoadoutFor(model)`):** OpenAI Responses API models receive the `app-gpt` Codex QuickJS `exec` surface (`exec_command`, `apply_patch`, `write_stdin`, `wait`, `view_image`); Claude models receive the compact 5-tool `app-claude` surface (`read` without line-number bloat, `bash`, `wait`, fuzzy `edit`, `write`) plus 270 s Anthropic prompt-cache keepalive; Chiefs and non-coding agents strip coding tools completely.
+- **QuickJS code-mode MCP (`with_mcp`):** Attached MCP servers execute inside a sandboxed QuickJS WASM cell with one-line tool signatures and `ask()` fan-out, cutting connector token overhead (`0.33x` direct MCP on Opus in the published connector benchmark).
+- **Byte-stable cache prefixes:** Prompt sections and tool schemas serialize in canonical order (`loadoutHash()`) so prompt caches stay warm across long multi-file refactors.
+
+### 2. `@caveman-ai/protocol` unifies every engine
+
+Whether a thread runs on Harness v4, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter, every adapter translates its wire stream into the canonical `SessionEvent` and `UserEvent` envelopes defined in `@caveman-ai/protocol`. That is why Desktop's diff cards, Guided Review annotations, approval banners, token counters, and Mobile notifications work identically regardless of which model or CLI provider is underneath.
+
+### 3. One local daemon owns state, worktrees, and Chiefs
+
+Desktop and `caveman-code` CLI both connect to the same `packages/runtime` daemon:
+
+- **Append-only journal:** Every message, tool call, approval decision, and usage record appends to one local event log. Projections build the sidebar, Queue, and Review views deterministically from that log.
+- **Process isolation:** Subprocesses and stdio MCP servers run with `inheritEnv: false`, stripping ambient host credentials unless explicitly allowlisted.
+- **Chiefs engine binding:** The daemon swaps in a Chief's Soul, Crew rules, and coordination-only tool surface before opening a session, failing closed so a Chief can never open as a coding session.
+
+### 4. Optional Caveman Cloud extends the exact same runtime
+
+You never need an account to run Caveman Code locally. When you connect a Caveman Cloud account:
+
+- **Cloud computers:** The exact same runtime runs inside an isolated Firecracker microVM. Your provider subscriptions, API keys, and GitHub logins stay outside the VM; the Cloud relay attaches credentials per request and restricts git pushes to `caveman/*` branches.
+- **Unified gateway and traces:** Model calls can route through Caveman Cloud's gateway for one balance across providers (0% token markup), team spend attribution, SQL trace queries, and eval datasets.
+- **Desktop, Web, and Mobile continuity:** Reopen a running session from your phone or another laptop without copying repositories or environment files.
+
+## Build on the exact same foundation
+
+Everything that powers Caveman Code is available for your own products and internal automation:
+
+<CardGroup cols={2}>
+  <Card title="Caveman Agent SDK" icon="cpu" href="/agent">
+    Define custom agents in TypeScript on the same Harness v4 engine.
+  </Card>
+
+  <Card title="Declarative Agents" icon="rocket" href="/agent/declarative-agents">
+    Compile `AGENT.md` folders into deterministic SHA-256 builds and deploy to Cloud.
+  </Card>
+
+  <Card title="Harness v4 Reference" icon="terminal" href="/agent/harness">
+    Loadouts, QuickJS `with_mcp`, `LocalEnv`, `DockerEnv`, and `SandboxEnv`.
+  </Card>
+
+  <Card title="Cloud Computers" icon="server" href="/code/cloud-computers">
+    How persistent Firecracker computers keep credentials outside the VM.
+  </Card>
+</CardGroup>

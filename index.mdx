@@ -6,7 +6,15 @@ description: "Deploy durable agents from AGENT.md folders, run zero-credential F
 
 Caveman Cloud is the platform where AI agents run unattended, rent isolated Firecracker sandboxes, share versioned Drives and Rooms, route models through one gateway, and get measured on cost per outcome. Every piece works through the `cvm` CLI, MCP, and TypeScript, Python, and Go SDKs, so both people and coding agents operate the exact same surface.
 
-Looking for local-only prompt compression or the open-source skill with no account? Start at [Caveman Quickstart](/caveman/quickstart). Building a custom local agent loop in TypeScript? Start at [Agent SDK](/agent).
+Looking for local-only prompt compression or the open-source skill with no account? Start at [Caveman Quickstart](/caveman/quickstart). Building a custom agent in TypeScript? Start at [Caveman Agent SDK](/agent) and [Declarative Agents](/agent/declarative-agents).
+
+<Showcase
+  src="/images/showcase/cloud-home.webp"
+  alt="Caveman Cloud console showing Build, Deploy, Run building blocks, starter templates, Connectors, Gateway, Traces, and Evals"
+  backdrop="mountains"
+  eyebrow="Caveman Cloud Console"
+  caption="Deploy agents from your repository, connect 40+ MCP services, route models through one balance, and inspect every trace and eval from one console or over CLI and MCP."
+/>
 
 ## Start in 60 seconds
 
@@ -67,9 +75,10 @@ Caveman Cloud separates four evidence labels and never merges them:
 
 Read [Savings Evidence](/concepts/savings-evidence) for the full accounting contract.
 
-## Machine-readable documentation
+## Machine-readable documentation & Docs MCP
 
-Every page on `docs.caveman.so` is published as clean Markdown for coding agents and scripts:
+Every page on `docs.caveman.so` is published for coding agents and scripts:
 
+- Connect your agent over Streamable HTTP MCP at [`/mcp`](/mcp) (tools: `search_docs`, `read_page`, `list_pages`, `get_quickstart`) or click **Connect agent** in the top bar.
+- Fetch [`/skill.md`](/skill.md) for the agent discovery skill, [`/llms.txt`](/llms.txt) for the full reading index, [`/llms-index.json`](/llms-index.json) for headings and anchors, or [`/llms-full.txt`](/llms-full.txt) for the entire site in one file.
 - Append `.md` to any URL (for example, `https://docs.caveman.so/cli/cvm.md`) or send `Accept: text/markdown`.
-- Fetch [`/llms.txt`](/llms.txt) for the full reading index, [`/llms-index.json`](/llms-index.json) for headings and anchors, or [`/llms-full.txt`](/llms-full.txt) for the entire site in one file.
