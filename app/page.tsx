@@ -211,8 +211,8 @@ export default async function Home() {
               <div className="pointer-events-none absolute inset-0 bg-black/20" aria-hidden />
               <div className="relative overflow-hidden rounded-[9px] border border-white/15 bg-shell shadow-overlay">
                 <img
-                  src="/images/showcase/code-backgrounds.webp"
-                  alt="Caveman Code desktop app showing the Aurora living background through frosted glass, Chiefs in folders, and the One Auto composer"
+                  src="/images/showcase/code-workspace.webp"
+                  alt="Caveman Code desktop workspace showing project-icon Chiefs in sidebar folders, parallel worktree chats, One Auto picker, Cloud targeting, and a structured Changed 4 files diff card"
                   className="block aspect-[16/10] w-full object-cover object-top"
                 />
               </div>
@@ -221,7 +221,7 @@ export default async function Home() {
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-foreground">Caveman Code</p>
                 <p className="truncate text-[12.5px] text-muted-foreground">
-                  Chiefs in folders, living backgrounds, guided PR review, and Cloud computers
+                  Chiefs in folders, structured transcripts, guided PR review, and Cloud computers
                 </p>
               </div>
               <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
