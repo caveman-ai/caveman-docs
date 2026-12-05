@@ -81,13 +81,22 @@ Each optimization in Harness was evaluated on held-out paired tasks (`caveman-ai
 
 ## Execution environments (`LocalEnv`, `DockerEnv`, `SandboxEnv`)
 
-Every environment implements the same `ExecEnv` interface so the same agent runs locally, in Docker, or on Caveman Cloud without changing agent code:
+Every environment implements the same `ExecEnv` interface so the same agent runs locally, in isolated git worktrees, in Docker, or on Caveman Cloud without changing agent code:
 
 | Class | Isolation | Credential handling |
 | --- | --- | --- |
 | `LocalEnv` | Host process groups (Git Bash on Windows) | Explicit allowlist (`inheritEnv: false`): `PATH`, `HOME`, `USER`, `LANG` plus variables you pass; strips ambient provider keys |
+| `WorktreeEnv` | Isolated per-thread `git worktree` with non-destructive checkpoints (`createCheckpoint`, `diff`, `rollback`) | Inherits `LocalEnv` allowlist and applies an explicit git env allowlist so ambient keys never reach `.git/hooks` |
 | `DockerEnv` | Local container (`docker exec`) | Container boundary with mounted workspace |
 | `SandboxEnv` | Caveman Cloud Firecracker microVM | Lazily provisioned on first tool call; API keys stay in the host harness process and never enter the VM |
+
+## Live tool streaming, planning tools & Pareto routing
+
+`HarnessSession` also includes first-class interactive capabilities (available on `caveman-ai/agent-sdk` `main` from `758a664`):
+
+- **Live command output streaming.** `bash` and `exec` tools emit live `tool_execution_update` chunks as commands print, so UIs render streaming terminal output without waiting for exit.
+- **Built-in planning, question, and subagent tools (`createPlanningTools` / `planning` hooks).** Wire `onPlanUpdated` (`update_plan`), `onPlanProposed` (`propose_plan`), `askUserQuestion` (`ask_user_question`), and `runSubagent` (`delegate_subagent`) directly on `new HarnessSession({ planning })`, plus per-turn `developerContext`, `systemContext`, and `interactionMode: "plan"`.
+- **Pareto-Frontier auto routing (`createParetoRouter`).** Classifies turn complexity (`fast`, `balanced`, `frontier`), preserves prompt-cache stickiness across follow-up turns, escalates on retry, and supports fail-open remote fusion. See [Workstations & Routing](/agent/workstations-and-routing).
 
 ```ts
 import { SandboxEnv } from "@caveman-ai/harness";
