@@ -79,7 +79,7 @@ Each optimization in Harness was evaluated on held-out paired tasks (`caveman-ai
 | QuickJS code-mode MCP (`with_mcp`) | `0.33x` direct MCP / `0.29x` Claude Code on Opus; `0.67x` direct / `0.59x` Codex on Sol | Connector benchmark suite at equal task passes |
 | Anthropic 270 s cache keepalive | `-6.4%` cost/attempt; cache misses dropped `0.50 -> 0` per trial | `o20` Anthropic cache-expiry benchmark |
 
-## Execution environments (`LocalEnv`, `WorktreeEnv`, `DockerEnv`, `SandboxEnv`)
+## Execution environments (`LocalEnv`, `DockerEnv`, `SandboxEnv`)
 
 Every environment implements the same `ExecEnv` interface so the same agent runs locally, in isolated git worktrees, in Docker, or on Caveman Cloud without changing agent code:
 

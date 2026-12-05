@@ -72,10 +72,13 @@ const runtime = createThreadRuntime({
   store: new JsonlThreadStore({ dir: "./.threads", maxCachedThreads: 64 }),
 });
 
+const authToken = process.env.AGENT_SERVER_TOKEN;
+if (!authToken) throw new Error("Set AGENT_SERVER_TOKEN before exposing createAgentServer.");
+
 export const server = createAgentServer({
   runtime,
   basePath: "/api/agent",
-  authToken: process.env.AGENT_SERVER_TOKEN, // constant-time bearer auth, checked before reading body
+  authToken, // constant-time bearer auth, checked before reading body
 });
 ```
 
@@ -86,6 +89,9 @@ import {
   createCloudBackend,
   createThreadRuntime,
 } from "@caveman-ai/agent";
+
+const authToken = process.env.AGENT_SERVER_TOKEN;
+if (!authToken) throw new Error("Set AGENT_SERVER_TOKEN before exposing createAgentServer.");
 
 const backend = createCloudBackend({
   apiKey: process.env.CAVEMAN_API_KEY!,
@@ -98,7 +104,7 @@ const runtime = createThreadRuntime({
   store: new JsonlThreadStore({ dir: "./.threads" }),
 });
 
-export const server = createAgentServer({ runtime, basePath: "/api/agent" });
+export const server = createAgentServer({ runtime, basePath: "/api/agent", authToken });
 ```
 </CodeGroup>
 
