@@ -1,6 +1,6 @@
 ---
-title: "Harness v4 Engine: Loadouts, Code-Mode MCP, and Environments"
-sidebarTitle: "Harness v4 Engine"
+title: "Harness Engine: Loadouts, Code-Mode MCP, and Environments"
+sidebarTitle: "Harness Engine"
 description: "Embed @caveman-ai/harness directly: model-native loadouts (app-gpt, app-claude, app-code, app-general), QuickJS with_mcp code mode, byte-stable cache prefixes, and Local/Docker/Sandbox environments."
 ---
 
@@ -69,9 +69,9 @@ A loadout defines the exact prompt sections, tool schemas, limits, and wire flag
 - **QuickJS code-mode MCP (`with_mcp`).** Attached MCP servers run inside a sandboxed QuickJS WASM cell with compact one-line tool signatures and `ask()` fan-out, loaded only when MCP servers are connected (`connectMcp()` / `mcpDirectTools()`).
 - **Explicit compaction.** The `compact` tool writes a clean handoff frame rather than mutating earlier cached history.
 
-### Published Harness v4 benchmark results
+### Published Harness benchmark results
 
-Each optimization in Harness v4 was evaluated on held-out paired tasks (`caveman-ai/agent-sdk` README). Local cost figures are `inferred`, not invoice promises:
+Each optimization in Harness was evaluated on held-out paired tasks (`caveman-ai/agent-sdk` README). Local cost figures are `inferred`, not invoice promises:
 
 | Benchmark | Measured result | Scope |
 | --- | --- | --- |

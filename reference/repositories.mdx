@@ -13,7 +13,7 @@ Caveman splits its open-source tooling across focused public repositories by job
 | Deploy agents, run Firecracker sandboxes, manage Cloud from terminal or MCP | `npm i -g @caveman-ai/cloud` (`cvm`) | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | [cvm CLI](/cli/cvm) |
 | Call Caveman Cloud, Gateway, Sandboxes, or Evals from TypeScript, Python, or Go | `@caveman-ai/sdk`, `caveman-sdk`, `github.com/caveman-ai/sdk-go` | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | [TypeScript](/sdks/typescript), [Python](/sdks/python), [Go](/sdks/go) |
 | Run the Desktop, CLI, Web, or Mobile coding agent | `npm i -g @caveman-ai/code` (`caveman-code`) | [`caveman-ai/caveman-code`](https://github.com/caveman-ai/caveman-code) | [Caveman Code](/code) |
-| Build custom agents in TypeScript or embed Harness v4 | `npm i @caveman-ai/agent` or `npm create @caveman-ai/agent` | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Agent SDK](/agent) |
+| Build custom agents in TypeScript or embed Harness | `npm i @caveman-ai/agent` or `npm create @caveman-ai/agent` | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Agent SDK](/agent) |
 | Run 30 fail-closed eval graders offline or in CI | `npm i @caveman-ai/evals` or `caveman-evals` (Python) | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Evals & Protocol](/agent/evals-and-protocol) |
 | Cut prompt/tool tokens locally for Claude Code, Codex, or Cursor (no account) | `npx skills add JuliusBrussee/caveman -g` and `npm i -g @caveman-ai/cli` | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) | [Caveman Local](/caveman) |
 | Trim irrelevant lines locally with a 1.2 MB Go model | `trim-1` binary or `POST /v1/trim` | [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) | [Caveman Local](/caveman/engine) |
@@ -32,8 +32,8 @@ Caveman splits its open-source tooling across focused public repositories by job
 | Repository | License | What lives there |
 | --- | --- | --- |
 | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | Apache-2.0 / MIT | Public developer surface for Caveman Cloud: `cvm` CLI (`@caveman-ai/cloud`), zero-dependency TypeScript (`@caveman-ai/sdk`), Python (`caveman-sdk`), and Go (`sdk-go`) SDKs, Claude Code router hook (`@caveman-ai/router-claude-code`), LiteLLM connector, official Cloud skills (`skills/`), and sanitized OpenAPI & JSON schemas (`contracts/`). |
-| [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | Apache-2.0 / MIT | Open-source Harness v4 engine (`@caveman-ai/harness`), TypeScript Agent SDK (`@caveman-ai/agent`), Session Protocol v1 (`@caveman-ai/protocol`), 30 fail-closed eval graders (`@caveman-ai/evals` and Python `caveman-evals`), React hooks (`@caveman-ai/react`), adapter kit (`@caveman-ai/adapter-kit`), project initializer (`@caveman-ai/create-agent`), and 5 CI-verified starter recipes. |
-| [`caveman-ai/caveman-code`](https://github.com/caveman-ai/caveman-code) | Apache-2.0 | Multi-surface coding agent: Desktop (Electron), CLI (`@caveman-ai/code`), Web, Mobile, shared local runtime daemon (`packages/runtime`), Harness v4 provider, multi-agent adapters (Claude Agent, Codex, Cursor, Pi, OpenCode, ACP), and GitHub/GitLab/Bitbucket/Azure DevOps/Forgejo PR integrations. |
+| [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | Apache-2.0 / MIT | Open-source Harness engine (`@caveman-ai/harness`), TypeScript Agent SDK (`@caveman-ai/agent`), Session Protocol v1 (`@caveman-ai/protocol`), 30 fail-closed eval graders (`@caveman-ai/evals` and Python `caveman-evals`), React hooks (`@caveman-ai/react`), adapter kit (`@caveman-ai/adapter-kit`), project initializer (`@caveman-ai/create-agent`), and 5 CI-verified starter recipes. |
+| [`caveman-ai/caveman-code`](https://github.com/caveman-ai/caveman-code) | Apache-2.0 | Multi-surface coding agent: Desktop (Electron), CLI (`@caveman-ai/code`), Web, Mobile, shared local runtime daemon (`packages/runtime`), Harness provider, multi-agent adapters (Claude Agent, Codex, Cursor, Pi, OpenCode, ACP), and GitHub/GitLab/Bitbucket/Azure DevOps/Forgejo PR integrations. |
 | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) | Apache-2.0 | Accountless local efficiency stack: Caveman response skill, `@caveman-ai/cli` (`caveman` / `cave`), Go compression engine and loopback proxy, `cavemem` durable memory, `caveman-shrink`, local `caveman-mcp`, `@caveman-ai/middleware`, agent wrap profiles, and SDK integration recipes. |
 | [`caveman-ai/caveman-docs`](https://github.com/caveman-ai/caveman-docs) | MIT | This documentation site (`docs.caveman.so`), Mintlify-format navigation (`docs.json`), Markdown twins (`/<page>.md`), `/llms.txt`, `/llms-index.json`, `/llms-full.txt`, and public boundary checks. |
 
@@ -71,8 +71,8 @@ Caveman splits its open-source tooling across focused public repositories by job
 ```text
 Your Machine (Open Source, Local First)
 ├── JuliusBrussee/caveman       Skill + @caveman-ai/cli + local proxy + engine + cavemem
-├── caveman-ai/agent-sdk        @caveman-ai/harness (Harness v4) + @caveman-ai/agent + @caveman-ai/evals
-├── caveman-ai/caveman-code     Desktop / CLI / Web / Mobile client on Harness v4 + multi-agent adapters
+├── caveman-ai/agent-sdk        @caveman-ai/harness (Harness) + @caveman-ai/agent + @caveman-ai/evals
+├── caveman-ai/caveman-code     Desktop / CLI / Web / Mobile client on Harness + multi-agent adapters
 └── caveman-ai/cloud-sdk        cvm CLI + stdio MCP + Cloud skills + TS / Python / Go SDKs
           │
           │  Open contracts: AGENT.md -> agent.json · *.eval.json · Session Protocol v1 · OpenAPI 3.1
@@ -86,7 +86,7 @@ Caveman Cloud (Hosted at api.caveman.so / gateway.caveman.so, or Dedicated VPC)
 
 ## Open-source vs hosted boundary
 
-- **Open source (Apache-2.0 / MIT)**: all CLIs (`cvm`, `caveman`, `caveman-code`), all client SDKs (TypeScript, Python, Go), Harness v4 (`@caveman-ai/harness`), `@caveman-ai/agent`, Caveman Code clients and local daemon, the `AGENT.md` build compiler and schemas, Session Protocol v1, the 30 fail-closed eval graders, local proxy and compression engine, `trim-1`, `blocks`, `caveman-browse`, and this documentation site.
+- **Open source (Apache-2.0 / MIT)**: all CLIs (`cvm`, `caveman`, `caveman-code`), all client SDKs (TypeScript, Python, Go), Harness (`@caveman-ai/harness`), `@caveman-ai/agent`, Caveman Code clients and local daemon, the `AGENT.md` build compiler and schemas, Session Protocol v1, the 30 fail-closed eval graders, local proxy and compression engine, `trim-1`, `blocks`, `caveman-browse`, and this documentation site.
 - **Caveman Cloud (commercial hosted & dedicated VPC service)**: the multi-tenant hosted control plane, managed gateway and credit billing, Firecracker sandbox fleet, relay and git proxy, Drives/Rooms/Listeners/Workflows backend, verified savings ledger, and console (`app.caveman.so`).
 
 ## Machine-readable contract endpoints

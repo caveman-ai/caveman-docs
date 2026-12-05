@@ -22,7 +22,7 @@ Chiefs deliberately have **no shell, no file reader, and no browser**. A Chief o
 
 1. **Small, fast coordination turns.** A Chief's context never fills up with 40 KB build logs or raw diffs. Worker chats absorb the heavy code context and report concise outcomes back.
 2. **Clear scope across projects.** Chiefs belong to you, not to a single repository. One Chief can watch every project in your workspace, or you can create specialized Chiefs scoped to specific repositories (for example, an infrastructure Chief for `api-gateway` and a UI Chief for `web-dashboard`).
-3. **Fail-closed isolation.** Only engines that can drop their own shell and file tools can run a Chief: **Caveman (Harness v4)**, **Claude Agent** (with built-in CLI tools disabled and Chief tools exposed over an in-process MCP server), and **Codex** (read-only dynamic tools with local hooks and external MCP servers disabled). Any engine that insists on bringing its own shell refuses a Chief thread rather than falling back to a coding session.
+3. **Fail-closed isolation.** Only engines that can drop their own shell and file tools can run a Chief: **Caveman (Harness)**, **Claude Agent** (with built-in CLI tools disabled and Chief tools exposed over an in-process MCP server), and **Codex** (read-only dynamic tools with local hooks and external MCP servers disabled). Any engine that insists on bringing its own shell refuses a Chief thread rather than falling back to a coding session.
 
 ## Deterministic routing (zero model calls)
 
@@ -112,6 +112,6 @@ Changes to a Chief's Soul, role, project scope, or autonomy level take effect cl
   </Card>
 
   <Card title="How It Uses Our Stack" icon="cpu" href="/code/how-it-uses-our-stack">
-    See how Chiefs, worker chats, and Harness v4 fit together underneath.
+    See how Chiefs, worker chats, and Harness fit together underneath.
   </Card>
 </CardGroup>

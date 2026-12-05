@@ -38,7 +38,7 @@ export const MCP_TOOLS = [
   {
     name: "search_docs",
     description:
-      "Search Caveman documentation across Caveman Cloud, Caveman Code, Caveman Agent SDK (Harness v4), and Caveman local tools. Returns ranked pages, matching headings, excerpts, and Markdown URLs.",
+      "Search Caveman documentation across Caveman Cloud, Caveman Code, Caveman Agent SDK (Harness), and Caveman local tools. Returns ranked pages, matching headings, excerpts, and Markdown URLs.",
     inputSchema: {
       type: "object",
       properties: {
@@ -125,7 +125,7 @@ const QUICKSTARTS: Record<string, string> = {
     "Key pages: /cloud, /quickstart, /guides/agent-native-setup, /cli/cvm",
   ].join("\n"),
   "agent-sdk": [
-    "# Caveman Agent SDK & Harness v4 Quickstart",
+    "# Caveman Agent SDK & Harness Quickstart",
     "",
     "```bash",
     "npm install @caveman-ai/agent",
@@ -328,7 +328,7 @@ export function handleMcpRpc(source: McpContentSource, req: JsonRpcRequest): Jso
             version: "1.0.0",
           },
           instructions:
-            "Use search_docs to find Caveman Cloud, Caveman Code, Caveman Agent SDK (Harness v4), and Caveman CLI docs, then read_page to fetch exact Markdown with commands and schemas.",
+            "Use search_docs to find Caveman Cloud, Caveman Code, Caveman Agent SDK (Harness), and Caveman CLI docs, then read_page to fetch exact Markdown with commands and schemas.",
         },
       };
     }

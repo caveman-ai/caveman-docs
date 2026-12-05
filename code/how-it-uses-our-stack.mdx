@@ -1,12 +1,12 @@
 ---
 title: "How Caveman Code Uses Our Own Stack"
 sidebarTitle: "How It Uses Our Stack"
-description: "Architecture walkthrough showing how Caveman Code runs directly on open-source Harness v4, Session Protocol v1, Caveman Gates, and the Caveman Cloud zero-credential relay."
+description: "Architecture walkthrough showing how Caveman Code runs directly on open-source Harness, Session Protocol v1, Caveman Gates, and the Caveman Cloud zero-credential relay."
 ---
 
-Caveman Code is built directly on the same open-source packages you install when building your own agents: **`@caveman-ai/harness`** (Harness v4), **`@caveman-ai/protocol`** (Session Protocol v1), and optionally **Caveman Cloud** for gateway routing, Firecracker computers, and Drives. There is no private fork of the harness underneath the desktop app.
+Caveman Code is built directly on the same open-source packages you install when building your own agents: **`@caveman-ai/harness`** (Harness), **`@caveman-ai/protocol`** (Session Protocol v1), and optionally **Caveman Cloud** for gateway routing, Firecracker computers, and Drives. There is no private fork of the harness underneath the desktop app.
 
-Want to embed the exact same engine in your own TypeScript service? Go to [Harness v4 Engine](/agent/harness).
+Want to embed the exact same engine in your own TypeScript service? Go to [Harness Engine](/agent/harness).
 
 ## End-to-end architecture
 
@@ -29,7 +29,7 @@ flowchart TB
   end
 
   subgraph Engines["Open-Source Engine & Adapters"]
-    H4["provider-caveman -> @caveman-ai/harness (Harness v4)"]
+    H4["provider-caveman -> @caveman-ai/harness (Harness)"]
     EXT["Adapters: Claude Agent, Codex, Cursor, Pi, OpenCode, ACP"]
     PROTO["@caveman-ai/protocol (SessionEvent & UserEvent)"]
   end
@@ -58,7 +58,7 @@ flowchart TB
 
 ## Layer by layer
 
-### 1. `@caveman-ai/harness` (Harness v4) runs Caveman turns
+### 1. `@caveman-ai/harness` (Harness) runs Caveman turns
 
 `packages/provider-caveman` depends directly on the public `@caveman-ai/harness` package rather than vendoring internal code. When you run a coding chat or a Chief on the Caveman engine, you get every optimization published in the open-source benchmarks:
 
@@ -68,7 +68,7 @@ flowchart TB
 
 ### 2. `@caveman-ai/protocol` unifies every engine
 
-Whether a thread runs on Harness v4, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter, every adapter translates its wire stream into the canonical `SessionEvent` and `UserEvent` envelopes defined in `@caveman-ai/protocol`. That is why Desktop's diff cards, Guided Review annotations, approval banners, token counters, and Mobile notifications work identically regardless of which model or CLI provider is underneath.
+Whether a thread runs on Harness, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter, every adapter translates its wire stream into the canonical `SessionEvent` and `UserEvent` envelopes defined in `@caveman-ai/protocol`. That is why Desktop's diff cards, Guided Review annotations, approval banners, token counters, and Mobile notifications work identically regardless of which model or CLI provider is underneath.
 
 ### 3. One local daemon owns state, worktrees, and Chiefs
 
@@ -92,14 +92,14 @@ Everything that powers Caveman Code is available for your own products and inter
 
 <CardGroup cols={2}>
   <Card title="Caveman Agent SDK" icon="cpu" href="/agent">
-    Define custom agents in TypeScript on the same Harness v4 engine.
+    Define custom agents in TypeScript on the same Harness engine.
   </Card>
 
   <Card title="Declarative Agents" icon="rocket" href="/agent/declarative-agents">
     Compile `AGENT.md` folders into deterministic SHA-256 builds and deploy to Cloud.
   </Card>
 
-  <Card title="Harness v4 Reference" icon="terminal" href="/agent/harness">
+  <Card title="Harness Reference" icon="terminal" href="/agent/harness">
     Loadouts, QuickJS `with_mcp`, `LocalEnv`, `DockerEnv`, and `SandboxEnv`.
   </Card>
 
