@@ -19,7 +19,7 @@ Every page lives as Mintlify-format MDX indexed by [`docs.json`](docs.json), com
 | `guides/`, `concepts/`, `analytics/`, `governance/`, `solutions/` | Caveman Cloud | Agent-native setup, credits & model catalog, gateway optimizations, routing, traces, SQL, one-file `*.eval.json` CI gates, RBAC, security & role playbooks |
 | `reference/` | Ecosystem & Cloud | [`repositories.mdx`](reference/repositories.mdx) (public repo & package map), glossary, FAQ, troubleshooting |
 | `code/` | Caveman Code | Desktop, CLI (`@caveman-ai/code`), shared local daemon, Cloud computers, isolated MCP & plugins |
-| `agent/` | Caveman Agent SDK | `@caveman-ai/agent`, Harness v4 (`@caveman-ai/harness`), Caveman Gates & Sensors, 30 fail-closed graders (`@caveman-ai/evals`), Session Protocol v1 |
+| `agent/` | Caveman Agent SDK | `@caveman-ai/agent`, Harness (`@caveman-ai/harness`), Caveman Gates & Sensors, 30 fail-closed graders (`@caveman-ai/evals`), Session Protocol v1 |
 | `caveman/` | Caveman (Local) | Open-source response skill, `@caveman-ai/cli`, local proxy, compression engine, CCR recovery, `cavemem`, shrink, browse, middleware, benchmarks |
 
 ### Site code & build pipeline
@@ -40,7 +40,7 @@ Every page lives as Mintlify-format MDX indexed by [`docs.json`](docs.json), com
 | --- | --- | --- | --- |
 | Cloud CLI, SDKs & Skills | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | Apache-2.0 / MIT | `/cli/cvm`, `/sdks/*`, `/sandboxes/*` |
 | Caveman Code | [`caveman-ai/caveman-code`](https://github.com/caveman-ai/caveman-code) | Apache-2.0 | `/code` |
-| Caveman Agent SDK & Harness v4 | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | Apache-2.0 / MIT | `/agent` |
+| Caveman Agent SDK & Harness | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | Apache-2.0 / MIT | `/agent` |
 | Caveman (Local Efficiency Stack) | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) | Apache-2.0 | `/caveman` |
 | Standalone OSS Tools | [`caveman-ai/blocks`](https://github.com/caveman-ai/blocks), [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1), [`JuliusBrussee/caveman-browse`](https://github.com/JuliusBrussee/caveman-browse) | Open source / Apache-2.0 | `/reference/repositories` |
 

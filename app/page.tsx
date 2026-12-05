@@ -43,7 +43,7 @@ const CHOOSER = [
   {
     id: "code",
     summary:
-      "Desktop, CLI, Web, and Mobile coding agent with mission-driven Chiefs, guided PR review, parallel worktrees, Harness v4, and persistent Cloud computers.",
+      "Desktop, CLI, Web, and Mobile coding agent with mission-driven Chiefs, guided PR review, parallel worktrees, Harness, and persistent Cloud computers.",
     lang: "bash",
     label: "Install the CLI (shares the local daemon with Desktop)",
     snippet: [
@@ -60,7 +60,7 @@ const CHOOSER = [
   {
     id: "agent-sdk",
     summary:
-      "Define agents declaratively in TypeScript or AGENT.md, run locally on Harness v4 with Caveman Gates and 30 fail-closed graders, then plan, diff, and deploy to Caveman Cloud.",
+      "Define agents declaratively in TypeScript or AGENT.md, run locally on Harness with Caveman Gates and 30 fail-closed graders, then plan, diff, and deploy to Caveman Cloud.",
     lang: "typescript",
     label: "Define locally, run in-process, or deploy to Cloud",
     snippet: [
@@ -157,7 +157,7 @@ export default async function Home() {
           <h1 className="text-balance text-[28px] font-semibold leading-[1.12] tracking-[-0.028em] text-foreground sm:text-[42px]">
             Caveman docs.{" "}
             <span className="text-muted-foreground">
-              Build declarative agents on Harness v4, ship with Caveman Code Chiefs and review guides, run Firecracker sandboxes, and prove every dollar saved.
+              Build declarative agents on Harness, ship with Caveman Code Chiefs and review guides, run Firecracker sandboxes, and prove every dollar saved.
             </span>
           </h1>
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
@@ -372,7 +372,7 @@ export default async function Home() {
             ))}
           </div>
           <p className="mt-3 text-[13px] text-muted-foreground">
-            Every product works on its own or together: local tools never require Cloud, and the same <code className="font-mono text-[12.5px] text-foreground/90">AGENT.md</code> folder or Harness v4 code deploys to Cloud when you are ready.{" "}
+            Every product works on its own or together: local tools never require Cloud, and the same <code className="font-mono text-[12.5px] text-foreground/90">AGENT.md</code> folder or Harness code deploys to Cloud when you are ready.{" "}
             <Link href={page("reference/repositories").href} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground/70">
               Repositories & packages map
             </Link>

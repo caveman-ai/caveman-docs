@@ -4,7 +4,7 @@ sidebarTitle: "Overview & Desktop App"
 description: "Run parallel coding agents across git worktrees, delegate missions to Chiefs, walk through guided PR reviews, and hand long sessions off to persistent Cloud computers."
 ---
 
-Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for macOS, Linux, Windows, CLI, Web, and Mobile. It runs the open-source [Harness v4](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript and one local daemon.
+Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for macOS, Linux, Windows, CLI, Web, and Mobile. It runs the open-source [Harness](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript and one local daemon.
 
 Building a custom non-interactive agent in TypeScript? Use [Caveman Agent SDK](/agent). Deploying unattended production agents from `AGENT.md` folders? Start at [Declarative Agents](/agent/declarative-agents).
 
@@ -56,7 +56,7 @@ Commands:
 
 ## What makes the app different
 
-- **Structured transcripts across every engine.** Tool calls, file diffs, approvals, subagents, and token usage render as typed events rather than terminal scrapes, whether a turn runs on Caveman Harness v4, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter.
+- **Structured transcripts across every engine.** Tool calls, file diffs, approvals, subagents, and token usage render as typed events rather than terminal scrapes, whether a turn runs on Caveman Harness, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter.
 - **Mission-driven Chiefs in folders.** Hand recurring or multi-step outcomes ("keep CI green", "run a daily security review") to a [Chief](/code/chiefs). Organize Chiefs into sidebar folders, dress each Chief in a custom pixel-art scene backdrop (`Dusk`, `Night`, `Meadow`, `Ember`, `Snow`, or `Cave`), and read replies in messenger-style bubbles.
 - **Living backgrounds and themes.** Pick from built-in living GLSL paintings (`Aurora`, `Campfire`, `Dusk`, `Horizon`, `Snow`, `Mist`), pixel creature packs, or color-matched wallpaper themes lit calmly from above behind frosted glass, plus a built-in dark theme inspired by T3 Code.
 - **Co-drawn whiteboards and live browser capture.** Open the side-panel whiteboard to sketch alongside the agent, collect images in the Media Drawer, and annotate live browser captures. Every turn sees the entire placed board so visual references stay accurate.
@@ -70,7 +70,7 @@ Open **Settings > Models & keys** to attach API keys (Anthropic, OpenAI, Google,
 
 | Engine | Best for | Runs Chiefs? |
 | --- | --- | --- |
-| **Caveman (Harness v4)** | Default coding and general turns with model-native loadouts, QuickJS `with_mcp`, and 270 s cache keepalive | Yes (full access to Chief tools) |
+| **Caveman (Harness)** | Default coding and general turns with model-native loadouts, QuickJS `with_mcp`, and 270 s cache keepalive | Yes (full access to Chief tools) |
 | **Claude Agent** | Teams with an existing Claude subscription or Anthropic key | Yes (isolated Chief MCP surface) |
 | **Codex** | Teams with a ChatGPT subscription or OpenAI key | Yes (read-only dynamic tools) |
 | **Cursor, Pi, OpenCode, ACP** | Running external local agents inside the same structured UI and worktrees | Coding threads only |
@@ -111,7 +111,7 @@ Pay-as-you-go credit top-ups carry a **5.5% + \$0.30** card processing fee and *
   </Card>
 
   <Card title="How It Uses Our Stack" icon="cpu" href="/code/how-it-uses-our-stack">
-    See how Caveman Code runs directly on open-source Harness v4, Session Protocol v1, and the Caveman Cloud relay.
+    See how Caveman Code runs directly on open-source Harness, Session Protocol v1, and the Caveman Cloud relay.
   </Card>
 
   <Card title="Cloud Computers & Sync" icon="server" href="/code/cloud-computers">

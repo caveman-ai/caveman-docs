@@ -43,7 +43,7 @@ export const PRODUCT_META: Record<string, { tag: string; where: string; link: { 
   },
   "agent-sdk": {
     tag: "Open source",
-    where: "Harness v4 & TypeScript Agent SDK",
+    where: "Harness & TypeScript Agent SDK",
     link: { label: "GitHub", href: "https://github.com/caveman-ai/agent-sdk" },
   },
   caveman: {

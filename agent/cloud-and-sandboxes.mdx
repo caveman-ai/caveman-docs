@@ -1,7 +1,7 @@
 ---
 title: "Running SDK Agents on Caveman Cloud and Firecracker Sandboxes"
 sidebarTitle: "Cloud & Sandboxes"
-description: "Promote local @caveman-ai/agent and Harness v4 code to Caveman Cloud for durable zero-compute parking, Firecracker SandboxEnv microVMs, org connectors, Drives, and trace attribution."
+description: "Promote local @caveman-ai/agent and Harness code to Caveman Cloud for durable zero-compute parking, Firecracker SandboxEnv microVMs, org connectors, Drives, and trace attribution."
 ---
 
 Every agent written with `@caveman-ai/agent` or `@caveman-ai/harness` runs locally first and scales onto **Caveman Cloud** without rewriting prompts, tools, or event handlers. Swap `runInProcess()` for `new Caveman({ apiKey })` or swap `LocalEnv` for `SandboxEnv`, and your agent gains durable sessions, Firecracker isolation, org-managed connectors, versioned Drives, and full trace observability.
@@ -41,7 +41,7 @@ const result = await cave.run({
 console.log(result.text, result.usage);
 ```
 
-### 2. Direct Harness v4 (`SandboxEnv`)
+### 2. Direct Harness (`SandboxEnv`)
 
 When embedding `HarnessSession` directly, `ExecEnv` decouples the agent loop from where shell commands and file edits execute. Swap `LocalEnv` for `SandboxEnv` to execute untrusted code inside an isolated Firecracker microVM while keeping model API keys strictly in your host harness process:
 

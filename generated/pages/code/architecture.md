@@ -8,9 +8,19 @@ Caveman Code is organized as a pnpm monorepo with clients under `apps/` and shar
 apps/desktop (Electron)  ─┐
 apps/cli (caveman-code)  ─┼──► packages/runtime (daemon, worktrees, MCP, sync)
 apps/web (Vite SPA)      ─┤          │
-apps/mobile (Expo)       ─┘          ├──► packages/provider-caveman ──► @caveman-ai/harness (v4)
+apps/mobile (Expo)       ─┘          ├──► packages/provider-caveman ──► @caveman-ai/harness
                                      ├──► packages/provider-acp / codex / cursor / pi
                                      └──► Caveman Cloud Relay (/v1/code/*)
 ```
 
 `packages/provider-caveman` depends directly on the open-source `@caveman-ai/harness` package rather than vendoring private tarballs.
+
+## Open-source foundations
+
+Caveman Code builds gratefully on several open-source projects:
+
+- **[T3 Code](https://github.com/pingdotgg/t3code)** (MIT) — desktop shell, protocol and runtime foundations, provider adapters, source-control integrations, and browser test patterns.
+- **[MonoCode](https://github.com/hardbeat920/monocode)** (MIT) — streaming word-reveal, live run window, quote selection, and diff polish.
+- **[Pi](https://github.com/earendil-works/pi)** (MIT) — the model wire, turn loop, and code-mode runtime inside [`@caveman-ai/harness`](/docs/agent/harness).
+
+Full license texts and attributions for every ported module, bundled binary, icon set, dataset, and wallpaper live in [`NOTICE`](https://github.com/caveman-ai/caveman-code/blob/main/NOTICE) and [`THIRD_PARTY_NOTICES.md`](https://github.com/caveman-ai/caveman-code/blob/main/THIRD_PARTY_NOTICES.md), and inside the app under **Settings → General → Open-source credits**.

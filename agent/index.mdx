@@ -1,14 +1,14 @@
 ---
 title: "Caveman Agent SDK: Build Locally, Deploy Declaratively to Cloud"
 sidebarTitle: "Overview & Quickstart"
-description: "Define agents in TypeScript or AGENT.md on open-source Harness v4, gate high-risk tools with Caveman Gates, grade runs with 30 fail-closed graders, and deploy immutable revisions to Caveman Cloud."
+description: "Define agents in TypeScript or AGENT.md on open-source Harness, gate high-risk tools with Caveman Gates, grade runs with 30 fail-closed graders, and deploy immutable revisions to Caveman Cloud."
 ---
 
-`@caveman-ai/agent` (`caveman-ai/agent-sdk`, Apache-2.0) is a TypeScript Agent SDK built directly on the open-source **Harness v4** engine (`@caveman-ai/harness`), the exact same harness that powers [Caveman Code](/code). Start in-process on your laptop with Node.js 22+ and your own Anthropic or OpenAI key (zero daemon, zero account), then compile, diff, evaluate, and deploy that exact same agent definition to **Caveman Cloud** with zero code rewrites.
+`@caveman-ai/agent` (`caveman-ai/agent-sdk`, Apache-2.0) is a TypeScript Agent SDK built directly on the open-source **Harness** engine (`@caveman-ai/harness`), the exact same harness that powers [Caveman Code](/code). Start in-process on your laptop with Node.js 22+ and your own Anthropic or OpenAI key (zero daemon, zero account), then compile, diff, evaluate, and deploy that exact same agent definition to **Caveman Cloud** with zero code rewrites.
 
 Want to scaffold a ready-to-run Cloud template without writing TypeScript first? Go to [Templates & Quick Setups](/templates).
 
-## Why Harness v4 instead of a raw LLM loop
+## Why Harness instead of a raw LLM loop
 
 Most agent frameworks wrap an LLM `while` loop and leave tool-surface engineering, prompt-cache economics, approval gates, secret isolation, and production deployment to you. Caveman builds those into the runtime:
 
@@ -20,7 +20,7 @@ Most agent frameworks wrap an LLM `while` loop and leave tool-surface engineerin
 ```mermaid
 flowchart LR
   A["Author (TS defineAgent or AGENT.md)"] --> B["Deterministic Build (agent.json + SHA-256)"]
-  B --> C["Local Run (Harness v4 in-process)"]
+  B --> C["Local Run (Harness in-process)"]
   B --> D["CI Gate (30 fail-closed graders)"]
   D --> E["Plan & Diff (cvm deploy --dry-run)"]
   E --> F["Caveman Cloud (Immutable revision + Firecracker sandboxes)"]
@@ -155,7 +155,7 @@ Install @caveman-ai/agent, create a declarative agent folder in ./agents/triage 
 | Package | License | Purpose |
 | --- | --- | --- |
 | `@caveman-ai/agent` | Apache-2.0 | `defineAgent`, `tool`, `runInProcess`, `Caveman`, `Session`, `compileAgentFolder`, Caveman Gates, Sensors, plus `@caveman-ai/agent/harness` |
-| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness v4 engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `DockerEnv`, `SandboxEnv`, QuickJS `with_mcp`) |
+| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `DockerEnv`, `SandboxEnv`, QuickJS `with_mcp`) |
 | `@caveman-ai/protocol` | MIT | Canonical `SessionEvent`, `UserEvent`, exit codes `0..6`, and JSON Schemas (`agent-build.schema.json`, `eval-file.schema.json`) |
 | `@caveman-ai/evals` | MIT | 30 fail-closed TypeScript graders (deterministic, tool-call, BLEU/ROUGE, SSRF-pinned webhooks, bias-guarded judges) |
 | `caveman-evals` (Python) | MIT | Python eval runner and grader parity |
@@ -170,7 +170,7 @@ Install @caveman-ai/agent, create a declarative agent folder in ./agents/triage 
     Treat agents like versioned infrastructure: byte-stable SHA-256 builds, dry-run plans, connector diffs, and instant rollbacks.
   </Card>
 
-  <Card title="Harness v4 Engine & Loadouts" icon="cpu" href="/agent/harness">
+  <Card title="Harness Engine & Loadouts" icon="cpu" href="/agent/harness">
     Model-native tool surfaces, QuickJS code-mode MCP, 270 s cache keepalive, and published benchmarks.
   </Card>
 
