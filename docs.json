@@ -197,7 +197,7 @@
       {
         "product": "Caveman Agent SDK",
         "icon": "cpu",
-        "description": "Open-source Harness engine, declarative AGENT.md builds, Caveman Gates, and seamless Cloud deployment",
+        "description": "Open-source Harness engine, multi-thread ThreadRuntime, WorktreeEnv checkpoints, Pareto routing, headless React hooks, and seamless Cloud deployment",
         "groups": [
           {
             "group": "Build Agents",
@@ -205,6 +205,7 @@
               "agent/index",
               "agent/declarative-agents",
               "agent/harness",
+              "agent/workstations-and-routing",
               "agent/sessions-and-gates"
             ]
           },

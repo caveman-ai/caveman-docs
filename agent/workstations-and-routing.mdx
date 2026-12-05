@@ -1,0 +1,214 @@
+---
+title: "Multi-Thread Workstations, Worktree Checkpoints & Pareto Routing"
+sidebarTitle: "Workstations & Routing"
+description: "Build interactive, multi-thread coding agent workstations in ~30 lines with host-agnostic ThreadRuntime, WorktreeEnv git checkpoints, createParetoRouter, 50 ms coalesced SSE streaming, and headless @caveman-ai/react hooks."
+---
+
+Most agent SDKs stop at a single-turn `while` loop and leave the hardest engineering to every team: multi-thread state persistence, git worktree isolation, deterministic per-turn rollback, turn queues and mid-turn steering, 50 ms delta coalescing, windowed snapshot hydration, and headless client hooks.
+
+`caveman-ai/agent-sdk` ships those primitives built in, completely **host-agnostic** and **UI-agnostic**. Run the exact same workstation stack in-process on your laptop with local git worktrees or connect it to **Caveman Cloud** with a one-line backend swap.
+
+<Note>
+  These workstation APIs (`createThreadRuntime`, `createInProcessBackend`, `createCloudBackend`, `createAgentServer`, `WorktreeEnv`, `createParetoRouter`, `LiveEventCoalescer`, `JsonlThreadStore`, and `useThread`) are available on `caveman-ai/agent-sdk` `main` (from commit `758a664`). Build locally from source with `pnpm install && pnpm build` until the next npm release publishes.
+</Note>
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  UI["Your UI + @caveman-ai/react (useThread, useModelSelection, useStickyScroll)"]
+  SRV["createAgentServer (REST + SSE, Last-Event-ID, 50 ms LiveEventCoalescer)"]
+  RT["createThreadRuntime (Queue, Steer, Abort, Plan/Ask Resolvers, Subagents, Fork)"]
+  STORE["ThreadStore (MemoryThreadStore / JsonlThreadStore LRU, Windowed Snapshots)"]
+  LOCAL["createInProcessBackend (Harness + WorktreeEnv + createParetoRouter)"]
+  CLOUD["createCloudBackend (Caveman Cloud Agents API)"]
+
+  UI <--> SRV
+  SRV <--> RT
+  RT <--> STORE
+  RT --> LOCAL
+  RT --> CLOUD
+```
+
+Two separation rules keep the system fast at scale:
+
+1. **Durable events vs. ephemeral streaming deltas.** Committed milestones (`agent.message`, `agent.tool_result`, `plan.updated`, `plan.proposed`, `requires_action`, `checkpoint.created`, `session.usage`) persist idempotently to `ThreadStore`. High-frequency token and command chunks (`agent.message.delta`, `agent.thinking.delta`, `agent.tool_output.delta`, `plan.delta`) flow through `LiveEventCoalescer` (default `50 ms`) and are flushed ahead of every durable event so ordering never drifts and durable journals never explode row counts.
+2. **Windowed hydration instead of cursor-0 replay.** Clients hydrate with `GET /threads/:id/snapshot?tail=80`, stream live frames from `newestSeq` over SSE with `Last-Event-ID` resume, and page older history on demand with `GET /threads/:id/history?beforeSeq=N`.
+
+## Build a full workstation server (~25 lines)
+
+<CodeGroup>
+```ts Local in-process (WorktreeEnv + ParetoRouter)
+import {
+  JsonlThreadStore,
+  WorktreeEnv,
+  createAgentServer,
+  createInProcessBackend,
+  createParetoRouter,
+  createThreadRuntime,
+} from "@caveman-ai/agent";
+
+const router = createParetoRouter({
+  candidates: [
+    { model: "anthropic/claude-haiku-4-5", tier: "fast", inputCostPerM: 0.8, outputCostPerM: 4 },
+    { model: "anthropic/claude-sonnet-4-6", tier: "balanced", inputCostPerM: 3, outputCostPerM: 15 },
+    { model: "anthropic/claude-opus-4-6", tier: "frontier", inputCostPerM: 15, outputCostPerM: 75 },
+  ],
+  stickyTurns: 4,
+});
+
+const backend = createInProcessBackend({
+  router,
+  env: (thread) =>
+    WorktreeEnv.create({
+      repoPath: process.cwd(),
+      branch: `agent/${thread.id}`,
+    }),
+  autoCheckpoint: true,
+});
+
+const runtime = createThreadRuntime({
+  backend,
+  store: new JsonlThreadStore({ dir: "./.threads", maxCachedThreads: 64 }),
+});
+
+export const server = createAgentServer({
+  runtime,
+  basePath: "/api/agent",
+  authToken: process.env.AGENT_SERVER_TOKEN, // constant-time bearer auth, checked before reading body
+});
+```
+
+```ts Hosted on Caveman Cloud (same runtime & UI)
+import {
+  JsonlThreadStore,
+  createAgentServer,
+  createCloudBackend,
+  createThreadRuntime,
+} from "@caveman-ai/agent";
+
+const backend = createCloudBackend({
+  apiKey: process.env.CAVEMAN_API_KEY!,
+  repo: "acme/web-app",
+  agent: "builder",
+});
+
+const runtime = createThreadRuntime({
+  backend,
+  store: new JsonlThreadStore({ dir: "./.threads" }),
+});
+
+export const server = createAgentServer({ runtime, basePath: "/api/agent" });
+```
+</CodeGroup>
+
+`createAgentServer` exposes both a Web-Standard `server.fetch(request)` handler (Next.js Route Handlers, Hono, Bun, Deno, Workers) and a Node `server.nodeHandler(req, res)` listener with pre-body bearer auth and configurable `maxBodyBytes` (default `1 MiB`).
+
+### Server endpoints
+
+| Method & Route | Purpose |
+| --- | --- |
+| `GET /capabilities` | Advertises `ProviderCapabilities` and `ModelDescriptor[]` for client pickers |
+| `GET /threads` · `POST /threads` | List or create threads |
+| `GET /threads/:id` · `DELETE /threads/:id` | Inspect thread + queue, or fence, abort, and delete thread |
+| `GET /threads/:id/snapshot?tail=80` | Fast windowed hydration with `hasMoreBefore`, `oldestSeq`, `newestSeq`, and live `queue` |
+| `GET /threads/:id/history?beforeSeq=N&limit=80` | Backward pagination for older transcript history |
+| `GET /threads/:id/events` | Coalesced SSE stream (`50 ms` default) with `Last-Event-ID` cursor resume and keepalives |
+| `POST /threads/:id/messages` | Send a turn, follow-up, or mid-turn `steer` with optional `model` and `interactionMode` |
+| `POST /threads/:id/actions` | Resolve `approval`, `answer`, `plan_decision`, `interrupt`, `force_stop`, `checkpoint`, `rollback`, `fork`, `queue_edit`, or `queue_remove` |
+
+## Git worktree isolation & deterministic checkpoints (`WorktreeEnv`)
+
+`WorktreeEnv` implements `ExecEnv` over a dedicated `git worktree` per thread so parallel agent threads never collide on disk:
+
+- **Non-destructive snapshots.** `createCheckpoint(label)` snapshots tracked **and** untracked files into an immutable git tree/commit using a temporary `GIT_INDEX_FILE` (`read-tree` → `add -A` → `write-tree` → `commit-tree`), leaving `HEAD`, your real index, and `git stash` completely untouched.
+- **Deterministic rollback.** `rollback(checkpointId)` restores the exact snapshot (`git read-tree --reset -u <tree>` + `git clean -fd`).
+- **Safe force-stop semantics.** `runtime.forceStop(threadId)` halts active work via `abortThread` **without** deleting the worktree or invalidating saved checkpoints; worktree disposal happens only on explicit `deleteThread` or `close()`.
+- **Isolated git environment.** Git subprocesses run with an explicit allowlisted environment (`PATH`, `HOME`, `USER`, `SSH_AUTH_SOCK`, etc.) so ambient provider API keys never leak into repository `.git/hooks`.
+
+```ts
+import { WorktreeEnv } from "@caveman-ai/agent";
+
+const env = await WorktreeEnv.create({ repoPath: ".", branch: "agent/refactor-auth" });
+const before = await env.createCheckpoint("before-refactor");
+
+await env.writeFile("src/auth.ts", "// updated implementation\n");
+console.log(await env.diff());
+
+// Undo cleanly back to the exact pre-turn tree
+await env.rollback(before.id);
+await env.close({ removeWorktree: true });
+```
+
+## Pareto-Frontier model routing (`createParetoRouter`)
+
+`createParetoRouter` selects the most cost-effective model for each turn without fragile hardcoding or mid-thread prompt-cache thrashing:
+
+1. **Complexity tier classification (`fast` | `balanced` | `frontier`).** Scores prompt signals, length, `interactionMode: "plan"` (automatically promotes to `frontier`), explicit `minTier` floors, and failure retries (`retryAttempt` / `previousFailure` escalates upward one tier per retry).
+2. **Intra-tier Pareto ranking.** Ranks candidates in the target tier (never silently downgrading below desired tier if a higher tier exists) by quality-to-log-cost efficiency, latency penalty, and optional priority override.
+3. **Prompt-cache stickiness (hysteresis).** Tracks per-thread warm model affinity for `stickyTurns` follow-ups (default `4`). If a thread is already warm on a model whose tier satisfies the new turn, the router keeps that model so earlier cached prefix tokens stay hot instead of paying cold-cache re-prefill costs on short follow-ups. Upward complexity jumps, Plan Mode, or retries bypass stickiness immediately.
+4. **Fail-open remote fusion.** Pass an optional `remoteScorer` (for example, a hosted policy endpoint) with a strict `remoteTimeoutMs` budget (default `1200 ms`). If the remote scorer times out, errors, or is offline, the router transparently falls back to its local Pareto decision.
+
+## Headless React workstation hooks (`@caveman-ai/react`)
+
+`@caveman-ai/react` ships pure state reducers (`reduceThreadEvent`, `hydrateThreadSnapshot`, `prependThreadHistory`) and unstyled, SSR-safe React hooks so you keep full control of your design system:
+
+```tsx
+import { useRef } from "react";
+import {
+  useModelSelection,
+  useQuestionHotkeys,
+  useStickyScroll,
+  useThread,
+  useTypeToFocus,
+} from "@caveman-ai/react";
+
+export function ThreadPane({ threadId }: { threadId: string }) {
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const thread = useThread({ api: "/api/agent", threadId, tail: 80 });
+  const model = useModelSelection({ provider: "anthropic", threadId, defaultModel: "anthropic/claude-sonnet-4-6" });
+  const { containerRef, isPinned, scrollToBottom } = useStickyScroll(
+    `${thread.messages.length}:${thread.streamingText.length}`,
+  );
+
+  useTypeToFocus({ targetRef: inputRef, enabled: true });
+  useQuestionHotkeys({
+    active: thread.pendingQuestions !== null,
+    optionCount: thread.pendingQuestions?.options?.length ?? 0,
+    onSubmit: (index) => {
+      const choice = thread.pendingQuestions?.options?.[index];
+      if (choice) void thread.answerQuestion(thread.pendingQuestions!.ask_id, choice);
+    },
+  });
+
+  return (
+    <div ref={containerRef}>
+      {thread.hasMoreBefore && <button onClick={() => void thread.loadOlder()}>Load older</button>}
+      {/* Render thread.messages, thread.streamingText, thread.workGroups,
+          thread.pendingApproval, thread.pendingQuestions, thread.proposedPlan,
+          thread.tasks (done/total), and thread.queue */}
+    </div>
+  );
+}
+```
+
+| Export | What it handles |
+| --- | --- |
+| `useThread` | Windowed snapshot hydration, `loadOlder()`, SSE resume, optimistic send with error rollback, derived `messages` / `workGroups` / `pendingApproval` / `pendingQuestions` / `proposedPlan` / `tasks` / `queue` / `phase`, plus action methods (`send`, `steer`, `interrupt`, `forceStop`, `approve`, `answerQuestion`, `decidePlan`, `createCheckpoint`, `rollback`, `fork`) |
+| `useModelSelection` | Per-provider and per-thread sticky `(model, options)` stored in one bounded LRU `localStorage` key (default max 50 threads) |
+| `useStickyScroll` | Direct bottom-pinning without `requestAnimationFrame` bounce lag; auto-pauses when the user scrolls up |
+| `useQuestionHotkeys` | Instant `1`–`9` keyboard selection for pending structured questions; ignores `<input>`, `<textarea>`, `<select>`, `contentEditable`, dialogs, and modifier chords |
+| `useTypeToFocus` | Global printable-key capture to focus your composer without clobbering shortcuts or modals |
+| `reduceThreadEvent` / `hydrateThreadSnapshot` | Pure framework-agnostic reducers usable from Vue, Svelte, Solid, or vanilla TypeScript |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Harness Engine & Loadouts" icon="cpu" href="/agent/harness">
+    Model-native tool surfaces, live tool streaming, built-in planning tools, and execution environments.
+  </Card>
+
+  <Card title="Evals, React & Protocol" icon="flask" href="/agent/evals-and-protocol">
+    Durable vs. ephemeral protocol events, 30 fail-closed graders, and headless exit codes.
+  </Card>
+</CardGroup>

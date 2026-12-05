@@ -13,6 +13,7 @@ Want to scaffold a ready-to-run Cloud template without writing TypeScript first?
 Most agent frameworks wrap an LLM `while` loop and leave tool-surface engineering, prompt-cache economics, approval gates, secret isolation, and production deployment to you. Caveman builds those into the runtime:
 
 - **Model-native tool surfaces.** `appLoadoutFor(model)` gives OpenAI Responses API models the Codex QuickJS `exec` surface (`app-gpt`), gives Claude the compact 5-tool surface with 270 s cache keepalive (`app-claude`), and strips all coding tools when `computer: "none"` (`app-general`).
+- **Built-in multi-thread workstation runtime.** `createThreadRuntime`, `createAgentServer`, `WorktreeEnv` (git worktree isolation with deterministic checkpoints and rollback), `createParetoRouter` (cache-sticky local-first model routing), live streaming command output, structured planning/question/subagent tools, and headless `@caveman-ai/react` hooks let you build full coding agent workstations in ~30 lines—running locally or on Caveman Cloud with a one-line backend swap.
 - **QuickJS code-mode MCP (`with_mcp`).** Attached MCP servers run inside a sandboxed QuickJS WASM cell with one-line tool signatures and `ask()` fan-out instead of bloating every turn with raw JSON schemas.
 - **Declarative, byte-stable builds.** TypeScript `defineAgent()` and folder-based `AGENT.md` definitions both compile to the same deterministic `agent.json` + SHA-256 digest, so you can plan, diff, deploy, and roll back agents like infrastructure.
 - **Fail-closed safety by default.** Sensitive tools require explicit **Caveman Gate** approvals, subprocesses run with `inheritEnv: false`, and all 30 eval graders fail closed on missing fields or schema mismatches.
@@ -154,18 +155,22 @@ Install @caveman-ai/agent, create a declarative agent folder in ./agents/triage 
 
 | Package | License | Purpose |
 | --- | --- | --- |
-| `@caveman-ai/agent` | Apache-2.0 | `defineAgent`, `tool`, `runInProcess`, `Caveman`, `Session`, `compileAgentFolder`, Caveman Gates, Sensors, plus `@caveman-ai/agent/harness` |
-| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `DockerEnv`, `SandboxEnv`, QuickJS `with_mcp`) |
-| `@caveman-ai/protocol` | MIT | Canonical `SessionEvent`, `UserEvent`, exit codes `0..6`, and JSON Schemas (`agent-build.schema.json`, `eval-file.schema.json`) |
+| `@caveman-ai/agent` | Apache-2.0 | `defineAgent`, `tool`, `runInProcess`, `createThreadRuntime`, `createInProcessBackend`, `createCloudBackend`, `createAgentServer`, `LiveEventCoalescer`, `JsonlThreadStore`, `Caveman`, `Session`, `compileAgentFolder`, Caveman Gates, Sensors, plus `@caveman-ai/agent/harness` |
+| `@caveman-ai/harness` | Apache-2.0 | Open-source Harness engine (`HarnessSession`, model-native loadouts, `LocalEnv`, `WorktreeEnv`, `DockerEnv`, `SandboxEnv`, `createParetoRouter`, live tool streaming, planning/question/subagent tools, QuickJS `with_mcp`) |
+| `@caveman-ai/protocol` | MIT | Canonical `SessionEvent`, `EphemeralDeltaEvent`, `UserEvent`, `ProviderCapabilities`, exit codes `0..6`, and JSON Schemas (`agent-build.schema.json`, `eval-file.schema.json`) |
 | `@caveman-ai/evals` | MIT | 30 fail-closed TypeScript graders (deterministic, tool-call, BLEU/ROUGE, SSRF-pinned webhooks, bias-guarded judges) |
 | `caveman-evals` (Python) | MIT | Python eval runner and grader parity |
-| `@caveman-ai/react` | Apache-2.0 | React hooks for streaming `SessionEvent` timelines and interactive Gate approval UIs |
+| `@caveman-ai/react` | Apache-2.0 | Headless React hooks (`useThread`, `useModelSelection`, `useStickyScroll`, `useQuestionHotkeys`, `useTypeToFocus`) and framework-agnostic `reduceThreadEvent` reducers |
 | `@caveman-ai/adapter-kit` | Apache-2.0 | Interfaces for bringing external frameworks onto the Caveman Session Protocol |
 | `@caveman-ai/create-agent` | Apache-2.0 | Project scaffolder (`npm create @caveman-ai/agent`) |
 
 ## Next steps
 
 <CardGroup cols={2}>
+  <Card title="Workstations, Worktrees & Pareto Routing" icon="layers" href="/agent/workstations-and-routing">
+    Build interactive multi-thread coding workstations with ThreadRuntime, WorktreeEnv checkpoints, createParetoRouter, coalesced SSE, and headless React hooks.
+  </Card>
+
   <Card title="Declarative Agents (Plan, Diff & Deploy)" icon="rocket" href="/agent/declarative-agents">
     Treat agents like versioned infrastructure: byte-stable SHA-256 builds, dry-run plans, connector diffs, and instant rollbacks.
   </Card>
