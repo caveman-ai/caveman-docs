@@ -10,7 +10,7 @@ Caveman splits its open-source tooling across focused public repositories by job
 
 | If you want to... | Install / use | Source repository | Docs |
 | --- | --- | --- | --- |
-| Deploy agents, run Firecracker sandboxes, manage Cloud from terminal or MCP | `npm i -g @caveman-ai/cloud` (`cvm`) | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | [cvm CLI](/cli/cvm) |
+| Deploy agents, run cloud sandboxes, manage Cloud from terminal or MCP | `npm i -g @caveman-ai/cloud` (`cvm`) | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | [cvm CLI](/cli/cvm) |
 | Call Caveman Cloud, Gateway, Sandboxes, or Evals from TypeScript, Python, or Go | `@caveman-ai/sdk`, `caveman-sdk`, `github.com/caveman-ai/sdk-go` | [`caveman-ai/cloud-sdk`](https://github.com/caveman-ai/cloud-sdk) | [TypeScript](/sdks/typescript), [Python](/sdks/python), [Go](/sdks/go) |
 | Run the Desktop, CLI, Web, or Mobile coding agent | `npm i -g @caveman-ai/code` (`caveman-code`) | [`caveman-ai/caveman-code`](https://github.com/caveman-ai/caveman-code) | [Caveman Code](/code) |
 | Build custom agents in TypeScript or embed Harness | `npm i @caveman-ai/agent` or `npm create @caveman-ai/agent` | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Agent SDK](/agent) |
@@ -79,7 +79,7 @@ Your Machine (Open Source, Local First)
           ▼
 Caveman Cloud (Hosted at api.caveman.so / gateway.caveman.so, or Dedicated VPC)
 ├── Deployments & Durable Sessions (immutable revisions, zero-compute parking, rollbacks, forks)
-├── Firecracker Sandboxes & Cloud Computers (zero credentials inside the VM, snapshots, forks, port URLs)
+├── Cloud Sandboxes & Cloud Computers (zero credentials inside the VM, snapshots, forks, port URLs)
 ├── Connectors, Secrets, Drives, Rooms, Tenant Apps, Listeners & Workflows
 └── Gateway, Credits & Evals (one balance or BYOK, traces, SQL, measured & verified savings)
 ```
@@ -87,7 +87,7 @@ Caveman Cloud (Hosted at api.caveman.so / gateway.caveman.so, or Dedicated VPC)
 ## Open-source vs hosted boundary
 
 - **Open source (Apache-2.0 / MIT)**: all CLIs (`cvm`, `caveman`, `caveman-code`), all client SDKs (TypeScript, Python, Go), Harness (`@caveman-ai/harness`), `@caveman-ai/agent`, Caveman Code clients and local daemon, the `AGENT.md` build compiler and schemas, Session Protocol v1, the 30 fail-closed eval graders, local proxy and compression engine, `trim-1`, `blocks`, `caveman-browse`, and this documentation site.
-- **Caveman Cloud (commercial hosted & dedicated VPC service)**: the multi-tenant hosted control plane, managed gateway and credit billing, Firecracker sandbox fleet, relay and git proxy, Drives/Rooms/Listeners/Workflows backend, verified savings ledger, and console (`app.caveman.so`).
+- **Caveman Cloud (commercial hosted & dedicated VPC service)**: the multi-tenant hosted control plane, managed gateway and credit billing, cloud sandbox fleet, relay and git proxy, Drives/Rooms/Listeners/Workflows backend, verified savings ledger, and console (`app.caveman.so`).
 
 ## Machine-readable contract endpoints
 

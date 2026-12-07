@@ -11,7 +11,7 @@ export const SITE = {
   console: "https://app.caveman.so",
   github: "https://github.com/JuliusBrussee/caveman",
   description:
-    "Documentation for Caveman Cloud, Caveman Code, Caveman Agent SDK, and Caveman local tools. Deploy durable agents from AGENT.md templates, run zero-credential Firecracker sandboxes, route models through one gateway with honest cost proof, and operate everything from the cvm CLI or MCP.",
+    "Documentation for Caveman Cloud, Caveman Code, Caveman Agent SDK, and Caveman local tools. Deploy durable agents from AGENT.md templates, run zero-credential sandboxes, route models through one gateway with honest cost proof, and operate everything from the cvm CLI or MCP.",
 } as const;
 
 export function ogUrl(title: string, summary: string, eyebrow?: string): string {

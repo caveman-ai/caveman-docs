@@ -44,7 +44,7 @@ export const MCP_TOOLS = [
       properties: {
         query: {
           type: "string",
-          description: "Keywords or question to search for (e.g. 'AGENT.md deploy', 'Chiefs', 'Caveman Gate', 'Firecracker sandbox').",
+          description: "Keywords or question to search for (e.g. 'AGENT.md deploy', 'Chiefs', 'Caveman Gate', 'cloud sandbox').",
         },
         product: {
           type: "string",
@@ -173,7 +173,7 @@ const QUICKSTARTS: Record<string, string> = {
     "Key pages: /code, /code/chiefs, /code/review-and-workflows, /code/how-it-uses-our-stack, /code/cloud-computers",
   ].join("\n"),
   sandboxes: [
-    "# Firecracker Sandboxes Quickstart",
+    "# Cloud Sandboxes Quickstart",
     "",
     "```bash",
     'cvm run-box --network none -- "uname -a && python3 --version"',

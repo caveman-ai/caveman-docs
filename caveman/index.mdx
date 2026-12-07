@@ -1,138 +1,94 @@
 ---
-title: "Caveman: reduce AI agent tokens with a voice and a proxy"
+title: "Caveman 5.0: six rocks in one install for 42.9% cheaper agent sessions"
 sidebarTitle: "Overview"
-description: "Caveman makes your AI agent say less and read less. Install the skill for shorter answers, or the CLI proxy to cut input tokens by 33.2%."
+description: "Caveman 5.0 makes your AI coding agent read less and say less with query-aware trim-2 compression, Auto routing, Blocks, Browse, and the open-source response skill."
 ---
 
-Caveman makes your AI agent say less and read less. Code stays exact. Brain still big. It is an open-source project with two rocks: a response skill that shortens what the agent says, and a local proxy that shrinks what the agent reads. Both run on your machine, with your keys, and need no hosted account to use locally.
+Caveman 5.0 makes your AI coding agent read less and say less while keeping code, commands, paths, and error messages exact. One install turns on all six rocks across Claude Code, Codex, Gemini CLI, OpenCode, Cursor, and 30+ coding agents, running locally on your machine with your own subscriptions and keys.
 
-## How caveman talks
+## Install Caveman 5.0 in one command
 
-Caveman is a voice, not broken grammar. Every reply follows the same structure:
+```bash
+npx @caveman-ai/cli@latest
+```
 
-| Rule | What it means |
-| --- | --- |
-| **Answer first** | `[thing] [action] [reason]. [next step].` No greeting, no "let me", no recap, no "hope this helps" |
-| **One idea per sentence** | Built on ASD-STE100, the controlled English written for aircraft maintenance manuals: 20 words max, active voice, one term per thing |
-| **Meaning never dropped** | Articles can go. `not`, `never`, `no`, `only` never go. Numbers and units stay exact |
-| **Payload verbatim** | Code, commands, paths, error messages, and your existing code comments untouched, character for character. Small fix shows the changed lines, not the whole file again |
-| **Quiet tool runs** | No chatter between tool calls. One line per phase, one line with the result |
-| **Knows when to stop** | Security warnings, irreversible actions, step-by-step orders, questions back to you, and confused users get full sentences. Then grunt resumes |
-| **Never performs** | No "me think", no caveman prefix. If caveman phrasing is not shorter, plain wins |
-| **Your prompts stay yours** | Never rewritten. Research says that backfires |
+Works on macOS, Linux, and Windows (Node.js 22.13+). Caveman finds your installed agents and logins, shows what it changes, and turns on every cache-safe optimization by default. After setup, plain `claude` stays enabled automatically.
 
-Every reply runs a check before it sends: opener that announces the plan, deleted; closer that recaps, deleted; every negation, path, and number still there.
-
-## The two rocks
-
-### The skill (small rock)
-
-Only want shorter answers? This is output compression alone. No proxy.
+Only want shorter replies with no proxy? Install the response skill alone:
 
 ```bash
 npx skills add JuliusBrussee/caveman -g
 ```
 
-Works in Claude Code, Codex, Gemini CLI, Cursor, Windsurf, Cline, Copilot, and 30+ more. Type `/caveman` (`$caveman` in Codex) if it does not start on its own. Say `stop caveman` to go back.
+## Six rocks, one install
 
-Pick your club:
+New in Caveman 5.0: **Read less** (`trim-2`) reads your question before compressing tool output, folds old tool output only when prompt-cache math pays, and ships alongside Auto routing and Blocks. Every rock has its own switch (`caveman status`, `caveman off <rock>`).
 
-| Skill | Same answer | Tokens |
-| --- | --- | --: |
-| `/caveman` | New object ref each render, so React re-renders. Wrap the prop in `useMemo`. | 20 |
-| `/ultracave` | Inline object prop, new ref, re-render. `useMemo`. | 14 |
-| `/megacave` | 新參照致重繪。`useMemo`。 | **13** |
-
-<sub>Token counts: tiktoken o200k.</sub>
-
-### The proxy (big rock)
-
-The skill shrinks what the agent **says**. The proxy shrinks what it **reads**: logs, test output, JSON, diffs, web pages. It runs on your machine, with your keys and your Claude Pro/Max login. Every original stays on your disk, and the agent can pull it back any time.
-
-```bash
-npm install -g @caveman-ai/cli && caveman setup --install
-caveman claude        # or codex, gemini, aider, kilo, qwen, opencode, hermes, openclaw, pi
-```
-
-Your agent reads 33.2% fewer input tokens across whole sessions, same answers. It runs on your machine, with your keys and your Claude Pro/Max login. Needs Node.js 22.13+. After the first run, plain `claude` stays caveman'd.
-
-## Key numbers
-
-Outside labs first, then ours. Nothing rounded up.
-
-| Who | Setup | Result |
+| Rock | What it does | Measured result |
 | --- | --- | --- |
-| **Adobe Research**, CAVEWOMAN paper (cites this repo) | Caveman-style output, eight models, five datasets | **Cost cut 1.4 to 2.4× per model, up to 3×** |
-| **Elastic**, Elasticsearch Labs | Caveman mode remade for Elasticsearch, eight live MCP scenarios | **63.6% fewer response tokens.** "Zero information loss." |
-| **JetBrains** | 86 real coding tasks, paired A/B | **No measurable quality loss** (p = 0.82). 8.5% fewer output tokens |
+| **Read less (`trim-2`)** | Shrinks logs, code, diffs, JSON, CSV, docs, and test output before the model reads them while keeping originals recoverable on disk | **42.9% cheaper sessions**, **16.3% fewer input tokens**, **57.2% fewer cache writes** (32 coding & ops tasks, Sonnet 5.5, **32/32 passed**, **0 cache busts**) |
+| **Say less** | Concise, structured replies with code, paths, and numbers verbatim (`/caveman`, `/ultracave`, `/megacave`) | **3% shorter** than `"Answer concisely."` (`ultracave` **35% shorter**), n=10 |
+| **Auto** | Picks the best model and effort level for each ask (free account) | **0.46x** the cost of Opus at xhigh (85 coding tasks, interim run) |
+| **Blocks** | Code mode: saves scripts the agent writes and re-runs them without burning tokens | **397 -> 76 tokens** for one test run vs `\| tail -20` |
+| **Waste fixes** | Audits your session history for token sinks (`caveman learn`) and keeps prompt caches warm during pauses | Ranked fixes applied one diff at a time on your approval |
+| **Browse** | Returns query-focused, compressed web pages over Chrome CDP | **121 vs 15,704 tokens** with a query on a 200-row table (`14.9%` smaller full page vs Playwright) |
 
-Two findings shaped caveman. Adobe found that cavemanning _your_ prompt makes answers longer and worse, so caveman never touches your prompt. JetBrains found that agent sessions are mostly code and tool calls, which the skill leaves alone. So caveman grew a second rock that shrinks what the agent _reads_: the proxy.
+## Independent lab proof
 
-### Proxy benchmark: 33.2% fewer input tokens
+Outside labs evaluated Caveman independently:
 
-| File type | The file, through caveman | File saved | Whole Claude Code session, 3 runs | Session saved |
-| --- | --: | --: | --: | --: |
-| CSV | 28,041 to **314** | **98.9%** | 165,823 to 74,484 | **55.1%** |
-| Logs | 22,810 to **348** | **98.5%** | 148,807 to 74,068 | **50.2%** |
-| YAML | 20,447 to **178** | **99.1%** | 132,124 to 71,027 | **46.2%** |
-| Test output | 18,806 to **203** | **98.9%** | 150,377 to 108,514 | **27.8%** |
-| JSON | 18,837 to **281** | **98.5%** | 147,975 to 108,939 | **26.4%** |
-| HTML | 21,670 to 21,670 | none yet | 140,687 to 154,641 | 9.9% worse |
-| **All six** | 130,611 to 22,994 | 82.4% | **885,793 to 591,673** | **33.2%** |
+| Who | Setup | Published result |
+| --- | --- | --- |
+| **[Adobe Research](https://arxiv.org/abs/2606.24083)** (*CAVEWOMAN*, cites Caveman) | Caveman-style output across 8 models and 5 datasets | **1.4x to 2.4x cheaper per model** (up to 3x) |
+| **[Elastic](https://www.elastic.co/search-labs/blog/elastic-caveman-ai-token-reduction)** (Elasticsearch Labs) | Caveman mode across 8 live MCP scenarios | **63.6% fewer response tokens**, *"Zero information loss"* |
+| **[JetBrains](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/)** | 86 real coding tasks, paired A/B | **No measurable quality loss** (`p = 0.82`); `8.5%` output-only reduction |
 
-**18 of 18 answers right.** The file is each benchmark file run through today's compressor on its own. The session is the whole agent run, which also carries the system prompt, tool definitions, conversation, and caveman's own rules, so it moves less than the file. HTML has no compressor yet, so caveman paid its overhead and won nothing back. Each file hides one record in 61 to 72 KB of noise; your files will vary. Headroom on the same suite got 15 of 18 right and used 6.7% fewer tokens on those 15.
+Those studies directly shaped Caveman 5.0: output-only brevity leaves input and tool calls untouched (where most coding-agent spend lives), so Caveman 5.0 centers on shrinking what the agent *reads* (`trim-2`, Blocks, Browse) and matching compute to the ask (Auto). See [Benchmarks](/caveman/benchmarks) for full methodology, per-case tables, and Terminal-Bench 4 harness results.
 
-### Everything else
+## How the Caveman voice works
 
-| What | Result |
+Caveman is a controlled, telegraphic voice (inspired by ASD-STE100 technical English), not broken grammar:
+
+| Rule | What it means |
 | --- | --- |
-| A web page the agent reads (`caveman browse`, 200-row table) | **121 tokens instead of 15,704** for a Playwright snapshot, 129.8× smaller. Tiny forms lose 2.3×. |
-| Memory files like `CLAUDE.md` (`/caveman-compress`) | **4,138 tokens instead of 6,198** across five fixtures, 22.8% to 49.1% smaller per file, with every heading, code block, and path intact. |
+| **Answer first** | `[thing] [action] [reason]. [next step].` No greetings, recaps, or filler |
+| **Meaning never dropped** | Articles can go; `not`, `never`, `no`, `only`, numbers, and units stay exact |
+| **Payload verbatim** | Code, commands, file paths, and error messages remain untouched character for character |
+| **Knows when to stop** | Security warnings, irreversible actions, and multi-step instructions switch back to full prose automatically |
+| **Your prompts stay yours** | Never rewrites your input prompt |
 
-The `/caveman` rules are about 1,160 tokens of text (tiktoken count). What that adds to your bill depends on caching; not measured yet. If you pay per request instead of per token (GitHub Copilot premium requests), a shorter answer costs the same, so skip it. Every case where caveman loses: see [Honest numbers](/caveman/benchmarks).
-
-## What you get
+## Key commands
 
 | Command | What it does |
 | --- | --- |
-| `/caveman` · `/ultracave` · `/megacave` | The voice, the grunt, the 文言文. `/caveman status` shows the mode, `/caveman off` stops it |
-| `/caveman-commit` | One-line Conventional Commit |
-| `/caveman-review` | One finding per line: `L42: null deref. Guard it.` |
-| `/caveman-compress <file>` | Shrinks memory files and backs up the original |
-| `/caveman-stats` | Real token usage for this Claude Code session |
-| `/caveman-help` | Every mode and command on one screen |
-| `cavecrew` | Subagents that find, edit, and review code, then report back in caveman |
-| `investigate-first` · `lean-build` · `surgical-patch` · `safe-refactor` · `migration` · `verify-and-stop` | Work patterns that write less code. Your agent picks them up when a task fits |
-| `caveman-setup` · `caveman-discover` · `caveman-learn` · `caveman-manage` · `caveman-optimize` · `caveman-explore` · `caveman-evidence-review` | Drive the proxy from inside your agent |
+| `npx @caveman-ai/cli@latest` | Install or upgrade Caveman 5.0 and connect all detected coding agents |
+| `caveman status` / `caveman off <rock>` | Inspect active rocks or toggle any individual layer |
+| `caveman learn` / `caveman learn implement` | Rank token sinks from local agent transcripts and apply fixes with approval |
+| `caveman shrink -- <cmd>` | Compress noisy terminal or test output on demand |
+| `caveman browse <url>` | Fetch a query-focused compressed page |
+| `/caveman` · `/ultracave` · `/megacave` | Switch output compression intensity inside any supported agent |
+| `/caveman-commit` · `/caveman-review` · `/caveman-compress` | Compact commits, one-line code reviews, and memory-file compression |
 
 ## Privacy
 
-The skill runs on your machine and sends nothing. The `caveman` CLI sends usage stats by default: commands run, token counts, a random install ID, OS, and IP. Never your prompts, code, or file paths. One person maintains this for free, and those stats show what to build next. Turn it off for good with `caveman telemetry off` or `DO_NOT_TRACK=1`. The full list, and how to delete what was sent: [SECURITY.md](https://github.com/JuliusBrussee/caveman/blob/main/SECURITY.md).
+The skill runs locally and sends nothing. The `caveman` CLI sends minimal anonymous command telemetry by default (never prompts, code, or file paths) and can be disabled permanently with `caveman telemetry off` or `DO_NOT_TRACK=1`. See [Security and Privacy](/caveman/security-and-privacy).
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="zap" href="/caveman/quickstart">
-    Install Caveman and run your first compressed session in under two minutes.
+  <Card title="Caveman 5.0 Quickstart" icon="zap" href="/caveman/quickstart">
+    Install Caveman 5.0 in one command and verify every active rock.
   </Card>
 
-  <Card title="Skills" icon="hammer" href="/caveman/skills">
-    Learn how the response skill works and how to use `/caveman`, `/ultracave`, and `/megacave`.
-  </Card>
-
-  <Card title="Engine" icon="cpu" href="/caveman/engine">
-    Understand how the Engine detects payload shapes and applies transforms.
-  </Card>
-
-  <Card title="CLI Reference" icon="terminal" href="/caveman/cli-reference">
-    Browse every `caveman` command, flag, and environment variable.
-  </Card>
-
-  <Card title="Middleware" icon="plug" href="/caveman/middleware">
-    Add compression to your own agent or app with TypeScript or Python middleware.
+  <Card title="Benchmarks" icon="chart-line" href="/caveman/benchmarks">
+    Read Terminal-Bench 4, Caveman 5.0 Read Less, and CaveBench Wrap results.
   </Card>
 
   <Card title="Caveman Cloud" icon="cloud" href="/index">
-    Looking for the hosted product? Go to the Caveman Cloud docs.
+    Deploy production agents, run isolated sandboxes, and route unified inference.
+  </Card>
+
+  <Card title="Middleware & SDKs" icon="plug" href="/caveman/middleware">
+    Add the same compression to Vercel AI SDK, LangChain, OpenAI, and Anthropic apps.
   </Card>
 </CardGroup>

@@ -22,12 +22,12 @@ S2 and S3 approvals are owner/admin actions. Publishing aggressive (S2/S3) polic
 
 ## The rollout state machine
 
-An optimizer earns its way onto real traffic through staged promotion driven by the worker grading against the optimizer service. The stages are:
+Optimizations move through staged validation before reaching full production traffic:
 
 ```text
-record ──▶ replay ──▶ shadow ──▶ canary ──▶ active
-                          │          │
-                          └── guardrail breach ──▶ failed (never activated)
+record ──▶ replay ──▶ canary / ramp ──▶ active
+                         │
+                         └── guardrail breach ──▶ rollback
 ```
 
 ### record
@@ -36,17 +36,15 @@ record ──▶ replay ──▶ shadow ──▶ canary ──▶ active
 
 ### replay
 
-`replay` runs the candidate change against recorded eval-suite fixtures, not live traffic. Write or side-effecting tools are virtualized: they are never executed against production systems. The worker grades the replayed outputs for quality, errors, and latency against your eval criteria.
+`replay` runs the candidate change against recorded eval-suite fixtures, not live traffic. Write or side-effecting tools are virtualized: they are never executed against production systems. Replayed outputs are graded for quality, errors, and latency against your eval criteria.
 
-### shadow and canary
+### canary and measured ramp
 
-Today `shadow` and `canary` are display labels with no behavioral difference from `active`. Because the experimentation plane's traffic splitter is not yet live, an optimizer in any of these three states applies to all of the project's traffic. Grading remains fixtures-only when metadata-only retention means no payload is stored for live replay.
-
-A guardrail breach during these stages fails the experiment. The optimizer is activated only when a passed canary is approved, so a failed run has nothing to roll back.
+For model routing, published routes roll out progressively through a live measured ramp (starting at `5%` of matching traffic, ramping through `25%` and `50%` to `98%` while retaining a `2%` holdout arm) with continuous error and p95 latency guardrails. For request-level transforms and behavioral optimizers, promotion is gated by replay eval suites and explicit policy approval before applying to live traffic.
 
 ### active
 
-`active` means the optimizer is applied to qualifying requests. Being active is necessary for savings but not sufficient for **verified** savings. Verified savings also require provider-causal attribution, provider-complete usage, and a known catalog price. Active state alone cannot promote inferred headroom to verified.
+`active` means the optimization or route is enabled for qualifying requests. Guardrails remain active continuously so regressions automatically pause or roll back.
 
 ## Dashboard routes: Compare and measured ramp
 
@@ -88,27 +86,21 @@ Verified today requires one of three methods:
 
 Overlapping detectors are collapsed into **mutex families** so headroom is never double-counted. A PR or passing eval is a proposal, never a saving.
 
-## Inbox and Improvements
+## Inbox and human approval
 
-Stage changes and decisions surface in the **Inbox**, the org-scoped decision queue. When a route builder needs a human decision, it files an Inbox item. For example, a `price_confound` run that cannot auto-publish shows the like-for-like saving and the recorded-basis saving as a range, and asks a person to decide.
+Stage changes, eval verdicts, and policy decisions surface in the **Inbox**, the org-scoped decision queue. When a rollout or eval comparison requires human review, it creates an Inbox item with an attached evidence report showing:
 
-You review the Evidence report in **Improvements** before approving. The report contains:
+- The proposed change and affected scope
+- Token, latency, and schema measurements
+- Eval verdicts and test-case pass/fail breakdown
+- Links to underlying traces and run IDs for independent inspection
+- Recommended verdict: Ship, don't ship, or need more data
 
-- One claim about what the change improves
-- The approach (what files or prompts changed)
-- Physics proof (token counts, latency, schema checks)
-- Judged proof (eval results and test-case verdicts)
-- Evidence links (trace IDs and run IDs you can inspect independently)
-- Proving cost (what the attempt cost to generate and evaluate)
-- One recommended action: Ship, don't ship, or need more data
-
-PRs are proposals, never auto-merged. The Inbox keeps human control over every change.
+Humans approve every production promotion; the Inbox keeps operators in control of live traffic changes.
 
 ## Automatic rollback
 
-The worker grades experiments and triggers rollback automatically when guardrails breach. For dashboard routes, rollback is an in-place edit that sets the route's rollout percent to 0%. Because the policy version is edited rather than replaced, experiment auto-rollback restores the prior policy cleanly.
-
-A failed experiment has nothing to roll back if the optimizer was never activated. Automatic rollback protects you only when a stage has already committed a change to production traffic.
+Rollout guardrails monitor error bounds and p95 latency continuously and trigger automatic rollback when a guardrail breaches. For dashboard routes, rollback edits the active policy in place to set the rollout share to `0%`, restoring prior routing cleanly without disrupting traffic.
 
 ## Recommended reading
 

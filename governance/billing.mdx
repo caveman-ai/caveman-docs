@@ -1,10 +1,10 @@
 ---
 title: "Caveman Cloud billing: plans, usage pricing, and limits"
 sidebarTitle: "Billing"
-description: "How Caveman Cloud bills: Hobby, Pro, Scale, Business, and Enterprise plans with unlimited seats, self-serve scale-out packs, Firecracker sandbox, harness, and Drive rates, Caveman Code plans, credit top-ups, and spend caps."
+description: "How Caveman Cloud bills: Hobby, Pro, Scale, Business, and Enterprise plans with unlimited seats, self-serve scale-out packs, cloud sandbox, harness, and Drive rates, Caveman Code plans, credit top-ups, and spend caps."
 ---
 
-Caveman Cloud includes unlimited seats on every workspace plan and charges the same pay-as-you-go metered rates across all tiers. Paid plans include monthly universal credits that cover Firecracker sandboxes, the hosted agent harness, Persistent Drives, and LLM gateway usage, with spend caps so you never pay more than you choose. Manage plans, packs, credits, and limits on the **Billing** page.
+Caveman Cloud includes unlimited seats on every workspace plan and charges the same pay-as-you-go metered rates across all tiers. Paid plans include monthly universal credits that cover cloud sandboxes, the hosted agent harness, Persistent Drives, and LLM gateway usage, with spend caps so you never pay more than you choose. Manage plans, packs, credits, and limits on the **Billing** page.
 
 <Note>
   Your model provider bill (OpenAI, Anthropic, Google, and others) is separate and paid to the provider when you use your own keys (BYOK). Control that spend with [Budgets](/governance/budgets) and [per-key limits](/governance/api-keys#per-key-limits). When you pay through a Caveman Cloud credit balance, model tokens pass through at provider list price with 0% markup.
@@ -16,7 +16,7 @@ Every Caveman Cloud workspace plan includes **unlimited seats**. Usage allowance
 
 | Plan | Monthly price | Included credits / compute | Spend cap & payment fees | Key capabilities |
 | --- | --- | --- | --- | --- |
-| **Hobby** | \$0 / month | \$1/mo Caveman AI + **30 hours/mo** of `2x4` Firecracker sandboxes (recurring monthly) | Hard Spend Cap ON; **5.5% + \$0.30** card fee | Unlimited seats, no card required |
+| **Hobby** | \$0 / month | \$1/mo Caveman AI + **30 hours/mo** of `2x4` cloud sandboxes (recurring monthly) | Hard Spend Cap ON; **5.5% + \$0.30** card fee | Unlimited seats, no card required |
 | **Pro** | \$25 / month | **\$15 / month** universal credits | Spend Cap ON by default (1-click toggle off + daily loop cap); **4.5% + \$0.30** card fee | Unlimited seats, PR previews & custom domains |
 | **Scale** | \$300 / month | **\$150 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, RBAC, governance, audit logs, auto-canary |
 | **Business** | \$750 / month | **\$300 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, SSO (OIDC/SAML), ZDR SLA, Warm Snapshot Pools (`<200ms`) |
@@ -50,7 +50,7 @@ Add or remove packs on the **Billing** page at any time.
 
 ## Sandboxes, agent harness, and Drives
 
-Firecracker sandboxes, the hosted agent harness, and Persistent Drives share the same metered rates across all plans, drawn from included universal credits or pay-as-you-go:
+cloud sandboxes, the hosted agent harness, and Persistent Drives share the same metered rates across all plans, drawn from included universal credits or pay-as-you-go:
 
 | Resource | Rate | Notes |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ Example awake sandbox hourly rates:
 | `8x32` | 8 vCPU / 32 GiB | \$0.16 / hour |
 | `16x64` | 16 vCPU / 64 GiB | \$0.32 / hour |
 
-On **Hobby** (\$0/mo), Cloud workspaces include **30 hours/mo** of `2x4` Firecracker sandboxes (recurring monthly), up to **3 concurrent sandboxes** (`24 GiB` awake), **3 kept sandboxes** (auto-archived after 7d idle), `10/min` starts (`1,000/mo`), `1 hour` max awake session, and max shape `2x8`. Paid workspaces raise these ceilings and can bolt on **Concurrency Packs** (+\$50/mo each).
+On **Hobby** (\$0/mo), Cloud workspaces include **30 hours/mo** of `2x4` cloud sandboxes (recurring monthly), up to **3 concurrent sandboxes** (`24 GiB` awake), **3 kept sandboxes** (auto-archived after 7d idle), `10/min` starts (`1,000/mo`), `1 hour` max awake session, and max shape `2x8`. Paid workspaces raise these ceilings and can bolt on **Concurrency Packs** (+\$50/mo each).
 
 ## Metered products
 
@@ -128,7 +128,7 @@ Caveman Code works locally for free with your own provider subscriptions or API 
 
 ## Credit top-ups and LLM Gateway fees
 
-Pay-as-you-go credit top-ups fund model calls, Firecracker sandboxes, the hosted agent harness, and Persistent Drives from one organization balance:
+Pay-as-you-go credit top-ups fund model calls, cloud sandboxes, the hosted agent harness, and Persistent Drives from one organization balance:
 
 - **Token markup**: **0%** markup on model token prices across all plans (billed at provider list price).
 - **Card processing fees**: **5.5% + \$0.30** on Hobby (and individual Code top-ups), **4.5% + \$0.30** on Pro (\$10 minimum purchase).
@@ -165,7 +165,7 @@ When a product reaches its billing limit, recording or new runs pause until the 
 
 ## Your included AI
 
-On **Hobby** (\$0/mo), Caveman's built-in AI features include **\$1/month** per user and per Hobby workspace (with rate limits of 20 requests/min, 500k tokens/min, and 2 concurrent requests), alongside **30 hours/mo** of `2x4` Firecracker sandboxes recurring monthly. Paid plans include universal credits (\$15/mo on Pro, \$150/mo on Scale, \$300/mo on Business) and higher built-in AI limits.
+On **Hobby** (\$0/mo), Caveman's built-in AI features include **\$1/month** per user and per Hobby workspace (with rate limits of 20 requests/min, 500k tokens/min, and 2 concurrent requests), alongside **30 hours/mo** of `2x4` cloud sandboxes recurring monthly. Paid plans include universal credits (\$15/mo on Pro, \$150/mo on Scale, \$300/mo on Business) and higher built-in AI limits.
 
 - **AI credits remaining** and **AI credits used** show your balance. In-flight requests reserve credits until their cost is known.
 - Caveman uses Luna for routine work and Sol for complex tasks.

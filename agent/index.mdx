@@ -24,7 +24,7 @@ flowchart LR
   B --> C["Local Run (Harness in-process)"]
   B --> D["CI Gate (30 fail-closed graders)"]
   D --> E["Plan & Diff (cvm deploy --dry-run)"]
-  E --> F["Caveman Cloud (Immutable revision + Firecracker sandboxes)"]
+  E --> F["Caveman Cloud (Immutable revision + cloud sandboxes)"]
 ```
 
 ## Install or scaffold
@@ -110,7 +110,7 @@ const result = await runInProcess({
 
 ## Step 3: Run and deploy the exact same agent on Caveman Cloud
 
-Move from local runs to durable Cloud sessions, zero-compute parking, org connectors, Firecracker sandboxes, and immutable revisions without rewriting agent logic:
+Move from local runs to durable Cloud sessions, zero-compute parking, org connectors, cloud sandboxes, and immutable revisions without rewriting agent logic:
 
 <CodeGroup>
 ```ts TypeScript SDK
@@ -183,7 +183,7 @@ Install @caveman-ai/agent, create a declarative agent folder in ./agents/triage 
     Multi-turn streaming, fail-closed Caveman Gates, zero-compute parking, step fencing, and cheap-first escalation.
   </Card>
 
-  <Card title="Cloud & Firecracker Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
-    Connect your SDK agent to Firecracker sandboxes, org connectors, Drives, Slack/GitHub channels, and cron schedules.
+  <Card title="Cloud & Cloud Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
+    Connect your SDK agent to cloud sandboxes, org connectors, Drives, Slack/GitHub channels, and cron schedules.
   </Card>
 </CardGroup>

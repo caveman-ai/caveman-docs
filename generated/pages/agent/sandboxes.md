@@ -10,7 +10,7 @@ Harness separates the agent loop from where commands execute through the `ExecEn
 |---|---|---|---|
 | Host machine | `LocalEnv` | None (allowlisted env vars only) | Local development, CI runners |
 | Local container | `DockerEnv` | Container boundary (`docker exec`) | Benchmarks, no-network task containers |
-| Caveman Cloud | `SandboxEnv` | Firecracker microVM via `@caveman-ai/sdk/sandboxes` | Unattended Cloud runs, snapshot/fork, persistent disks |
+| Caveman Cloud | `SandboxEnv` | isolated microVM via `@caveman-ai/sdk/sandboxes` | Unattended Cloud runs, snapshot/fork, persistent disks |
 
 ## LocalEnv
 

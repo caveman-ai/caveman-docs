@@ -16,14 +16,14 @@
 - [Overview](https://docs.caveman.so/code/overview.md): Desktop, CLI, Web, and Mobile coding agent powered by Caveman Harness.
 - [Desktop App](https://docs.caveman.so/code/desktop.md): Parallel coding threads, structured transcripts, diffs, and approval controls.
 - [CLI & Daemon](https://docs.caveman.so/code/cli.md): Run caveman-code from the terminal on the exact same runtime as Desktop.
-- [Cloud Computers](https://docs.caveman.so/code/cloud-computers.md): Persistent Firecracker computers that keep running with your laptop closed.
+- [Cloud Computers](https://docs.caveman.so/code/cloud-computers.md): Persistent cloud computers that keep running with your laptop closed.
 - [MCP & Plugins](https://docs.caveman.so/code/mcp-plugins.md): Configure MCP servers, skills, and workspace plugins with allowlisted environments.
 - [Architecture](https://docs.caveman.so/code/architecture.md): How Desktop, CLI, packages/runtime, and @caveman-ai/harness connect.
 
 ## Cloud SDK & CLI (caveman-ai/cloud-sdk)
 - [Overview](https://docs.caveman.so/sdk/overview.md): Install cvm, TypeScript, Python, and Go SDKs for Caveman Cloud.
 - [cvm CLI](https://docs.caveman.so/sdk/cli.md): Operate Caveman Cloud from the terminal or via stdio MCP.
-- [Sandboxes](https://docs.caveman.so/sdk/sandboxes.md): Create, exec, copy files, port-forward, snapshot, and fork Firecracker sandboxes.
+- [Sandboxes](https://docs.caveman.so/sdk/sandboxes.md): Create, exec, copy files, port-forward, snapshot, and fork isolated sandboxes.
 - [Deploy & Connectors](https://docs.caveman.so/sdk/deploy.md): Immutable agent revisions, rollbacks, and org-wide MCP connectors.
 - [Evals & CI Gates](https://docs.caveman.so/sdk/evals-ci.md): Run one-file *.eval.json suites and gate PRs in any CI system.
 - [TypeScript SDK](https://docs.caveman.so/sdk/typescript.md): Zero-dependency @caveman-ai/sdk covering Gateway, Cloud, Sandboxes, Evals, and Router.

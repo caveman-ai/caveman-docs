@@ -4,7 +4,7 @@ sidebarTitle: "How It Uses Our Stack"
 description: "Architecture walkthrough showing how Caveman Code runs directly on open-source Harness, Session Protocol v1, Caveman Gates, and the Caveman Cloud zero-credential relay."
 ---
 
-Caveman Code is built directly on the same open-source packages you install when building your own agents: **`@caveman-ai/harness`** (Harness), **`@caveman-ai/protocol`** (Session Protocol v1), and optionally **Caveman Cloud** for gateway routing, Firecracker computers, and Drives. There is no private fork of the harness underneath the desktop app.
+Caveman Code is built directly on the same open-source packages you install when building your own agents: **`@caveman-ai/harness`** (Harness), **`@caveman-ai/protocol`** (Session Protocol v1), and optionally **Caveman Cloud** for gateway routing, cloud computers, and Drives. There is no private fork of the harness underneath the desktop app.
 
 Want to embed the exact same engine in your own TypeScript service? Go to [Harness Engine](/agent/harness).
 
@@ -36,7 +36,7 @@ flowchart TB
 
   subgraph Cloud["Optional Caveman Cloud"]
     RL["Zero-Credential Relay & Git Proxy"]
-    FC["Firecracker Computers (Sleep/Wake)"]
+    FC["sandbox Computers (Sleep/Wake)"]
     GW["Gateway & Credits / Traces / Evals"]
   end
 
@@ -82,7 +82,7 @@ Desktop and `caveman-code` CLI both connect to the same `packages/runtime` daemo
 
 You never need an account to run Caveman Code locally. When you connect a Caveman Cloud account:
 
-- **Cloud computers:** The exact same runtime runs inside an isolated Firecracker microVM. Your provider subscriptions, API keys, and GitHub logins stay outside the VM; the Cloud relay attaches credentials per request and restricts git pushes to `caveman/*` branches.
+- **Cloud computers:** The exact same runtime runs inside an isolated microVM. Your provider subscriptions, API keys, and GitHub logins stay outside the VM; the Cloud relay attaches credentials per request and restricts git pushes to `caveman/*` branches.
 - **Unified gateway and traces:** Model calls can route through Caveman Cloud's gateway for one balance across providers (0% token markup), team spend attribution, SQL trace queries, and eval datasets.
 - **Desktop, Web, and Mobile continuity:** Reopen a running session from your phone or another laptop without copying repositories or environment files.
 
@@ -104,6 +104,6 @@ Everything that powers Caveman Code is available for your own products and inter
   </Card>
 
   <Card title="Cloud Computers" icon="server" href="/code/cloud-computers">
-    How persistent Firecracker computers keep credentials outside the VM.
+    How persistent cloud computers keep credentials outside the VM.
   </Card>
 </CardGroup>

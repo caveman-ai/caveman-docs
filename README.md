@@ -14,7 +14,7 @@ Every page lives as Mintlify-format MDX indexed by [`docs.json`](docs.json), com
 | `index.mdx`, `quickstart.mdx`, `authentication.mdx`, `why-caveman.mdx` | Caveman Cloud | Landing introduction, 60-second multi-path quickstart, auth, and product overview |
 | `templates/` | Caveman Cloud | Deployable `cvm agent init` templates (`ask`, `support-slack`, `pr-reviewer`, `researcher-drive`, `ts-tools`) |
 | `agents/` | Caveman Cloud | `AGENT.md` format, deterministic builds, `cvm deploy`/`run`/rollbacks, Connectors, Secrets, Drives, Rooms, Apps, Listeners, Workflows |
-| `sandboxes/` | Caveman Cloud | Zero-credential Firecracker sandboxes (`cvm run-box`, `cvm sandbox`, SSH control plane, TS/Python/Go SDKs) |
+| `sandboxes/` | Caveman Cloud | Zero-credential sandboxes (`cvm run-box`, `cvm sandbox`, SSH control plane, TS/Python/Go SDKs) |
 | `cli/`, `sdks/`, `integrations/` | Caveman Cloud | Full `cvm` CLI reference, Cloud MCP server, official Cloud skills, TypeScript/Python/Go SDKs, provider & LiteLLM integrations |
 | `guides/`, `concepts/`, `analytics/`, `governance/`, `solutions/` | Caveman Cloud | Agent-native setup, credits & model catalog, gateway optimizations, routing, traces, SQL, one-file `*.eval.json` CI gates, RBAC, security & role playbooks |
 | `reference/` | Ecosystem & Cloud | [`repositories.mdx`](reference/repositories.mdx) (public repo & package map), glossary, FAQ, troubleshooting |

@@ -2,7 +2,7 @@
 
 > Source: caveman-ai/caveman-code/docs/cloud-computers.mdx
 
-Cloud computers let a Caveman Code session run on an isolated Firecracker microVM hosted by Caveman Cloud, so long builds and test suites continue even after you close your laptop.
+Cloud computers let a Caveman Code session run on an isolated microVM hosted by Caveman Cloud, so long builds and test suites continue even after you close your laptop.
 
 ## How credentials stay safe
 

@@ -56,7 +56,7 @@ Verify our Caveman Cloud project with caveman_context, find every LLM callsite i
 Create an eval suite with cvm evals init evals/core.eval.json, add 5 real test cases from our fixtures, validate it with cvm evals validate, and run cvm evals run evals/core.eval.json --set-baseline-on-pass.
 </Prompt>
 
-<Prompt title="Spin up a Firecracker sandbox">
+<Prompt title="Spin up a cloud sandbox">
 Run cvm sandbox init to inspect this repo's stack and .env bindings, show me the plan (zero secrets inside the VM), then run cvm sandbox up and execute our test suite inside the sandbox.
 </Prompt>
 

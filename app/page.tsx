@@ -23,9 +23,25 @@ function page(slug: string): DocPage {
 
 const CHOOSER = [
   {
+    id: "caveman",
+    summary:
+      "Caveman 5.0: six rocks in one install under Apache-2.0. Cuts whole Claude Code session costs by 42.9% with query-aware trim-2 input compression (32/32 passed, 0 cache busts), plus Auto routing, Blocks, Browse, and the response skill.",
+    lang: "bash",
+    label: "Install Caveman 5.0 (one command, 30+ coding agents)",
+    snippet: [
+      "# Caveman 5.0: all six rocks on by default (Node.js 22.13+)",
+      "npx @caveman-ai/cli@latest",
+      "",
+      "# Only want shorter replies? Install the skill alone",
+      "npx skills add JuliusBrussee/caveman -g",
+    ].join("\n"),
+    start: "caveman/quickstart",
+    links: ["caveman/index", "caveman/benchmarks", "caveman/skills", "caveman/cli-reference"],
+  },
+  {
     id: "cloud",
     summary:
-      "Deploy durable agents from AGENT.md folders, run zero-credential Firecracker sandboxes, route models through one gateway balance, and prove cost reductions with evals.",
+      "Deploy durable agents from AGENT.md folders or code, run zero-credential isolated sandboxes, route unified multi-provider inference at list price (0% token markup) or BYOK, and gate changes with traces and evals.",
     lang: "bash",
     label: "Connect your coding agent or deploy a template",
     snippet: [
@@ -38,7 +54,7 @@ const CHOOSER = [
       'cvm run pr-reviewer "Review the latest PR diff"',
     ].join("\n"),
     start: "quickstart",
-    links: ["templates/index", "agents/deploy-and-run", "sandboxes/overview", "cli/cvm"],
+    links: ["templates/index", "agents/deploy-and-run", "sandboxes/overview", "sandboxes/benchmarks"],
   },
   {
     id: "code",
@@ -75,23 +91,6 @@ const CHOOSER = [
     ].join("\n"),
     start: "agent/index",
     links: ["agent/declarative-agents", "agent/harness", "agent/sessions-and-gates", "agent/cloud-and-sandboxes"],
-  },
-  {
-    id: "caveman",
-    summary:
-      "Local-first efficiency tools under Apache-2.0. The response skill shortens what coding agents write; the CLI and local proxy shrink logs, JSON, and diffs on your machine with your keys.",
-    lang: "bash",
-    label: "Install the skill and local proxy",
-    snippet: [
-      "# Shorter answers: the skill",
-      "npx skills add JuliusBrussee/caveman -g",
-      "",
-      "# Smaller inputs: the CLI and local proxy",
-      "npm install -g @caveman-ai/cli",
-      "caveman setup --install",
-    ].join("\n"),
-    start: "caveman/quickstart",
-    links: ["caveman/installation", "caveman/skills", "caveman/agent-wrapping", "caveman/cli-reference"],
   },
 ] as const;
 
@@ -157,7 +156,7 @@ export default async function Home() {
           <h1 className="text-balance text-[28px] font-semibold leading-[1.12] tracking-[-0.028em] text-foreground sm:text-[42px]">
             Caveman docs.{" "}
             <span className="text-muted-foreground">
-              Build declarative agents on Harness, ship with Caveman Code Chiefs and review guides, run Firecracker sandboxes, and prove every dollar saved.
+              Start with Caveman 5.0 for 42.9% cheaper coding-agent sessions, deploy declarative agents on Harness, run zero-credential sandboxes, and route unified inference at list price.
             </span>
           </h1>
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
@@ -252,7 +251,7 @@ export default async function Home() {
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-foreground">Caveman Cloud &amp; Agent SDK</p>
                 <p className="truncate text-[12.5px] text-muted-foreground">
-                  Declarative AGENT.md deploys, Firecracker sandboxes, traces, and eval gates
+                  Declarative AGENT.md deploys, cloud sandboxes, traces, and eval gates
                 </p>
               </div>
               <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
