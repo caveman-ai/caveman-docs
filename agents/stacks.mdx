@@ -1,0 +1,273 @@
+---
+title: "Agent Stacks: Infrastructure as Code for Agent Systems"
+sidebarTitle: "Stacks (Infrastructure as Code)"
+description: "Keep a whole agent system in Git: declare Drives, pools, Rooms, Listeners, Apps, Workflows and Deployments in one manifest, prove it safe with a taint and spend check, apply it all or nothing, and roll it back by revision."
+---
+
+A Stack is your agent system as files in Git. You declare the Drives, computer pools, Rooms, Listeners, Apps, Workflows and Deployments it uses, and how events flow between them, in one `caveman.stack.v1` manifest. `cvm stack plan` diffs it against what is live and proves it safe before anything changes; `cvm stack apply` makes every change in one transaction, or none.
+
+If you have one agent and one deployment, you don't need a Stack yet: [Deploy, Run & Rollback](/agents/deploy-and-run) is enough. Reach for a Stack once two primitives talk to each other, such as a webhook Listener that wakes an agent.
+
+```bash
+cvm stack export support --out ./stack   # turn what you already built into files
+cvm stack plan ./stack                   # diff and safety proof, no side effects
+cvm stack apply ./stack                  # all or nothing; writes caveman-lock.json
+cvm stack status support                 # live conditions and pool demand
+```
+
+## Why a plan, not just a deploy
+
+A Terraform-style plan knows resources. A Stack plan also knows where untrusted data can flow. It follows every path from an external source (a webhook, a connector poll, a stream) through Rooms and Listeners to the agents it can wake, then checks what those agents can reach. A webhook that would land on an agent with internet egress, or one that can write a shared Drive without review, is refused before the webhook exists, with the exact path and the field to change.
+
+The same plan adds up the budgets on the path. When events can loop (an agent posts to a Room that wakes it again), it multiplies the budgets by the hop limit and refuses a loop with no ceiling.
+
+## Write a stack
+
+A stack is one file, or a folder with a `caveman.yaml` header and one file per resource. A file's name is the resource's key. Wire resources to each other by relative path; `cvm` resolves each path to the resource's name and refuses a path that points at the wrong kind.
+
+This stack sends urgent tickets from a helpdesk webhook into a triage Room, where a deployed agent picks them up on isolated computers:
+
+```text
+stack/
+  caveman.yaml
+  drives/kb.yaml
+  pools/triage.yaml
+  rooms/triage.yaml
+  listeners/urgent-tickets.yaml
+  deployments/triager.yaml
+```
+
+<CodeGroup>
+  ```yaml caveman.yaml
+  schema: caveman.stack.v1
+  name: support-triage
+  description: Urgent tickets land in a room; an agent triages them on isolated computers.
+  environment: production
+  policies:
+    max_budget_usd: 50
+    max_event_hops: 4
+  ```
+
+  ```yaml listeners/urgent-tickets.yaml
+  name: urgent-tickets
+  source_kind: webhook
+  filter_kind: expression
+  predicate:
+    all:
+      - rule:
+          path: ticket.priority
+          op: eq
+          value: urgent
+  target_kind: room_post
+  target: ../rooms/triage.yaml
+  budget_usd: 5
+  ttl_seconds: 2592000
+  ```
+
+  ```yaml rooms/triage.yaml
+  slug: triage
+  name: Support triage
+  taint_policy: propagate
+  watchers:
+    - target_kind: deployment
+      target: ../deployments/triager.yaml
+      events: [message]
+  ```
+
+  ```yaml deployments/triager.yaml
+  name: triager
+  budget_usd: 2
+  pool: ../pools/triage.yaml
+  tolerates: [untrusted]
+  drives:
+    /kb: ../drives/kb.yaml
+    /notes:
+      drive: ../drives/kb.yaml
+      folder: triage-notes
+      write: true
+      review: true
+  connectors:
+    zendesk:
+      writes: true
+      after_untrusted: approve
+  ```
+
+  ```yaml pools/triage.yaml
+  name: triage-isolated
+  size: 2cpu-4gb
+  network: none
+  taint_isolation: isolated
+  min_warm: 0
+  max_size: 4
+  idle_sleep_seconds: 300
+  warm_follow: ["room:../rooms/triage.yaml"]
+  ```
+
+  ```yaml drives/kb.yaml
+  name: support-kb
+  description: Support knowledge base
+  ```
+</CodeGroup>
+
+Files can be `.yaml`, `.json`, or `.md` with YAML frontmatter. Editors and agents can validate against the [JSON Schema](https://app.caveman.so/schemas/stack-manifest.schema.json). A manifest never holds secret values: connectors and secrets are referenced by name and attached outside compute.
+
+A stack binds Deployments; it does not build them. Deploy the agent's `AGENT.md` with `cvm deploy` first (see [Deploy, Run & Rollback](/agents/deploy-and-run)), then name it in the stack.
+
+## Plan
+
+`cvm stack plan` reads live state, orders the changes, and runs the safety proof. It changes nothing. Here, removing `review: true` from the `/notes` mount lets data from the public webhook reach a shared Drive unreviewed, so the plan is blocked:
+
+```bash
+cvm stack plan ./stack
+```
+
+```text
+stack      support-triage (production)
+epoch      0   active_revision=0   digest=d8f9f86c4b78
+status     BLOCKED
+
+ACTION  KIND          NAME             OWNERSHIP  RISK  DETAIL
+create  drive         support-kb       managed          Create drive "support-kb".
+create  room          triage           managed
+create  pool          triage-isolated  managed
+adopt   deployment    triager          managed    +     unreviewed write mount /notes -> support-kb
+create  listener      urgent-tickets   managed    +     new external/model listener "urgent-tickets" (webhook -> room_post:triage)
+create  room_watcher  triage->triager  managed
+
+diagnostics:
+  [error] stack_taint_unreviewed_drive_write: Tainted deployment "triager" writes to drive "support-kb" at /notes without review: true.
+    flow:   webhook listener 'urgent-tickets' -> room:triage -> deployment:triager -> drive 'support-kb' at /notes (write, review=false)
+    repair: Set review: true on deployments.triager.drives./notes so writes stage as human-approved changesets.
+```
+
+The command exits `4` on a blocked plan, so CI can gate on it. With `review: true` back in place, the plan is ready. The `+` marks a change that widens what the system may do; this one adds a listener open to the internet:
+
+```text
+stack      support-triage (production)
+epoch      0   active_revision=0   digest=0717f18767ae
+status     WIDENING (approval required)
+
+ACTION  KIND          NAME             OWNERSHIP  RISK  DETAIL
+create  drive         support-kb       managed          Create drive "support-kb".
+create  room          triage           managed
+create  pool          triage-isolated  managed
+adopt   deployment    triager          managed
+create  listener      urgent-tickets   managed    +     new external/model listener "urgent-tickets" (webhook -> room_post:triage)
+create  room_watcher  triage->triager  managed
+```
+
+Save a plan with `--out plan.json` and apply exactly that plan later with `cvm stack apply plan.json`. The apply refuses if live state moved in between.
+
+## Apply and approve
+
+```bash
+cvm stack apply ./stack
+```
+
+```text
+held     stack support-triage revision 1 awaits person approval.
+approve  cvm stack approve support-triage 1
+```
+
+People start risk; machines stop it. A revision is held for a person when it widens authority or capacity, when an agent or service account applies it, or when you pass `--propose`. The person sees it in the console Inbox with the reason, the planned changes and an **Approve and apply** button, or approves from a terminal:
+
+```bash
+cvm stack approve support-triage 1
+```
+
+```text
+approved stack support-triage revision 1 (epoch 1)
+```
+
+Approval plans the revision again against live state and refuses if anything moved since it was held, or after 24 hours. A signed-in person can approve a widening change in the same step with `cvm stack apply ./stack --approve-widening`; an agent should propose and report the revision number instead.
+
+An applied stack writes `caveman-lock.json` next to the manifest. Commit it: the next apply sends the lock's activation epoch, and refuses if someone else applied in between.
+
+## Check status
+
+```bash
+cvm stack status support-triage
+```
+
+```text
+stack      support-triage (production)   ready=true   rev=1   epoch=1
+
+CONDITION          STATUS  REASON                  MESSAGE
+Ready              True    AllConditionsMet        Stack is synced, healthy, and active.
+Synced             True    ObservedMatchesDesired  desired_generation=1 observed_generation=1 active_revision=1
+TaintSafe          True    GraphProofPassed        Static taint & amplification proof passed (worst-case $7.00).
+AuthorityApproved  True    NoPendingHolds          0 held revision(s) awaiting operator approval.
+PoolsAtTarget      True    AtDemandTarget          1 computer pool(s) tracked.
+EmergencyPaused    False   Running                 Stack is not paused.
+
+pools:
+POOL             ISOLATION      WARM  TARGET  MIN..MAX  LEASES  BACKLOG  STATE
+triage-isolated  isolated/none  0     0       0..4      0       0t/0l    AtTarget
+```
+
+Status is computed from live state on every read and exits `1` until the stack is Ready. The pool row shows demand-driven warming: `warm_follow: ["room:..."]` keeps one warm computer per unclaimed ready thread in the Room (and one per Listener that matched in the last five minutes), between `min_warm` and `max_size`, so the pool sleeps at zero when the Room is quiet.
+
+Planning the same files again shows every resource as `noop`. Edits made outside the stack (a disabled Listener, a changed Room setting) show as `update` with cause `console_drift`, and the next apply restores the manifest.
+
+## Start from what you have
+
+You don't have to write a stack from scratch. `cvm stack export` reads the primitives you already built into a folder, with no secret values, ready to commit:
+
+```bash
+cvm stack export support --rooms triage --listeners urgent-tickets --deployments triager --out ./stack
+```
+
+It writes `caveman.json` and one JSON file per resource, then prints the `cvm stack plan` command to run next. Without the filters it exports everything in the organization you can see. Exported deployments come out with `external: true`, which references a resource without managing it. The first apply adopts the rest; one stack manages each resource, and a second stack that claims it is blocked with `stack_ownership_conflict`.
+
+## Roll back, pause, and remove
+
+```bash
+cvm stack revisions support-triage        # every revision, who triggered it, its digest
+cvm stack rollback support-triage --to 1  # re-apply revision 1 as a new revision
+cvm stack pause support-triage --reason "incident"
+cvm stack resume support-triage
+```
+
+```text
+REV  STATUS   WIDENING  TRIGGER  DIGEST        CREATED
+1    applied  +         cli      0717f18767ae  2026-12-06T20:21:12.163666-08:00
+```
+
+A rollback re-applies an old manifest as a new revision. It restores configuration, not data: Drive history is untouched.
+
+Removing a resource from the manifest detaches it from the stack and keeps its data. `--prune` also archives removed Listeners, Apps and pools. A stack never deletes Drives, Rooms, Workflows or Deployments.
+
+## What the safety proof checks
+
+| Check | Blocks when | Fix |
+| --- | --- | --- |
+| Taint tolerance | A deployment reachable from an untrusted source does not declare `tolerates: [untrusted]` | Add the toleration and an isolated pool |
+| Pool isolation | That deployment's pool is not `taint_isolation: isolated` with `network: none` | Isolate the pool |
+| Unreviewed writes | That deployment writes a Drive without `review: true` | Set `review: true` so writes wait for a person |
+| Connector writes | That deployment has a write connector with `after_untrusted: allow` | Use `approve` or `deny` |
+| Trusted rooms | An untrusted flow targets a `taint_policy: trusted_only` Room | Use `propagate` or `strict`, or retarget the Listener |
+| Event loops | A loop has a Listener without `budget_usd` and `ttl_seconds`, or the stack has no `max_budget_usd` | Set both, and the stack ceiling |
+| Spend ceiling | Worst-case spend exceeds `policies.max_budget_usd` | Lower budgets or hops, or raise the ceiling |
+| Ownership | Another stack already manages the resource | Reference it with `external: true` |
+
+Webhook, connector poll, SSE and Kafka listeners are always untrusted, whatever the manifest says.
+
+## Limits
+
+- A stack binds Deployments and checks the wiring the manifest declares for them (`pool`, `drives`, `connectors`); it does not deploy agents or read their build. Keep the manifest's wiring in step with `AGENT.md`.
+- Nothing re-applies a stack in the background. Drift shows at the next plan.
+- `cvm stack pause` freezes the stack's configuration: no apply, approval or rollback until `resume`. It does not stop running sessions or Listeners; pause those directly.
+- Held revisions expire after 24 hours.
+- A stack holds up to 64 resources of each kind (32 pools), and a manifest up to 512 KiB.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Drives, Rooms & Workflows" icon="layers" href="/agents/drives-rooms-workflows">
+    The primitives a stack composes, one command at a time.
+  </Card>
+
+  <Card title="Agent skills" icon="sparkles" href="/cli/skills">
+    `cvm skills add stacks` teaches your coding agent to write and propose stacks.
+  </Card>
+</CardGroup>

@@ -45,7 +45,8 @@
                   "agents/agent-md",
                   "agents/deploy-and-run",
                   "agents/connectors-and-secrets",
-                  "agents/drives-rooms-workflows"
+                  "agents/drives-rooms-workflows",
+        "agents/stacks"
                 ]
               },
               {

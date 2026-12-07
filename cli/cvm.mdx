@@ -49,6 +49,7 @@ Precedence: CLI flags win over environment variables (`CAVE_API_URL`, `CAVE_PROJ
 | **Sandboxes & pools** | `run-box`, `sandbox init\|up\|create\|exec\|cp\|ls\|port-forward\|url\|snapshot\|restore\|fork\|sleep\|resume\|delete\|status`, `pools` | Zero-credential isolated microVMs & org pools |
 | **Connectors & secrets** | `connect add\|ls\|test\|diff\|accept\|rotate\|pause\|resume\|allow-writes\|grant\|request\|requests\|rm`, `secrets list\|set\|scope\|delete` | Org-wide MCP servers & scoped secrets |
 | **Platform primitives** | `drive`, `room`, `apps`, `listeners`, `workflows` | Versioned filesystems, multi-agent rooms, tenant Apps, event filters, durable workflows |
+| **Stacks** | `stack export\|plan\|apply\|approve\|status\|rollback\|pause\|resume\|list\|revisions` | Whole agent systems as code: plan with a taint and spend proof, apply all or nothing ([Agent Stacks](/agents/stacks)) |
 | **Credits, keys & models** | `credits`, `keys create\|pays`, `models` | Org balance, auto-reload, payment modes, live model catalog |
 | **Evals & CI** | `evals init\|validate\|run\|ci\|watch\|compare`, `datasets`, `evaluators` | One-file `*.eval.json` suites, PR gates, baselines |
 | **Telemetry & SQL** | `traces search\|get\|spans\|tail`, `sql`, `reports`, `projects` | Live trace tailing, ClickHouse read-only SQL, spend reports |
