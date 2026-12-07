@@ -22,13 +22,13 @@ Looking for local-only prompt compression or the open-source skill with no accou
 # 1. Connect Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, or Caveman Code
 npx -y @caveman-ai/cloud setup
 
-# 2. Scaffold and deploy a ready-to-run agent template
+# 2. Scaffold and deploy a ready-to-run agent template (hosted execution in invite-only preview)
 cvm agent init pr-reviewer ./my-agent
 cvm deploy ./my-agent --budget 2
 cvm run pr-reviewer "Review the latest PR diff"
 
-# 3. Or run one command inside an isolated Firecracker sandbox
-cvm run-box --network none -- "uname -a && python3 --version"
+# 3. Or inspect traces from your gateway traffic
+cvm traces search --limit 10
 ```
 
 ## Choose your starting point

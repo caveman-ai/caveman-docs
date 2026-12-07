@@ -43,11 +43,11 @@ const CHOOSER = [
   {
     id: "code",
     summary:
-      "Desktop, CLI, Web, and Mobile coding agent with mission-driven Chiefs, guided PR review, parallel worktrees, Harness, and persistent Cloud computers.",
+      "macOS Desktop and Web coding agent with mission-driven Chiefs, guided PR review, parallel worktrees, Harness, and persistent Cloud computers.",
     lang: "bash",
-    label: "Install the CLI (shares the local daemon with Desktop)",
+    label: "Use the bundled CLI (after installing Desktop from caveman.so/download)",
     snippet: [
-      "npm install -g @caveman-ai/code",
+      "# Download macOS Desktop at https://caveman.so/download, then enable CLI",
       "caveman-code chat",
       "",
       "# Inspect workspaces, MCP servers, and traces",

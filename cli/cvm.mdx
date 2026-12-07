@@ -22,13 +22,9 @@ cvm auth status
 
 `cvm login` opens your browser for RFC 8628 device sign-in (`--no-browser` or `CAVE_NO_BROWSER=1` prints the link) and stores credentials in the macOS Keychain or `~/.caveman/credentials` (mode `0600`). One sign-in works for both `cvm` and `caveman`; `cvm logout` revokes the device session and signs both out.
 
-### Headless signup and CI credentials
+### CI credentials and scoped keys
 
 ```bash
-# Headless agent signup without a browser (saves a scoped code:run key + sends 6-digit OTP)
-cvm signup --email you@company.com --accept-terms
-cvm verify 123456
-
 # Bootstrap a personal 30-day code:run key from your existing cvm login
 cvm key quick --days 30
 
@@ -44,9 +40,9 @@ Precedence: CLI flags win over environment variables (`CAVE_API_URL`, `CAVE_PROJ
 
 | Group | Commands | What it manages |
 | --- | --- | --- |
-| **Onboarding & auth** | `setup`, `login`, `logout`, `signup`, `verify`, `auth status`, `key quick`, `context` | Sign-in, coding-agent wiring, project binding |
+| **Onboarding & auth** | `setup`, `login`, `logout`, `auth status`, `key quick`, `context` | Sign-in, coding-agent wiring, project binding |
 | **Agents & deploys** | `agent init`, `agent build`, `agent dev`, `deploy`, `run`, `deployments`, `sessions` | `AGENT.md` templates, immutable revisions, rollbacks, forks |
-| **Sandboxes & pools** | `run-box`, `sandbox init\|up\|create\|exec\|cp\|ls\|port-forward\|url\|snapshot\|restore\|fork\|sleep\|resume\|delete\|status`, `pools` | Zero-credential Firecracker microVMs & org pools |
+| **Sandboxes & pools** | `sandbox create\|exec\|cp\|ls\|port-forward\|url\|snapshot\|restore\|fork\|sleep\|resume\|delete\|status`, `pools` | Zero-credential Firecracker microVMs & org pools (invite-only preview on hosted Cloud) |
 | **Connectors & secrets** | `connect add\|ls\|test\|diff\|accept\|rotate\|pause\|resume\|allow-writes\|grant\|request\|requests\|rm`, `secrets list\|set\|scope\|delete` | Org-wide MCP servers & scoped secrets |
 | **Platform primitives** | `drive`, `room`, `apps`, `listeners`, `workflows` | Versioned filesystems, multi-agent rooms, tenant Apps, event filters, durable workflows |
 | **Credits, keys & models** | `credits`, `keys create\|pays`, `models` | Org balance, auto-reload, payment modes, live model catalog |
@@ -112,14 +108,7 @@ Full guides: [Templates](/templates) and [Deploy, Run & Rollback](/agents/deploy
 ## Sandboxes and computer pools
 
 ```bash
-# 1-call isolated execution
-cvm run-box --network none -- "uname -a && python3 --version"
-
-# Auto-detect repo + zero-secret .env egress brokering + sync
-cvm sandbox init --write
-cvm sandbox up
-
-# Stateful sandbox lifecycle
+# Stateful sandbox lifecycle (requires sandbox API enabled on your Cloud install)
 cvm sandbox create --name scratch --size 2cpu-4gb --sleep-after 10m
 cvm sandbox exec SANDBOX_ID -- uname -a
 cvm sandbox cp ./script.sh SANDBOX_ID:/home/user/

@@ -16,7 +16,7 @@ Run one command to install `cvm`, sign in via browser device flow, install the o
 npx -y @caveman-ai/cloud setup
 ```
 
-When setup finishes, open your coding agent in any repository and ask it to wire the gateway, deploy an agent, or inspect traces. Read [Agent-Native Setup](/guides/agent-native-setup) for zero-browser headless signup (`cvm signup`) and non-interactive CI flags.
+When setup finishes, open your coding agent in any repository and ask it to wire the gateway, deploy an agent, or inspect traces. Read [Agent-Native Setup](/guides/agent-native-setup) for non-interactive CI flags and live schema discovery.
 
 ## Path 2: Deploy a working agent from a template
 
@@ -66,16 +66,15 @@ Scaffold one of the five built-in templates, test it locally with hot reload, de
 
 Browse all five templates (`ask`, `support-slack`, `pr-reviewer`, `researcher-drive`, `ts-tools`) in [Templates & Quick Setups](/templates).
 
-## Path 3: Boot a zero-credential Firecracker sandbox
+## Path 3: Boot a zero-credential Firecracker sandbox (invite-only preview)
 
-Run one command in an isolated microVM with zero setup, or launch a persistent workspace sandbox for your repo:
+On Cloud installations with the sandbox API enabled, create an isolated microVM, run a command, and delete it when done:
 
 ```bash
-# Single-call isolated execution (creates, runs, returns stdout/stderr/exit_code, cleans up)
-cvm run-box --network none -- "uname -a && python3 --version"
-
-# Or auto-detect this repository, bind .env secrets outside the VM, and sync files
-cvm sandbox up
+export CAVE_TOKEN="cave_live_..."
+BOX_ID=$(cvm sandbox create --name scratch --size 2cpu-4gb --sleep-after 10m --format json | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).id')
+cvm sandbox exec "$BOX_ID" -- "uname -a && python3 --version"
+cvm sandbox delete "$BOX_ID" --yes
 ```
 
 Read [Sandboxes Overview](/sandboxes/overview) for snapshots, instant forks, private port URLs, and TypeScript, Python, and Go SDK examples.
