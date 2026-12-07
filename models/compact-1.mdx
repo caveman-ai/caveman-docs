@@ -1,0 +1,124 @@
+---
+title: "compact-1 — Full-History Compaction"
+sidebarTitle: "compact-1"
+description: "Sub-5ms hosted compaction API (POST /v1/compact) that fits OpenAI or Anthropic conversation histories into a target token budget without breaking tool pairs or prompt cache prefixes."
+---
+
+`compact-1` compacts an **entire multi-turn conversation history**—in either OpenAI Chat Completions or Anthropic Messages shape—down to a target `budget_tokens`. It runs in milliseconds on CPU, preserves your leading system prompt prefix intact, keeps tool-call/tool-result boundaries valid, and optionally stores dropped spans under content-addressed recovery handles.
+
+<Note>
+  **Compact vs. Trim:** `compact-1` shrinks a **whole message history** (`messages` array) to a token budget. To trim **one** large payload or tool output against a query, use [`trim-2`](/models/trim-2) (`POST /v1/trim`).
+</Note>
+
+## Key guarantees
+
+- **Format-preserving:** Accepts native OpenAI or Anthropic message arrays and returns the compacted array in the exact same wire shape, ready to send upstream.
+- **Leading system prefix untouched:** Leading `system` messages are preserved byte-for-byte so provider prompt caches stay warm; `budget_tokens`, `tokens_before`, and `tokens_after` count the messages after the leading system prefix.
+- **Tool-pair integrity:** Never leaves an orphaned `tool_use` / `tool_result` or `tool_calls` / `tool` message that would cause an upstream 400 error.
+- **Fail-closed:** If a history already fits within `budget_tokens`, it is returned unchanged. If a history cannot be safely compacted within `budget_tokens` (or exceeds size caps), the API returns an explicit `422` (`cave_compact_failed`) or `413` (`cave_request_too_large`) instead of silently corrupting the conversation.
+- **ZDR-compatible:** Under `x-cave-retention: metadata` (SDK default) or `zdr`, compaction runs strictly in memory and stores nothing. Under `configured` retention, dropped spans are saved under `recovery_handles` so an agent can inspect omitted details verbatim via `GET /sdk/v1/ccr/{handle}`.
+
+## Verified benchmark results
+
+| Evaluation | `compact-1` result | Baseline / Context |
+| --- | --- | --- |
+| **Latency (p50)** | **3.8 ms** | Up to 200k-token histories (CPU) |
+| **Holdout recall (600 cases, 15% budget)** | **64.2** weighted recall | Evaluated on 600 held-out multi-turn cases |
+| **State probes (1,786 probes)** | **68.0%** | vs. **68.7%** uncompacted baseline |
+| **Long-Horizon-Terminal-Bench 1.0 cost** | **$0.078 / task** | vs. **$0.103 / task** uncompacted baseline |
+
+## Hosted API (`POST /v1/compact`)
+
+- **Endpoint:** `POST https://gateway.caveman.so/v1/compact`
+- **Auth:** `Authorization: Bearer $CAVE_API_KEY` (project key with `sdk:write` scope)
+- **Max body size:** 8 MiB
+- **Allowance:** 1,000,000 free input tokens/month included on Hobby; metered per input token thereafter.
+
+### Request body
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `messages` | `array` | Yes | Non-empty OpenAI or Anthropic message array. |
+| `budget_tokens` | `integer` | Yes | Positive target token budget for messages after the leading system messages. |
+
+### Response body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `messages` | `array` | Compacted messages in the same OpenAI or Anthropic shape as the request. |
+| `tokens_before` | `integer` | Token count before compaction (excluding leading system messages). |
+| `tokens_after` | `integer` | Token count after compaction (excluding leading system messages). |
+| `model` | `string` | Model identifier (`"compact-1"`). |
+| `recovery_handles` | `string[]` | Present only when spans were dropped and retention permits storing originals (`configured`). |
+
+### Examples
+
+<CodeGroup>
+
+```bash curl
+curl -sS https://gateway.caveman.so/v1/compact \
+  -H "Authorization: Bearer ${CAVE_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "x-cave-agent: my-agent" \
+  -H "x-cave-retention: zdr" \
+  -d '{
+    "messages": [
+      {"role": "system", "content": "You are a senior Go engineer."},
+      {"role": "user", "content": "Investigate the flaky checkout test..."},
+      {"role": "assistant", "content": "...long turn history..."}
+    ],
+    "budget_tokens": 16000
+  }'
+```
+
+```ts TypeScript
+import { Cave } from "@caveman-ai/sdk";
+
+const cave = new Cave({
+  baseUrl: "https://gateway.caveman.so",
+  apiKey: process.env.CAVE_API_KEY!,
+  agent: "my-agent",
+});
+
+const res = await cave.compact(messages, { budgetTokens: 16000 });
+console.log(res.model, res.tokensBefore, "->", res.tokensAfter);
+// Send res.messages directly to OpenAI or Anthropic
+```
+
+```python Python
+import os
+from caveman_cloud import Cave
+
+cave = Cave(
+    base_url="https://gateway.caveman.so",
+    api_key=os.environ["CAVE_API_KEY"],
+    agent="my-agent",
+)
+
+res = cave.compact(messages, budget_tokens=16000)
+print(res.model, res.tokens_before, "->", res.tokens_after)
+```
+
+```go Go
+res, err := gw.Compact(ctx, cavemancloud.CompactRequest{
+    Messages:     messages,
+    BudgetTokens: 16000,
+})
+```
+
+</CodeGroup>
+
+## Error handling
+
+| HTTP status | Error code | When it happens |
+| --- | --- | --- |
+| `400` | `cave_request_invalid` | Missing/empty `messages`, non-positive `budget_tokens`, or malformed message shape. |
+| `413` | `cave_request_too_large` | Payload exceeds the 8 MiB request limit or internal history size caps. |
+| `422` | `cave_compact_failed` | History could not be safely compacted within `budget_tokens` without dropping required structure. Increase `budget_tokens` or fall back to your own truncation strategy. |
+| `402` / `429` | `cave_model_allowance_exhausted` | Monthly allowance exhausted or key TPM/spend cap reached. |
+
+## Next steps
+
+- [Trim single tool outputs before they enter context with `trim-2`](/models/trim-2)
+- [Choose the right model per turn with `router-1`](/models/router-1)
+- [Review data retention and ZDR guarantees](/concepts/data-and-privacy)

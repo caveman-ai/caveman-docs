@@ -1,0 +1,132 @@
+---
+title: "Caveman Models Overview"
+sidebarTitle: "Models Overview"
+description: "Small, CPU-fast specialist models for agent context trimming (trim-2), full-history compaction (compact-1), and per-turn model routing (router-1) behind one gateway key."
+---
+
+Caveman builds small, purpose-built models for the three context and routing problems every coding agent and multi-turn LLM workload hits:
+
+| Model | Route | Job | Latency (CPU) | License / Availability |
+| --- | --- | --- | --- | --- |
+| **[`trim-2`](/models/trim-2)** | `POST /v1/trim` | Compress **one** noisy payload (file, diff, log, search output) against a query, keeping relevant lines verbatim | ~13 ms (2k lines) / ~250 ms (20k lines) | Open source (Apache-2.0) in [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) & hosted API |
+| **[`compact-1`](/models/compact-1)** | `POST /v1/compact` | Compact a **whole message history** (OpenAI or Anthropic shape) to a token budget while preserving tool pairs and cacheable prefixes | 3.8 ms p50 (up to 200k tokens) | Hosted API on Caveman Cloud |
+| **[`router-1`](/models/router-1)** | `POST /v1/route` | Pick the best model and reasoning effort from your allowed pool per turn, before your code calls any LLM provider | 4 ms p50 | Hosted API on Caveman Cloud (and built into `cave-auto`) |
+
+All three run behind one gateway base URL (`https://gateway.caveman.so`) and one project API key (`CAVE_API_KEY`). You never need to send traffic through a third-party model vendor to call them, and under `x-cave-retention: zdr` or `metadata` (the SDK default), requests run strictly in memory with nothing stored.
+
+## Trim vs. Compact vs. Route
+
+Each model solves a distinct stage of an agent loop:
+
+1. **Before a tool result enters context (`trim-2`):** Cut irrelevant lines out of a 10,000-line log, search dump, or file read against the current task query. Every kept line is verbatim.
+2. **When a long session approaches the context limit (`compact-1`):** Shrink a full OpenAI or Anthropic conversation down to `budget_tokens` without breaking tool-call/result pairs or invalidating the leading system prefix.
+3. **Before each turn hits an upstream LLM (`router-1`):** Decide which model in your approved list (`models`) and what reasoning effort should handle the turn. Keep your own provider keys and direct calls if you want a decision-only API.
+
+<CardGroup cols={3}>
+  <Card title="trim-2" icon="scissors" href="/models/trim-2">
+    Open-source 3.57 MB Go line trimmer. Run locally as a CLI or Go library, or call `POST /v1/trim`.
+  </Card>
+  <Card title="compact-1" icon="compress" href="/models/compact-1">
+    Sub-5ms full-history compaction for OpenAI and Anthropic message arrays with optional span recovery.
+  </Card>
+  <Card title="router-1" icon="route" href="/models/router-1">
+    4ms per-turn model and effort routing over your own candidate pool, with fail-safe fallback.
+  </Card>
+</CardGroup>
+
+## Monthly allowances and pricing
+
+Every Caveman Cloud workspace starts with free monthly allowances across all three models on the **Hobby ($0/mo)** plan:
+
+| Model | Free monthly allowance (Hobby) | Metered unit |
+| --- | --- | --- |
+| `trim-2` (`POST /v1/trim`) | **5,000,000** input tokens / month | Input tokens (o200k) |
+| `compact-1` (`POST /v1/compact`) | **1,000,000** input tokens / month | Input tokens (excluding leading system messages) |
+| `router-1` (`POST /v1/route`) | **10,000** routing decisions / month | Per decision (`$0.001` down to `$0.0003` at volume) |
+
+Beyond included allowances, paid plans draw from your organization credit balance or plan allowance with zero surprise charges: if an allowance is exhausted, the API returns a structured error (`cave_model_allowance_exhausted` / HTTP 402 or 429) rather than silently billing an uncapped overage. See [Billing](/governance/billing) and [Credits & Models](/guides/credits-and-models) for plan details.
+
+## Retention and zero data retention (ZDR)
+
+All three endpoints honor `x-cave-retention`:
+
+- **`metadata` (SDK default) and `zdr`:** Processing runs strictly in memory. No input payload, message text, or dropped span is stored; `recovery_handle` / `recovery_handles` are omitted from the response.
+- **`configured`:** Dropped content from `POST /v1/trim` and `POST /v1/compact` can be stored under content-addressed recovery handles so your agent can retrieve omitted spans verbatim via `GET /sdk/v1/ccr/{handle}` if it later needs an omitted section.
+
+## Calling from the SDKs
+
+The TypeScript (`@caveman-ai/sdk`), Python (`caveman-sdk`), and Go (`github.com/caveman-ai/sdk-go`) SDKs expose first-class `trim`, `compact`, and `route` methods on the gateway client.
+
+<CodeGroup>
+
+```ts TypeScript
+import { Cave } from "@caveman-ai/sdk";
+
+const cave = new Cave({
+  baseUrl: "https://gateway.caveman.so",
+  apiKey: process.env.CAVE_API_KEY!,
+  agent: "my-agent",
+});
+
+const decision = await cave.route({
+  text: "Fix the nil dereference in auth.go:142",
+  models: ["anthropic/claude-opus-4-6", "anthropic/claude-sonnet-4-6", "openai/gpt-5.4-mini"],
+});
+
+const trimmed = await cave.trim(largeLog, "database connection refused", { level: "balanced" });
+
+const compacted = await cave.compact(messages, { budgetTokens: 16000 });
+```
+
+```python Python
+import os
+from caveman_cloud import Cave
+
+cave = Cave(
+    base_url="https://gateway.caveman.so",
+    api_key=os.environ["CAVE_API_KEY"],
+    agent="my-agent",
+)
+
+decision = cave.route({
+    "text": "Fix the nil dereference in auth.go:142",
+    "models": ["anthropic/claude-opus-4-6", "anthropic/claude-sonnet-4-6", "openai/gpt-5.4-mini"],
+})
+
+trimmed = cave.trim(large_log, "database connection refused", level="balanced")
+
+compacted = cave.compact(messages, budget_tokens=16000)
+```
+
+```go Go
+gw, err := cavemancloud.NewGateway(cavemancloud.GatewayOptions{
+    BaseURL: "https://gateway.caveman.so",
+    APIKey:  os.Getenv("CAVE_API_KEY"),
+    Agent:   "my-agent",
+})
+
+decision, err := gw.Route(ctx, map[string]any{
+    "text":   "Fix the nil dereference in auth.go:142",
+    "models": []string{"anthropic/claude-opus-4-6", "anthropic/claude-sonnet-4-6", "openai/gpt-5.4-mini"},
+})
+
+trimmed, err := gw.Trim(ctx, cavemancloud.TrimRequest{
+    Input: largeLog,
+    Query: "database connection refused",
+    Level: "balanced",
+})
+
+compacted, err := gw.Compact(ctx, cavemancloud.CompactRequest{
+    Messages:     messages,
+    BudgetTokens: 16000,
+})
+```
+
+</CodeGroup>
+
+## Next steps
+
+- [Explore `trim-2` API & open-source Go CLI](/models/trim-2)
+- [Explore `compact-1` full-history compaction](/models/compact-1)
+- [Explore `router-1` per-turn routing](/models/router-1)
+- [Understand S0–S4 gateway optimizations](/concepts/optimizations)

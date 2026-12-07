@@ -16,7 +16,7 @@ Caveman splits its open-source tooling across focused public repositories by job
 | Build custom agents in TypeScript or embed Harness | `npm i @caveman-ai/agent` or `npm create @caveman-ai/agent` | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Agent SDK](/agent) |
 | Run 30 fail-closed eval graders offline or in CI | `npm i @caveman-ai/evals` | [`caveman-ai/agent-sdk`](https://github.com/caveman-ai/agent-sdk) | [Evals & Protocol](/agent/evals-and-protocol) |
 | Cut prompt/tool tokens locally for Claude Code, Codex, or Cursor (no account) | `npx skills add JuliusBrussee/caveman -g` and `npm i -g @caveman-ai/cli` | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) | [Caveman Local](/caveman) |
-| Trim irrelevant lines locally with a 1.2 MB Go model | `trim-1` binary or `POST /v1/trim` | [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) | [Caveman Local](/caveman/engine) |
+| Trim irrelevant lines locally with a 3.57 MB Go model | `trim` binary (`trim-2`) or `POST /v1/trim` | [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) | [trim-2 Model Docs](/models/trim-2) |
 | Reuse verified deterministic `.blocks/` scripts across agents | `caveman-blocks` binary | [`caveman-ai/blocks`](https://github.com/caveman-ai/blocks) | [GitHub](https://github.com/caveman-ai/blocks) |
 | Give an agent a token-efficient Chrome CDP browser MCP | `caveman-browse` | [`JuliusBrussee/caveman-browse`](https://github.com/JuliusBrussee/caveman-browse) | [Local Tools](/caveman/local-tools) |
 | Read, mirror, or contribute to `docs.caveman.so` | `https://docs.caveman.so/llms.txt` | [`caveman-ai/caveman-docs`](https://github.com/caveman-ai/caveman-docs) | [Agent-Native Setup](/guides/agent-native-setup) |
@@ -42,7 +42,7 @@ Caveman splits its open-source tooling across focused public repositories by job
 | Repository | License | What lives there |
 | --- | --- | --- |
 | [`caveman-ai/blocks`](https://github.com/caveman-ai/blocks) | Open source | Verified reusable `.blocks/` scripts and `caveman-blocks` CLI binaries for repeatable agent tasks. |
-| [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) | Apache-2.0 | 1.2 MB Go line-trimming model that keeps only the lines an agent query needs, byte for byte. |
+| [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) | Apache-2.0 | `trim-2` (3.57 MB pure-Go model) that keeps only the lines an agent query needs, byte for byte. |
 | [`JuliusBrussee/caveman-browse`](https://github.com/JuliusBrussee/caveman-browse) | Apache-2.0 | Token-efficient Chrome DevTools Protocol (CDP) browser MCP driver with compressed accessibility snapshots. |
 
 ## Complete package and binary install matrix
@@ -86,7 +86,7 @@ Caveman Cloud (Hosted at api.caveman.so / gateway.caveman.so, or Dedicated VPC)
 
 ## Open-source vs hosted boundary
 
-- **Open source (Apache-2.0 / MIT)**: all CLIs (`cvm`, `caveman`, `caveman-code`), all client SDKs (TypeScript, Python, Go), Harness (`@caveman-ai/harness`), `@caveman-ai/agent`, Caveman Code clients and local daemon, the `AGENT.md` build compiler and schemas, Session Protocol v1, the 30 fail-closed eval graders, local proxy and compression engine, `trim-1`, `blocks`, `caveman-browse`, and this documentation site.
+- **Open source (Apache-2.0 / MIT)**: all CLIs (`cvm`, `caveman`, `caveman-code`), all client SDKs (TypeScript, Python, Go), Harness (`@caveman-ai/harness`), `@caveman-ai/agent`, Caveman Code clients and local daemon, the `AGENT.md` build compiler and schemas, Session Protocol v1, the 30 fail-closed eval graders, local proxy and compression engine, `trim-2` (`caveman-ai/trim-1`), `blocks`, `caveman-browse`, and this documentation site.
 - **Caveman Cloud (commercial hosted & dedicated VPC service)**: the multi-tenant hosted control plane, managed gateway and credit billing, Firecracker sandbox fleet, relay and git proxy, Drives/Rooms/Listeners/Workflows backend, verified savings ledger, and console (`app.caveman.so`).
 
 ## Machine-readable contract endpoints

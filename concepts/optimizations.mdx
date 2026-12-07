@@ -117,9 +117,13 @@ A user’s own message is **never rewritten**, even when its whole text is JSON,
 
 Compression savings become verified through the `provider_counted_baseline_delta` method. The transform runs only when the request asks, so the ask is the grant. Where Caveman’s cache breakpoint owns a row (because it placed the marker), the cache delta owns the row and the counted delta is dropped, an under-claim. Where the caller manages caching (for example, Claude Code), the breakpoint does not run, so the counted delta mints there. Counted rows that read the cache are priced at the cache-read rate when the delta is a saving, and at the input rate when it is a loss.
 
-### What the benchmark says
+### What the benchmarks say
 
-The compression optimizer measured 33.2% fewer provider-reported input tokens on the wrap benchmark (95% confidence interval 14.6% to 48.5%). That is a token-count reduction on one benchmark corpus, not a promise about your traffic, and not a dollar figure. Gateway reporting stays labeled `inferred` until a verified method backs it.
+- **Gateway S4 wrap benchmark:** 33.2% fewer provider-reported input tokens (95% confidence interval 14.6% to 48.5%) on the wrap benchmark corpus.
+- **`trim-2` (32-task Claude Code counterfactual):** 42.9% lower session cost, 32/32 tasks passed, 57.2% fewer prompt cache writes, 16.3% fewer total input tokens, and 0 prompt cache busts at ~13 ms (2k lines) / ~250 ms (20k lines) on CPU. See [`trim-2`](/models/trim-2).
+- **`compact-1` (full-history compaction):** 3.8 ms p50 latency up to 200k tokens, 64.2 weighted recall at 15% budget across 600 holdout cases, 68.0% vs 68.7% on 1,786 state probes, and $0.078 vs $0.103 per task on Long-Horizon-Terminal-Bench 1.0. See [`compact-1`](/models/compact-1).
+
+These are controlled benchmark measurements on specific corpora—not a guarantee for every workload and not a billing claim. Live gateway savings remain labeled `inferred` until a verified causal method backs them.
 
 ## Routing: `cave-auto`
 
@@ -129,7 +133,7 @@ A named model is never re-chosen by the router. Route rules a person added for a
 
 Default projects with no configured baseline now receive a provisional baseline picked from the project’s most-used named model over the last 30 days, or the provider’s reviewed default. The response carries `x-cave-route-baseline` and `x-cave-route-baseline-confirmed: false` until someone confirms or changes it on the Router page.
 
-Routing savings are always **inferred**. They are priced against the baseline model and never promoted to verified. See the full header reference on [Control Optimizations](/guides/control-optimizations), and set up the router in [Model Routing](/guides/model-routing).
+Routing savings are always **inferred**. They are priced against the baseline model and never promoted to verified. On an interim 85-task paired benchmark, [`router-1`](/models/router-1) cut total cost to 0.46× ($8.21 vs $17.66) at 2.2× speed with 43.7% vs 44.3% solve rate and 4 ms p50 routing latency. See the full header reference on [Control Optimizations](/guides/control-optimizations), set up the gateway router in [Model Routing](/guides/model-routing), or call the decision-only API directly with [`router-1`](/models/router-1).
 
 ## Detectors and mutex families
 
@@ -292,6 +296,7 @@ In the TypeScript SDK, use `parseReceipt(response.headers)`. In Python, use `par
 
 ## Next steps
 
+- [Explore Caveman Models (`trim-2`, `compact-1`, `router-1`)](/models/overview)
 - [Control optimizations per request with headers and SDK options](/guides/control-optimizations)
 - [Understand measured, inferred, and verified savings](/concepts/savings-evidence)
 - [Query telemetry to compare before and after](/guides/query-with-sql)

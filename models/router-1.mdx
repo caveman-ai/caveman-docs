@@ -1,0 +1,138 @@
+---
+title: "router-1 — Per-Turn Model & Effort Routing"
+sidebarTitle: "router-1"
+description: "4ms decision-only routing API (POST /v1/route) that selects the best model and reasoning effort from your allowed pool per turn, with zero upstream lock-in."
+---
+
+`router-1` picks the best model—and optional reasoning effort—from your allowed candidate list on every turn. You can use it two ways:
+
+1. **Decision-only API (`POST /v1/route`):** Send the turn text, conversation messages, or precomputed signals along with your allowed `models` list (1–64 models). `router-1` returns its pick in **~4 ms p50**, and your code calls whichever provider or SDK you already use (full BYOK, no proxy required).
+2. **Gateway auto-routing (`model: "auto"` / `"cave-auto"`):** Send inference requests through the Caveman Gateway with `model: "auto"` and let the gateway apply `router-1`, price bands, and provider failover automatically. See [Model Routing](/guides/model-routing).
+
+## Why a decision-only routing API?
+
+- **4 ms p50 latency:** Fast enough to sit in front of every interactive agent turn without noticeable overhead.
+- **Your candidate pool, always:** `router-1` only selects from the `models` you allow. If an upstream decision cannot be scored, the API returns a fail-safe HTTP 200 fallback to your first model (`models[0]`) so your app never stalls.
+- **Optional reasoning effort:** Returns both `model` and `effort` so reasoning-capable models only spend high reasoning effort on hard turns.
+- **Zero-content option (`signals`):** If you do not want to send prompt text at all, pass precomputed `signals` instead of `text` or `messages`.
+- **Outcome feedback (`POST /v1/route/outcomes`):** Optionally report whether a routed turn succeeded, passed tests, or needed escalation using the returned `outcome_token`.
+
+## Verified benchmark results (interim)
+
+On 85 paired coding tasks comparing a fixed frontier baseline against `router-1` routing across a multi-tier candidate pool:
+
+| Metric | `router-1` | Fixed baseline |
+| --- | --- | --- |
+| **Total cost** | **$8.21** (**0.46×** cost / 54% lower) | $17.66 |
+| **End-to-end speed** | **2.2× faster** | 1.0× |
+| **Task solve rate** | **43.7%** | 44.3% |
+
+*Interim paired benchmark (85 tasks). Routing savings in Caveman Cloud are always labeled `inferred` (priced against your confirmed baseline model) and never merged into verified invoice savings. See [Savings Evidence](/concepts/savings-evidence).*
+
+## Hosted API (`POST /v1/route`)
+
+- **Endpoint:** `POST https://gateway.caveman.so/v1/route`
+- **Auth:** `Authorization: Bearer $CAVE_API_KEY` (project key with `router:write` scope)
+- **Pricing:** **10,000 free routing decisions/month** included on Hobby, then volume-tiered from `$0.001` down to `$0.0003` per decision.
+
+### Request body
+
+Provide **one** of `text`, `messages`, or `signals`, plus your allowed `models` list:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `text` | `string` | One of `text`, `messages`, `signals` | Plain-text description of the current turn or task. |
+| `messages` | `array` | One of `text`, `messages`, `signals` | Conversation so far in OpenAI or Anthropic message shape. |
+| `signals` | `object` | One of `text`, `messages`, `signals` | Precomputed task signals when you do not want to send raw prompt text. |
+| `models` | `string[]` | Recommended | 1–64 candidate model IDs the router may pick from. Put your preferred fail-safe model first. |
+
+### Response body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | Selected model from your allowed pool. |
+| `effort` | `string` | Recommended reasoning effort for the selected model (may be empty if not applicable). |
+| `reason` | `string` | Machine-readable reason code for the decision. |
+| `router_version` | `string` | Version identifier of the router decision engine. |
+
+### Examples
+
+<CodeGroup>
+
+```bash curl
+curl -sS https://gateway.caveman.so/v1/route \
+  -H "Authorization: Bearer ${CAVE_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "x-cave-agent: my-agent" \
+  -d '{
+    "text": "Rename the local variable idx to index in parser.ts",
+    "models": [
+      "anthropic/claude-opus-4-6",
+      "anthropic/claude-sonnet-4-6",
+      "openai/gpt-5.4-mini"
+    ]
+  }'
+```
+
+```ts TypeScript
+import { Cave } from "@caveman-ai/sdk";
+
+const cave = new Cave({
+  baseUrl: "https://gateway.caveman.so",
+  apiKey: process.env.CAVE_API_KEY!,
+  agent: "my-agent",
+});
+
+const pick = await cave.route({
+  text: "Rename the local variable idx to index in parser.ts",
+  models: [
+    "anthropic/claude-opus-4-6",
+    "anthropic/claude-sonnet-4-6",
+    "openai/gpt-5.4-mini",
+  ],
+});
+
+console.log(pick.model, pick.effort, pick.reason);
+```
+
+```python Python
+import os
+from caveman_cloud import Cave
+
+cave = Cave(
+    base_url="https://gateway.caveman.so",
+    api_key=os.environ["CAVE_API_KEY"],
+    agent="my-agent",
+)
+
+pick = cave.route({
+    "text": "Rename the local variable idx to index in parser.ts",
+    "models": [
+        "anthropic/claude-opus-4-6",
+        "anthropic/claude-sonnet-4-6",
+        "openai/gpt-5.4-mini",
+    ],
+})
+
+print(pick["model"], pick.get("effort"), pick["reason"])
+```
+
+```go Go
+pick, err := gw.Route(ctx, map[string]any{
+    "text": "Rename the local variable idx to index in parser.ts",
+    "models": []string{
+        "anthropic/claude-opus-4-6",
+        "anthropic/claude-sonnet-4-6",
+        "openai/gpt-5.4-mini",
+    },
+})
+fmt.Println(pick.Model, pick.Effort, pick.Reason)
+```
+
+</CodeGroup>
+
+## Next steps
+
+- [Configure `cave-auto` and route rules on the Gateway](/guides/model-routing)
+- [Trim large payloads with `trim-2`](/models/trim-2)
+- [Compact full conversation histories with `compact-1`](/models/compact-1)
