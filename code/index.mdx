@@ -1,10 +1,10 @@
 ---
-title: "Caveman Code: Desktop, CLI, Web, and Mobile Coding Agent"
+title: "Caveman Code: Desktop and Web Coding Agent"
 sidebarTitle: "Overview & Desktop App"
 description: "Run parallel coding agents across git worktrees, delegate missions to Chiefs, walk through guided PR reviews, and hand long sessions off to persistent Cloud computers."
 ---
 
-Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for macOS, Linux, Windows, CLI, Web, and Mobile. It runs the open-source [Harness](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript and one local daemon.
+Caveman Code (`caveman-ai/caveman-code`, Apache-2.0) is a coding agent client for macOS (Electron Desktop) and the Web, with a shared local runtime daemon. It runs the open-source [Harness](/agent/harness) engine alongside first-class adapters for Claude Agent, Codex, Cursor, Pi, OpenCode, and ACP agents, all on one structured transcript.
 
 Building a custom non-interactive agent in TypeScript? Use [Caveman Agent SDK](/agent). Deploying unattended production agents from `AGENT.md` folders? Start at [Declarative Agents](/agent/declarative-agents).
 
@@ -26,12 +26,12 @@ Building a custom non-interactive agent in TypeScript? Use [Caveman Agent SDK](/
   caption="Launch a new task in any repository with one Auto model picker across your connected providers, switch between This Mac and Caveman Cloud in a click, and track project-scoped Chiefs in the sidebar."
 />
 
-## Install the Desktop app or CLI
+## Install the Desktop app or use on Web
 
-Download the Desktop app at [caveman.so](https://caveman.so), or install the CLI (`@caveman-ai/code`). Both connect to the same local daemon, so workspaces, git worktrees, Chiefs, approval rules, and session journals stay in sync.
+Download Caveman Code for macOS at [caveman.so/download](https://caveman.so/download), or open the web app at [app.caveman.so](https://app.caveman.so). The desktop installer bundles the local runtime daemon and `caveman-code` CLI command (installable onto your `PATH` from inside the app).
 
 ```bash
-npm install -g @caveman-ai/code
+# After installing the bundled CLI from Caveman Code on macOS
 caveman-code --help
 caveman-code chat
 ```
@@ -57,7 +57,7 @@ Commands:
 ## What makes the app different
 
 - **Structured transcripts across every engine.** Tool calls, file diffs, approvals, subagents, and token usage render as typed events rather than terminal scrapes, whether a turn runs on Caveman Harness, Claude Agent, Codex, Cursor, Pi, OpenCode, or an ACP adapter.
-- **Mission-driven Chiefs in folders.** Hand recurring or multi-step outcomes ("keep CI green", "run a daily security review") to a [Chief](/code/chiefs). Organize Chiefs into sidebar folders, dress each Chief in a custom pixel-art scene backdrop (`Dusk`, `Night`, `Meadow`, `Ember`, `Snow`, or `Cave`), and read replies in messenger-style bubbles.
+- **Mission-driven Chiefs.** Hand recurring or multi-step outcomes ("keep CI green", "run a daily security review") to a [Chief](/code/chiefs). Dress each Chief in a custom pixel-art scene backdrop (`Dusk`, `Night`, `Meadow`, `Ember`, `Snow`, or `Cave`), and read replies in messenger-style bubbles.
 - **Living backgrounds and themes.** Pick from built-in living GLSL paintings (`Aurora`, `Campfire`, `Dusk`, `Horizon`, `Snow`, `Mist`), pixel creature packs, or color-matched wallpaper themes lit calmly from above behind frosted glass, plus a built-in dark theme inspired by T3 Code.
 - **Co-drawn whiteboards and live browser capture.** Open the side-panel whiteboard to sketch alongside the agent, collect images in the Media Drawer, and annotate live browser captures. Every turn sees the entire placed board so visual references stay accurate.
 - **One Auto model and queued messages.** The model picker shows one **Auto** entry that routes across every provider you connected. Queued follow-up messages appear above the composer with one-click **Send now**, **Edit**, and **Send all** controls.

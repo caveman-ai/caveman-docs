@@ -1,14 +1,14 @@
 ---
 title: "Evals, 30 Fail-Closed Graders, React Hooks, and Session Protocol v1"
 sidebarTitle: "Evals, React & Protocol"
-description: "Grade agent outputs locally and in CI with 30 fail-closed graders (@caveman-ai/evals and caveman-evals), build streaming approval UIs with @caveman-ai/react, and implement Session Protocol v1."
+description: "Grade agent outputs locally and in CI with 30 fail-closed graders (@caveman-ai/evals), build streaming approval UIs with @caveman-ai/react, and implement Session Protocol v1."
 ---
 
-`@caveman-ai/evals` (MIT), `caveman-evals` (Python, MIT), `@caveman-ai/react` (Apache-2.0), and `@caveman-ai/protocol` (MIT) give you one shared grading, streaming, and wire layer that behaves identically offline in CI, inside [Caveman Code](/code), and on **Caveman Cloud**.
+`@caveman-ai/evals` (MIT), `@caveman-ai/react` (Apache-2.0), and `@caveman-ai/protocol` (MIT) give you one shared grading, streaming, and wire layer that behaves identically offline in CI, inside [Caveman Code](/code), and on **Caveman Cloud**.
 
 Looking to gate pull requests with saved Cloud baselines? See [Evals & CI Gates](/guides/evals).
 
-## Run fail-closed graders (`@caveman-ai/evals` & `caveman-evals`)
+## Run fail-closed graders (`@caveman-ai/evals`)
 
 All 30 graders share one canonical registry (`packages/protocol/schemas/grader-registry.json`). Unknown grader types, malformed regexes, invalid JSON Schemas, missing cost or token fields, and SSRF violations always **fail closed** instead of silently passing.
 
@@ -27,12 +27,8 @@ const check = await grade(
 console.log(check.passed, check.score, check.reason);
 ```
 
-```bash Install (TS & Python)
-# TypeScript
+```bash Install
 npm install @caveman-ai/evals
-
-# Python parity
-pip install caveman-evals
 ```
 </CodeGroup>
 
@@ -72,7 +68,7 @@ npm install @caveman-ai/react
 
 ## Session Protocol v1 (`@caveman-ai/protocol`)
 
-`@caveman-ai/protocol` exports the wire contract and JSON Schemas shared across `@caveman-ai/agent`, `@caveman-ai/harness`, Caveman Code, and Caveman Cloud. External frameworks can implement this protocol using `@caveman-ai/adapter-kit`.
+`@caveman-ai/protocol` exports the wire contract and JSON Schemas shared across `@caveman-ai/agent`, `@caveman-ai/harness`, Caveman Code, and Caveman Cloud.
 
 ### Output stream (`SessionEvent`)
 

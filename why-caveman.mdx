@@ -10,7 +10,7 @@ Shipping an AI agent today forces teams to stitch together five separate systems
 
 - **Build once, run anywhere.** Define an agent as a folder with an `AGENT.md` file or with `defineAgent()` in TypeScript (`@caveman-ai/agent`). Both compile to the same deterministic SHA-256 manifest. Run locally with `cvm agent dev` or `runInProcess()`, then deploy to Caveman Cloud with `cvm deploy`.
 - **Harness outside the sandbox.** The agent loop never shares a box with untrusted repository code. Provider keys and GitHub logins stay outside the sandbox; only explicitly named org secrets reach commands when declared.
-- **Zero-credential Firecracker sandboxes.** Rent microVMs on demand (`cvm run-box`, `cvm sandbox create`) with isolated egress, disk snapshots, instant forks, private port URLs, and automatic idle sleep that pauses billing when idle.
+- **Zero-credential Firecracker sandboxes.** Rent microVMs on demand (`cvm sandbox create`, invite-only preview on hosted Cloud) with isolated egress, disk snapshots, instant forks, private port URLs, and automatic idle sleep that pauses compute billing when idle.
 - **Unified gateway and credits.** Route OpenAI, Anthropic, Google, and open models through one key and one balance at provider list price, or pay with your own provider keys first (BYOK) at zero fee.
 - **Agent-native by default.** Every workflow starts with a CLI command (`cvm`), a skill (`cvm setup`), and an MCP tool before a form. Every docs page has a `.md` twin for your coding agent to read directly.
 

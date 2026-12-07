@@ -1,15 +1,16 @@
 ---
 title: "Caveman Code CLI and Shared Local Daemon"
 sidebarTitle: "CLI & Local Daemon"
-description: "Install @caveman-ai/code and drive workspaces, sessions, MCP servers, automations, and traces from the terminal on the exact same daemon Desktop uses."
+description: "Use the bundled caveman-code CLI to drive workspaces, sessions, MCP servers, automations, and traces from the terminal on the exact same daemon Desktop uses."
 ---
 
-`@caveman-ai/code` installs the `caveman-code` CLI. It connects to the same local runtime daemon bundled in the Desktop app, so workspaces, git worktrees, provider authentication, MCP servers, and session journals stay synchronized between your terminal and Desktop.
+The `caveman-code` CLI ships bundled inside the Caveman Code Desktop app for macOS (install it onto your `PATH` from the app menu). It connects to the same local runtime daemon bundled in Desktop, so workspaces, git worktrees, provider authentication, MCP servers, and session journals stay synchronized between your terminal and Desktop.
 
 ## Install
 
+Download Caveman Code for macOS at [caveman.so/download](https://caveman.so/download), enable the bundled CLI from the app, then verify:
+
 ```bash
-npm install -g @caveman-ai/code
 caveman-code --version
 ```
 
@@ -44,11 +45,10 @@ caveman-code trace
 
 Sign in once from `caveman-code auth` or run `npx -y @caveman-ai/cloud setup` to install the Caveman Cloud skills (`caveman-cloud`, `caveman-deploy`, `caveman-sandbox`, `caveman-drive`) into `~/.agents/skills`, where Caveman Code loads them automatically.
 
-## Verify and undo
+## Verify
 
 ```bash
 caveman-code --version
-npm uninstall -g @caveman-ai/code
 ```
 
 Next: run long builds on persistent [Cloud Computers](/code/cloud-computers).

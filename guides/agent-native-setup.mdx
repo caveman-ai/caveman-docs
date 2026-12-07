@@ -29,16 +29,15 @@ When run outside a TTY (an agent's shell or CI, or with `--format json`), `cvm s
 cvm setup --project YOUR_PROJECT_ID --yes --no-launch --format json
 ```
 
-## Headless zero-browser signup (for autonomous agents)
+## Non-interactive CI and service account authentication
 
-An autonomous agent running in a terminal or CI container without a browser can sign up, receive a scoped `code:run` key, and verify with a 6-digit human OTP:
+For CI jobs or autonomous agents running without a browser, create a scoped service account key under **Settings -> Service accounts** (or mint a 30-day `code:run` key from an existing login via `cvm key quick --days 30`) and pass it via `CAVE_TOKEN`:
 
 ```bash
-cvm signup --email you@company.com --agent my-agent --accept-terms
-cvm verify 123456
+export CAVE_TOKEN="cave_live_..."
+export CAVE_PROJECT_ID="PROJECT_UUID"
+cvm auth status
 ```
-
-`cvm signup` creates an organization, caches a scoped `code:run` key locally, and emails a 6-digit verification code. Once verified, the agent can immediately boot sandboxes (`cvm run-box` or `cvm sandbox create`) and deploy agents.
 
 ## Copy-paste prompts for your coding agent
 
@@ -57,7 +56,7 @@ Create an eval suite with cvm evals init evals/core.eval.json, add 5 real test c
 </Prompt>
 
 <Prompt title="Spin up a Firecracker sandbox">
-Run cvm sandbox init to inspect this repo's stack and .env bindings, show me the plan (zero secrets inside the VM), then run cvm sandbox up and execute our test suite inside the sandbox.
+Create a scratch sandbox with cvm sandbox create --name scratch --size 2cpu-4gb --sleep-after 10m, run our test command inside it with cvm sandbox exec, report the output, and delete the sandbox when done.
 </Prompt>
 
 ## How coding agents discover live schemas
@@ -113,4 +112,4 @@ cvm setup --remove
 
 - `cvm setup` refuses to overwrite a JSON config containing comments or a `caveman-cloud` MCP entry it did not create; it prints the snippet to merge manually and exits `1`.
 - Skills are only replaced when they carry `cvm`'s `.cvm-version` marker; user-authored skills are never overwritten.
-- `cvm signup` requires `--accept-terms` and a human 6-digit OTP verification step (`cvm verify`) before full account use.
+- `CAVE_TOKEN` carries only the scopes granted to its service account or key.

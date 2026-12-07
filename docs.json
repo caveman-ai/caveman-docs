@@ -60,6 +60,10 @@
                 "pages": [
                   "guides/connect-workload",
                   "guides/credits-and-models",
+                  "models/overview",
+                  "models/trim-2",
+                  "models/compact-1",
+                  "models/router-1",
                   "guides/control-optimizations",
                   "guides/model-routing",
                   "concepts/optimizations",

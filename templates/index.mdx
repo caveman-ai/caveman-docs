@@ -34,9 +34,8 @@ cvm run <template> "Your first task"
 | Goal | Command | Guide |
 | --- | --- | --- |
 | Connect Claude Code, Codex, Cursor, VS Code, Windsurf, Gemini CLI, OpenCode, or Caveman Code | `npx -y @caveman-ai/cloud setup` | [Agent-Native Setup](/guides/agent-native-setup) |
-| Headless signup for an autonomous agent (no browser) | `cvm signup --email you@company.com --accept-terms` | [Agent-Native Setup](/guides/agent-native-setup#headless-zero-browser-signup-for-autonomous-agents) |
-| Launch a repo sandbox with zero secrets inside the VM | `cvm sandbox up` | [Sandboxes Overview](/sandboxes/overview) |
-| Run one command in an isolated Firecracker VM | `cvm run-box --network none -- "uname -a"` | [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks) |
+| Configure non-interactive CI authentication | `cvm key quick --days 30` | [Agent-Native Setup](/guides/agent-native-setup#non-interactive-ci-and-service-account-authentication) |
+| Create an isolated Firecracker sandbox (invite-only preview) | `cvm sandbox create --name scratch --size 2cpu-4gb` | [Sandboxes Overview](/sandboxes/overview) |
 | Scaffold a TypeScript Agent SDK project | `npm create @caveman-ai/agent` | [Agent SDK](/agent) |
 | Create a CI eval gate file | `cvm evals init` | [Evals & CI Gates](/guides/evals) |
 

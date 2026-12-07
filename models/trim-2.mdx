@@ -1,0 +1,162 @@
+---
+title: "trim-2 — Context & Payload Trimming"
+sidebarTitle: "trim-2"
+description: "Open-source 3.57 MB Go model and hosted POST /v1/trim API that trims noisy files, logs, and tool outputs against a query while keeping every selected line verbatim."
+---
+
+`trim-2` compresses **one** payload—a source file, stack trace, test log, JSON dump, or search output—against a query. It drops irrelevant lines and keeps the lines the query needs **verbatim**, never paraphrasing or rewriting code, identifiers, or numbers.
+
+It is open source under **Apache-2.0** in [`caveman-ai/trim-1`](https://github.com/caveman-ai/trim-1) (v0.2.0+), runs locally as a single pure-Go binary or library with zero GPU and zero external dependencies, and is also served on Caveman Cloud at `POST /v1/trim`.
+
+<Note>
+  **Trim vs. Compact:** `trim-2` compresses **one payload** against a query. To shrink a **whole multi-turn conversation** (OpenAI or Anthropic message history) to a token budget, use [`compact-1`](/models/compact-1) (`POST /v1/compact`).
+</Note>
+
+## How `trim-2` works
+
+`trim-2` is a **3.57 MB** pure-Go, CPU-only model with no runtime dependencies:
+
+- **Two-stage scoring + Viterbi sequence selection:** Stage 1 scores each line unit across structural, lexical (BM25), and semantic cues (701 trees), Stage 2 refines decisions with neighborhood context (641 trees across 174 features), and a Viterbi dynamic-programming pass selects contiguous, readable spans instead of scattered single lines.
+- **Verbatim kept lines:** Every kept line is byte-for-byte identical to the original input. Omitted regions can be marked with compact omission markers so an agent knows lines were elided.
+- **Fail-closed on unsafe inputs:** When an input cannot be safely trimmed or is already short, `trim-2` returns the original content untouched.
+- **CPU latency:** ~13 ms on a 2,000-line payload and ~250 ms on a 20,000-line payload on a single laptop CPU core.
+
+## Verified benchmark results
+
+On a 32-task real Claude Code counterfactual benchmark comparing baseline runs against `trim-2`-enabled runs:
+
+| Metric | Result |
+| --- | --- |
+| Session cost | **42.9% lower** |
+| Task pass rate | **32 / 32 passed** (no regressions) |
+| Prompt cache writes | **57.2% fewer** |
+| Total input tokens | **16.3% fewer** |
+| Prompt cache busts | **0** |
+
+*Benchmark scope: counterfactual paired runs across 32 coding tasks. Live production savings depend on workload shape and are measured per project on Caveman Cloud (see [Savings Evidence](/concepts/savings-evidence)).*
+
+## Hosted API (`POST /v1/trim`)
+
+- **Endpoint:** `POST https://gateway.caveman.so/v1/trim`
+- **Auth:** `Authorization: Bearer $CAVE_API_KEY` (project key with `sdk:write` scope)
+- **Max body size:** 2 MiB
+- **Retention:** Honors `x-cave-retention` (`metadata`, `zdr`, or `configured`)
+
+### Request body
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `input` | `string` | Yes | The payload to trim (file, log, tool output, JSON, diff). |
+| `query` | `string` | Yes | Non-blank description of what the model needs from `input`. |
+| `level` | `string` | No | Operating point: `conservative`, `balanced` (default), `aggressive`, `max`, or `smart_max`. |
+
+### Response body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `output` | `string` | Trimmed payload with kept lines verbatim. |
+| `tokens_before` | `integer` | Input token count before trimming. |
+| `tokens_after` | `integer` | Output token count after trimming. |
+| `model` | `string` | Model identifier (`"trim-2"`). |
+| `recovery_handle` | `string` | Omitted unless lines were cut **and** retention allows storing the original (`configured`). Retrieve verbatim with `GET /sdk/v1/ccr/{handle}`. |
+
+### Examples
+
+<CodeGroup>
+
+```bash curl
+curl -sS https://gateway.caveman.so/v1/trim \
+  -H "Authorization: Bearer ${CAVE_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "x-cave-agent: my-agent" \
+  -H "x-cave-retention: zdr" \
+  -d '{
+    "input": "...2000 lines of test output...",
+    "query": "why did TestCheckout fail",
+    "level": "balanced"
+  }'
+```
+
+```ts TypeScript
+import { Cave } from "@caveman-ai/sdk";
+
+const cave = new Cave({
+  baseUrl: "https://gateway.caveman.so",
+  apiKey: process.env.CAVE_API_KEY!,
+  agent: "my-agent",
+});
+
+const res = await cave.trim(testOutput, "why did TestCheckout fail", {
+  level: "balanced",
+});
+
+console.log(res.model, res.tokensBefore, "->", res.tokensAfter);
+console.log(res.output);
+```
+
+```python Python
+import os
+from caveman_cloud import Cave
+
+cave = Cave(
+    base_url="https://gateway.caveman.so",
+    api_key=os.environ["CAVE_API_KEY"],
+    agent="my-agent",
+)
+
+res = cave.trim(test_output, "why did TestCheckout fail", level="balanced")
+print(res.model, res.tokens_before, "->", res.tokens_after)
+print(res.output)
+```
+
+```go Go
+res, err := gw.Trim(ctx, cavemancloud.TrimRequest{
+    Input: testOutput,
+    Query: "why did TestCheckout fail",
+    Level: "balanced",
+})
+```
+
+</CodeGroup>
+
+## Operating points (`level`)
+
+| Level | Behavior |
+| --- | --- |
+| `conservative` | Highest recall; keeps the broadest surrounding context and cuts only clearly unrelated sections. |
+| `balanced` | Default. Strong token reduction while keeping full definitions, errors, and surrounding lines needed to act. |
+| `aggressive` | Tighter cut for very large files or noisy logs where only high-signal spans matter. |
+| `max` | Maximum fixed-threshold compression for extreme context pressure. |
+| `smart_max` | Adaptive maximum compression that adjusts its cut based on document structure and query match density. |
+
+## Run `trim-2` locally (Open Source CLI & Go library)
+
+Install the standalone Apache-2.0 binary or import the Go package directly with no account or network call:
+
+```bash
+# Install the CLI binary
+go install github.com/caveman-ai/trim-1/cmd/trim@latest
+
+# Trim a large log against a query on stdin
+cat server.log | trim --query "database connection refused" --point balanced
+```
+
+In Go code:
+
+```go
+import trim "github.com/caveman-ai/trim-1"
+
+res := trim.Compress(payload, "why did TestCheckout fail", trim.Options{
+    Point:           "balanced",
+    AnnotateOmitted: true,
+})
+fmt.Println(res.Output)
+```
+
+`trim-2` is also embedded inside the local Caveman engine (`@caveman-ai/cli` / `caveman-engine`) and powers the interactive browser WebAssembly demo at [caveman.so/models/trim-2](https://caveman.so/models/trim-2).
+
+## Next steps
+
+- [Compact a full conversation history with `compact-1`](/models/compact-1)
+- [Route turns across models with `router-1`](/models/router-1)
+- [Understand S0–S4 optimizations and verified savings](/concepts/optimizations)
