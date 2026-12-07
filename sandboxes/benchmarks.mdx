@@ -1,0 +1,76 @@
+---
+title: "Sandbox and compute benchmarks"
+sidebarTitle: "Benchmarks"
+description: "Measured startup, wake, burst resilience, agent completion, memory fork, desktop streaming, and sync benchmarks for Caveman Cloud isolated microVMs."
+---
+
+Caveman Cloud runs sandboxes on bare-metal microVMs with host-side credential brokering, memory snapshots, and instant disk forks. Every number below comes from real machine runs and deterministic subsystem benchmarks, with workload scope and methodology stated alongside each result.
+
+## Headline microVM performance
+
+Across **6,522 real benchmark runs** (609 live agent runs on `gpt-6.1-sol`, 324 deterministic replays, and 5,434 paced density replays) covering 30 task packs (Terminal-Bench Docker builds, SWE-bench issue fixes, multi-service Compose stacks, browser automation, and Linux desktop tasks), bare-metal microVMs delivered sub-second creation, sub-quarter-second wake with processes preserved, and zero spike failures.
+
+| Metric | Measured result | Test conditions |
+| --- | --- | --- |
+| **Cold create to first command** | **0.55 to 0.74 s** | 8 vCPU / 16 GiB microVM cloned from a ready base image (vs 7.6 to 10 s on standard cloud microVMs, 11 to 35 s on plain cloud VMs) |
+| **Warm wake (memory)** | **0.19 s** | Resume from paused memory state with live processes preserved |
+| **Warm wake (disk snapshot)** | **0.23 to 0.24 s** | Resume from disk snapshot with running processes and open state preserved |
+| **Lazy-UFFD wake** | **250 to 320 ms** | Jailed microVM waking via demand-paged memory at **3.1% host RSS** (`31.9 MiB` resident out of `1024 MiB` declared RAM) |
+| **Live agent task completion** | **89 / 90 passed (98.9%)** | End-to-end real agent runs across 30 task packs (3 runs per task) |
+| **Burst / spike resilience** | **0 failures** | 90 new sandboxes + 180 wakes in 15 minutes alongside 18 busy sandboxes (`0.77 s` create, `0.37 s` wake) |
+| **Host density (real agent rhythm)** | **60 to 80 active VMs / host** | 96-core bare-metal hosts running continuous paced sessions with 0 OOM kills and graceful overload behavior |
+| **Live elastic RAM (`virtio-mem`)** | **Exact to the MiB, zero reboot** | Live guest `/proc/meminfo` scaled `481 -> 737 -> 993 -> 609 MiB` without pausing or restarting guest processes |
+
+## Start, sleep, and wake comparison
+
+"To first command" measures wall-clock time from the create or wake call until the first command executes inside the sandbox.
+
+| Compute shape | New sandbox | Sleep keeping processes | Wake to command | Cold boot |
+| --- | --- | --- | --- | --- |
+| **Caveman bare-metal microVM** | **0.55 to 0.74 s** (8 in 1.5 s) | Pause in **0.013 s** | **0.19 s** (memory), **0.23 to 0.24 s** (disk) | 7.9 to 8.4 s |
+| Standard cloud VM (hibernate/suspend) | 3+ min from recipe | 18 to 65 s | 8.5 to 13.6 s | 11.2 to 35 s |
+| Non-pausing cloud microVM | 7.6 to 10 s (10 to 13 s under burst) | None | None | 7.6 to 10 s |
+
+Because Caveman sandboxes pause automatically after idle periods (down to `5s` on `agent_box` packages) and wake in roughly a quarter second with running processes intact, agents stop paying for compute while waiting on model responses without losing terminal sessions, dev servers, or filesystem state.
+
+## Memory fork, desktop streaming, and file sync
+
+Caveman Cloud uses specialized binary codecs and diffing pipelines for sandbox state transfer so branching, GUI streaming, and workspace sync avoid network and storage bottlenecks.
+
+| Subsystem | Baseline | Caveman pipeline | Measured reduction | What it proves |
+| --- | --- | --- | --- | --- |
+| **Live memory fork** (32 MiB guest RAM slice, 3% dirty fork) | Raw memory (`33,554,432 B`) | XOR-diff + Zstd (`14,164 B`) / XOR-diff + S2 (`15,628 B`) | **2,369x** (Zstd) / **2,147x** (S2) | Bit-exact roundtrip verified; parallel agent forks copy only dirty page deltas |
+| **Desktop / browser live stream** (1280x720 incremental UI frame) | Full JPEG Q75 (`16,706 B`) / Full PNG (`5,232 B`) | 64x64 xxHash3 dirty-tile (`182 B`, 3/240 tiles dirty) | **92x** vs JPEG / **29x** vs PNG | Low-bandwidth interactive browser and Linux desktop streaming without GPU encoding overhead |
+| **Workspace directory sync** (200 files, 3 edited) | Full tar (`717,824 B`) | Manifest-diff + Zstd tar (`401 B`) | **1,790x** smaller | Fast incremental workspace sync between local repos and cloud sandboxes |
+| **VM layer chunk sealing** (Ubuntu 24.04 microVM memory + disk) | Raw layer (`92.3 MiB`) | Authenticated S2 chunks (`32.3 MiB`, 24/24 chunks) | **2.86x to 3.06x** at **1.32 GB/s/core** | Authenticate-before-decompress layer transfer (downloaded and SHA-256/AEAD verified in `171 ms`) |
+
+## Raw compute and I/O baselines
+
+Measured on 8 vCPU / 16 GiB bare-metal microVMs against plain cloud VMs (3 rounds each):
+
+| Workload | Bare-metal microVM | Plain cloud VM |
+| --- | --- | --- |
+| Redis build (8 parallel jobs) | **7.3 to 8.1 s** | 7.4 to 11.9 s |
+| Single-thread `xz` (256 MB) | **10.6 to 11.0 s** | 10.5 to 12.9 s |
+| 4 KiB random read IOPS | **~192,000 IOPS** | 3,300 to 3,900 IOPS |
+
+Shared local NVMe storage and host page cache deliver roughly 50x higher random-read IOPS than standard networked cloud block volumes, which directly accelerates `npm ci`, `cargo build`, Docker layer extraction, and large repository git operations.
+
+## Methodology and boundaries
+
+- **Real agent harness:** Live runs executed real end-to-end tasks through the Caveman runtime with `gpt-6.1-sol` and host-side credential brokering (zero provider keys inside any VM).
+- **Deterministic replay:** Replays re-executed exact recorded tool calls and file edits without model variance to isolate machine speed, disk I/O, and multi-tenant density ceilings.
+- **Isolation guarantees kept ON:** Every density and wake run preserved strict per-organization isolation: KSM disabled across organizations, host swap disabled, no SMT sibling sharing across organizations, AEAD authentication before decompression on stored layers, and zero provider credentials inside guest memory.
+- **Scope:** MicroVM start, wake, density, and live-task figures were measured on bare-metal AWS hosts and Linux KVM labs in November 2026. Subsystem codec reductions (`2,369x`, `92x`, `1,790x`) were measured on representative deterministic fixtures with bit-exact verification. Actual workload latency varies with image size, region, and active host utilization.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Sandboxes Overview" icon="server" href="/sandboxes/overview">
+    Boot a cloud sandbox in one command with `cvm run-box` or zero-install SSH.
+  </Card>
+
+  <Card title="Sandbox CLI & SDKs" icon="terminal" href="/sandboxes/cli-and-sdks">
+    Full reference for `cvm sandbox`, TypeScript, Python, and Go SDKs.
+  </Card>
+</CardGroup>

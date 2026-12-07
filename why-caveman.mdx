@@ -1,31 +1,31 @@
 ---
-title: "Why Caveman: deploy agents, run sandboxes, and prove every dollar"
+title: "Why Caveman: one platform for agents, sandboxes, and inference"
 sidebarTitle: "Why Caveman"
-description: "Why teams run agents on Caveman: one platform for deployments, zero-credential sandboxes, unified gateway inference, and honest savings accounting that starts at $0."
+description: "Why teams run production agents on Caveman Cloud: durable deployments, zero-credential sandboxes, unified multi-provider inference, and eval-gated telemetry."
 ---
 
-Shipping an AI agent today forces teams to stitch together five separate systems: model gateways, an agent harness, container or VM sandboxes, secret and MCP credential brokers, and an eval and cost stack. Caveman brings those pieces onto one platform with open contracts (`AGENT.md`, Harness, Session Protocol) and honest cost proof that starts at `$0`.
+Shipping production AI agents today forces teams to stitch together five separate systems: multi-provider inference gateways, an agent harness, VM sandboxes, secret and MCP credential brokers, and an eval and observability stack. Caveman brings those layers onto one platform with open contracts (`AGENT.md`, Harness, Session Protocol), fast bare-metal sandbox compute, and transparent cost-per-outcome telemetry.
 
 ## One platform, zero glue
 
 - **Build once, run anywhere.** Define an agent as a folder with an `AGENT.md` file or with `defineAgent()` in TypeScript (`@caveman-ai/agent`). Both compile to the same deterministic SHA-256 manifest. Run locally with `cvm agent dev` or `runInProcess()`, then deploy to Caveman Cloud with `cvm deploy`.
 - **Harness outside the sandbox.** The agent loop never shares a box with untrusted repository code. Provider keys and GitHub logins stay outside the sandbox; only explicitly named org secrets reach commands when declared.
-- **Zero-credential Firecracker sandboxes.** Rent microVMs on demand (`cvm run-box`, `cvm sandbox create`) with isolated egress, disk snapshots, instant forks, private port URLs, and automatic idle sleep that pauses billing when idle.
-- **Unified gateway and credits.** Route OpenAI, Anthropic, Google, and open models through one key and one balance at provider list price, or pay with your own provider keys first (BYOK) at zero fee.
+- **Zero-credential sandboxes.** Rent bare-metal microVMs on demand (`cvm run-box`, `cvm sandbox create`) with `0.55 to 0.74 s` cold start, `0.19 to 0.24 s` warm wake keeping processes alive, isolated egress, disk snapshots, instant forks, private port URLs, and automatic idle sleep that stops compute billing when asleep. See [Sandbox Benchmarks](/sandboxes/benchmarks).
+- **Unified inference gateway and credits.** Reach Anthropic, OpenAI, Google, Bedrock, and open models through one key and one balance at provider list price (0% token markup), or route on your own provider keys first (BYOK) at zero fee.
 - **Agent-native by default.** Every workflow starts with a CLI command (`cvm`), a skill (`cvm setup`), and an MCP tool before a form. Every docs page has a `.md` twin for your coding agent to read directly.
 
-## Honest evidence that starts at $0
+## Transparent cost and evidence accounting
 
-Most optimization tools quote lab multipliers and project a single afternoon onto a monthly bill. Caveman keeps four evidence classes strictly separate and never merges them:
+Caveman separates observed spend, modeled estimates, and causal production deltas into four explicit labels so teams can audit cost per outcome without inflated metrics:
 
 | Label | What it means |
 | --- | --- |
-| **Measured** | Provider-reported token usage priced against the model catalog. Unknown models stay unpriced rather than guessed. |
-| **Inferred** | Local offline token estimates or counterfactual replay estimates, reported with sample size and range, never multiplied into a monthly claim. |
-| **Observed** | Before-and-after correlation across two traffic windows, not causal proof. |
-| **Verified** | Production deltas backed by provider-counted usage and a qualifying causal accounting method (Anthropic cache breakpoints, Bedrock cache points, or counted transformed baselines). Stays `$0` when qualifying evidence is absent. |
+| **Measured** | Provider-reported token usage priced against the public model catalog. |
+| **Observed** | Before-and-after measurements across live traffic windows or randomized holdouts. |
+| **Inferred** | Offline or replay counterfactual estimates reported with sample size and range. |
+| **Verified** | Per-request production deltas backed by provider-counted usage and an explicit causal method. |
 
-Read [Savings Evidence](/concepts/savings-evidence) for the complete accounting contract.
+Read [Cost & Evidence Accounting](/concepts/savings-evidence) for the full schema and SQL columns.
 
 ## Byte-safe gateway and eval-gated rollouts
 
@@ -58,7 +58,7 @@ Every prompt, model, or policy change can be gated before shipping with one-file
 | Workload | Why Caveman fits |
 | --- | --- |
 | **Unattended production agents** | Deploy from `AGENT.md` with durable zero-compute parking, immutable revisions, instant rollbacks, and per-session USD budgets. |
-| **Sandboxed code execution & coding agents** | Isolated Firecracker microVMs where credentials stay outside the VM, idle VMs cost nothing, and snapshots fork in seconds. |
+| **Sandboxed code execution & coding agents** | Isolated microVMs where credentials stay outside the VM, idle VMs cost nothing, and snapshots fork in seconds. |
 | **Input-heavy RAG, tool, and coding loops** | Stable prompt prefixes, cache breakpoints, QuickJS code-mode MCP, and recoverable tool-output compression cut repeated input tokens. |
 | **Multi-team AI governance** | One balance or BYOK across providers, per-key spend caps, RBAC, audit logs, SQL over every trace, and CI eval gates. |
 

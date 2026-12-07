@@ -88,7 +88,7 @@ Every environment implements the same `ExecEnv` interface so the same agent runs
 | `LocalEnv` | Host process groups (Git Bash on Windows) | Explicit allowlist (`inheritEnv: false`): `PATH`, `HOME`, `USER`, `LANG` plus variables you pass; strips ambient provider keys |
 | `WorktreeEnv` | Isolated per-thread `git worktree` with non-destructive checkpoints (`createCheckpoint`, `diff`, `rollback`) | Inherits `LocalEnv` allowlist and applies an explicit git env allowlist so ambient keys never reach `.git/hooks` |
 | `DockerEnv` | Local container (`docker exec`) | Container boundary with mounted workspace |
-| `SandboxEnv` | Caveman Cloud Firecracker microVM | Lazily provisioned on first tool call; API keys stay in the host harness process and never enter the VM |
+| `SandboxEnv` | Caveman Cloud isolated microVM | Lazily provisioned on first tool call; API keys stay in the host harness process and never enter the VM |
 
 ## Live tool streaming, planning tools & Pareto routing
 

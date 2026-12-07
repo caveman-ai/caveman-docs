@@ -17,6 +17,6 @@ npm install @caveman-ai/sdk
 | `@caveman-ai/sdk` | `Cave`, `OTelExporter`, `CaveRequestError` | Gateway proxy, tracing, prefix assembly, tool search, checkpoints |
 | `@caveman-ai/sdk/cloud` | `Cloud`, `CloudError` | Typed generated client for all 389 Cloud control-plane operations |
 | `@caveman-ai/sdk/agents` | `Agents` | Agents API sessions, streaming events, file uploads |
-| `@caveman-ai/sdk/sandboxes` | `Sandboxes` | Firecracker sandbox lifecycle, exec streams, file copy, snapshots |
+| `@caveman-ai/sdk/sandboxes` | `Sandboxes` | cloud sandbox lifecycle, exec streams, file copy, snapshots |
 | `@caveman-ai/sdk/evals` | `Eval`, eval clients | Dataset/experiment authoring, runs, baseline verdicts |
 | `@caveman-ai/sdk/router` | `RouterClient` | Caveman Router `/v1/route` and `/v1/task` client |

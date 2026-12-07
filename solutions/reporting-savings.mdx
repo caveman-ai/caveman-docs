@@ -16,7 +16,7 @@ A complete monthly report has four parts: total spend, spend breakdown, savings 
 | Spend by workflow / agent / model | **Spend → Axis breakdown** | `requests` | `workflow`, `agent`, `model`, `spend_usd` |
 | Cost per request | **Traces** detail | `requests` | `spend_usd`, `latency_ms`, `input_tokens`, `output_tokens` |
 | Coverage | **Analytics → Usage** footer | `requests` | `cost_usd` (NULL when unpriced) |
-| Verified savings | **Improvements → Verified savings** | `requests` | `verified_savings_usd` |
+| Verified savings | **Spend → Verified savings** | `requests` | `verified_savings_usd` |
 
 <Note>
   Money columns are `NULL` when a request is unpriced, not zero. Use `count(column)` to count covered rows and `sum()` to total covered spend. Do not add columns of different bases.
@@ -122,9 +122,9 @@ ORDER BY day
 " --from 2026-01-01 --to 2026-01-31 --format csv
 ```
 
-`verified_savings_usd` is `NULL` when the request does not meet the verified gate, so `sum()` covers only qualifying rows. The console **Improvements → Verified savings** page shows the same figure with a coverage line scoped to the counted method's own minted rows.
+`verified_savings_usd` is `NULL` when a request does not use a causal verified method, so `sum()` covers qualifying rows cleanly. The console **Spend → Verified savings** view shows the same total alongside its counted coverage share.
 
-For inferred headroom, use the console **Cave Plan** or **Improvements** views. Inferred headroom is a modeled per-day rate and is not directly queryable as a single SQL column. If you need it in a report, screenshot the console view and note the date range.
+For inferred opportunity estimates, use the console **Spend** and **Evals** views. Inferred estimates are modeled per-day rates or replay comparisons and stay separate from the production `requests` ledger.
 
 <Note>
   There is no SQL column for "total savings" or "realized savings." Verified savings is the only production-grounded savings figure in the telemetry schema. Observed outcomes and inferred headroom are reported through console views, not summed into a single number.

@@ -1,12 +1,12 @@
 ---
-title: "Caveman Cloud: deploy agents, run sandboxes, and prove every dollar"
+title: "Caveman Cloud: the platform for running production AI agents"
 sidebarTitle: "Introduction"
-description: "Deploy durable agents from AGENT.md folders, run zero-credential Firecracker sandboxes, route models through one gateway balance, and gate changes with evals."
+description: "Deploy durable agents from AGENT.md folders, run zero-credential sandboxes, route unified inference at list price, and evaluate every run."
 ---
 
-Caveman Cloud is the platform where AI agents run unattended, rent isolated Firecracker sandboxes, share versioned Drives and Rooms, route models through one gateway, and get measured on cost per outcome. Every piece works through the `cvm` CLI, MCP, and TypeScript, Python, and Go SDKs, so both people and coding agents operate the exact same surface.
+Caveman Cloud is the agent cloud for running production AI agents end to end: deploy durable agents from `AGENT.md` folders or code, run isolated sandboxes with sub-second startup and zero credentials inside the VM, route multi-provider inference through one gateway at provider list price (0% token markup) or BYOK, and gate changes with traces and evals. Every capability works over the `cvm` CLI, MCP, and TypeScript, Python, and Go SDKs so people and coding agents operate the exact same surface.
 
-Looking for local-only prompt compression or the open-source skill with no account? Start at [Caveman Quickstart](/caveman/quickstart). Building a custom agent in TypeScript? Start at [Caveman Agent SDK](/agent) and [Declarative Agents](/agent/declarative-agents).
+Looking for **Caveman 5.0** local coding-agent compression (`42.9%` cheaper sessions with `trim-2`, six rocks in one install)? Start at [Caveman 5.0 Overview](/caveman) or [Quickstart](/caveman/quickstart). Building a custom agent in TypeScript? Start at [Caveman Agent SDK](/agent) and [Declarative Agents](/agent/declarative-agents).
 
 <Showcase
   src="/images/showcase/cloud-home.webp"
@@ -27,7 +27,7 @@ cvm agent init pr-reviewer ./my-agent
 cvm deploy ./my-agent --budget 2
 cvm run pr-reviewer "Review the latest PR diff"
 
-# 3. Or run one command inside an isolated Firecracker sandbox
+# 3. Or run one command inside an isolated cloud sandbox
 cvm run-box --network none -- "uname -a && python3 --version"
 ```
 
@@ -46,7 +46,7 @@ cvm run-box --network none -- "uname -a && python3 --version"
     Give your coding agent `cvm`, Cloud skills, and MCP in one command, or sign up headless without a browser.
   </Card>
 
-  <Card title="Firecracker Sandboxes" icon="server" href="/sandboxes/overview">
+  <Card title="Cloud Sandboxes" icon="server" href="/sandboxes/overview">
     Boot zero-credential microVMs in one call, expose private or public port URLs, snapshot disks, and fork instantly.
   </Card>
 </CardGroup>
@@ -57,23 +57,20 @@ cvm run-box --network none -- "uname -a && python3 --version"
 | --- | --- | --- |
 | **Agents & Deployments** | Compile an `AGENT.md` folder into a deterministic SHA-256 build, ship immutable revisions, park sessions at zero compute, and roll back in one command. | [Build & Deploy Agents](/agents/overview) |
 | **Templates** | Scaffold working agents with `cvm agent init` (`ask`, `support-slack`, `pr-reviewer`, `researcher-drive`, `ts-tools`) and test locally with `cvm agent dev`. | [Templates](/templates) |
-| **Sandboxes** | Run untrusted code and full Linux/browser/desktop environments in isolated Firecracker microVMs where provider keys never enter the VM. | [Sandboxes](/sandboxes/overview) |
+| **Sandboxes** | Run untrusted code and full Linux/browser/desktop environments in isolated microVMs where provider keys never enter the VM. | [Sandboxes](/sandboxes/overview) |
 | **Connectors & Secrets** | Sign an MCP server in once for the whole org (`cvm connect`) and scope org secrets per agent and environment (`cvm secrets`). | [Connectors & Secrets](/agents/connectors-and-secrets) |
 | **Drives, Rooms, Listeners & Workflows** | Share versioned filesystems with human-reviewed changesets, coordinate multi-agent task leases, filter webhooks at zero tokens, and run durable code workflows. | [Drives, Rooms & Workflows](/agents/drives-rooms-workflows) |
 | **Gateway & Credits** | Reach every connected model provider through one key and one organization balance at provider list price (0% token markup; 5.5% + \$0.30 card on Hobby, 4.5% + \$0.30 card on Pro, 0% ACH on Scale & Business \$500+), or use your own keys first (BYOK). | [Credits & Models](/guides/credits-and-models) |
 | **Traces, SQL & Evals** | Inspect every request and span, query telemetry with read-only SQL, and gate pull requests with one-file `*.eval.json` suites. | [Evals & CI Gates](/guides/evals) |
 | **cvm CLI & MCP** | Operate every Cloud resource from the terminal, CI, or any MCP-compatible coding agent with structured JSON output and stable exit codes. | [cvm CLI Reference](/cli/cvm) |
 
-## How Caveman keeps numbers honest
+## Benchmarks and transparent cost accounting
 
-Caveman Cloud separates four evidence labels and never merges them:
+Caveman publishes measured infrastructure and agent benchmarks alongside strict telemetry labeling:
 
-- **Measured spend**: observed provider-reported token usage priced against the model catalog.
-- **Inferred savings**: local or replay counterfactual estimates, never projected to a monthly bill.
-- **Observed outcomes**: before-and-after measurements across two traffic windows.
-- **Verified savings**: production deltas backed by provider-counted evidence and a supported accounting method. Verified savings start at `$0` and stay `$0` when qualifying evidence is absent.
-
-Read [Savings Evidence](/concepts/savings-evidence) for the full accounting contract.
+- **[Sandbox & Compute Benchmarks](/sandboxes/benchmarks)**: `0.55 to 0.74 s` sandbox cold create, `0.19 to 0.24 s` warm wake with live processes preserved, `89/90` live agent tasks passed, `2,369x` memory fork delta compression, and `92x` dirty-tile desktop streaming bandwidth reduction.
+- **[Agent Harness & Compression Benchmarks](/caveman/benchmarks)**: `21%` lower cost per solved task than Codex on Terminal-Bench 4 (same model, GPT-6.1 Sol) and `42.9%` cheaper Claude Code sessions with `trim-2` input compression at `32/32` pass rate.
+- **[Cost & Telemetry Accounting](/concepts/savings-evidence)**: Caveman keeps measured spend, observed outcomes, inferred estimates, and verified causal deltas strictly separated so teams never confuse modeled estimates with billed usage.
 
 ## Machine-readable documentation & Docs MCP
 

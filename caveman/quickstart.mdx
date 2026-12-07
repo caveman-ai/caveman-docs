@@ -1,66 +1,67 @@
 ---
-title: "Get started with Caveman in under two minutes"
+title: "Get started with Caveman 5.0 in under two minutes"
 sidebarTitle: "Quickstart"
-description: "Install the Caveman CLI, enable the proxy for Claude Code, and run your first compressed session. Or install just the skill for shorter answers."
+description: "Install Caveman 5.0 in one command to turn on query-aware trim-2 compression, Auto routing, Blocks, Browse, and the response skill across 30+ coding agents."
 ---
 
-Get Caveman running in two minutes. You can install the full proxy for input compression, or just the skill for shorter answers. This guide covers both paths, then shows the built-in commands to learn, trial, shrink, and browse.
+Get Caveman 5.0 running in under two minutes. One command installs all six rocks locally on your machine with your existing subscriptions and keys, cutting whole Claude Code session costs by **42.9%** (`32/32` tasks passed, `0` cache busts).
 
-## Install the full proxy
-
-The proxy is the big rock. It shrinks what your agent reads (logs, CSV, JSON, web pages) and runs on your machine with your keys.
+## Install Caveman 5.0
 
 <Steps>
-  <Step title="Install the CLI">
+  <Step title="Run the one-command installer">
     ```bash
-    npm install -g @caveman-ai/cli && caveman setup --install
+    npx @caveman-ai/cli@latest
     ```
 
-    `setup --install` downloads the release checksum manifest and signature, verifies the pinned public key, checks each artifact SHA-256, and installs by atomic rename under `~/.caveman/bin`.
+    Requires Node.js 22.13+. Caveman detects your installed coding agents (Claude Code, Codex, Gemini CLI, OpenCode, Cursor, and 30+ more), verifies signed binaries against pinned checksums, shows exactly what it configures, and enables all cache-safe optimizations by default.
   </Step>
-  <Step title="Launch your agent through Caveman">
+  <Step title="Use your coding agent normally">
     ```bash
-    caveman claude
+    claude
     ```
 
-    This persistently enables Claude's native Caveman integration, then runs Claude. After the first run, plain `claude` stays caveman'd. You can also use `codex`, `gemini`, `aider`, `kilo`, `qwen`, `opencode`, `hermes`, `openclaw`, or `pi`.
+    After setup, plain `claude` (or `codex`, `gemini`, `opencode`, `aider`) runs with Caveman 5.0 enabled automatically. Check active rocks or toggle any layer at any time:
+
+    ```bash
+    caveman status
+    caveman off browse
+    ```
   </Step>
-  <Step title="Try a command">
+  <Step title="Audit existing token waste">
     ```bash
     caveman learn
     ```
 
-    This ranks where your tokens go from agent history already on disk.
+    Scans your local agent history read-only and ranks your highest-impact token sinks. Run `caveman learn implement` to apply fixes one diff at a time on your approval.
   </Step>
 </Steps>
 
-## Install just the skill
+## Install just the response skill
 
-Only want shorter answers? This is output compression alone. No proxy, no Node.js 22 requirement.
+Only want shorter replies without the local CLI or Node.js 22?
 
 ```bash
 npx skills add JuliusBrussee/caveman -g
 ```
 
-Works in Claude Code, Codex, Gemini CLI, Cursor, Windsurf, Cline, Copilot, and 30+ more. Type `/caveman` (`$caveman` in Codex) if it does not start on its own. Say `stop caveman` to go back.
+Type `/caveman` (`$caveman` in Codex) if it does not activate automatically. Say `stop caveman` to return to default prose.
 
-## What to try next
-
-After install, run these commands to explore what Caveman can do:
+## Core Caveman 5.0 commands
 
 | Command | What it does |
 | --- | --- |
-| `caveman learn` | Rank where your tokens go, from agent history already on disk |
-| `caveman learn implement` | Apply the fixes one diff at a time, only on your yes |
-| `caveman trial -- claude` | A/B a real session on your own work |
-| `caveman shrink -- pnpm test` | Compress noisy command output |
-| `caveman browse <url>` | A compressed web page instead of a 15,000-token dump |
-| `caveman convert --dry-run` | Pixel mode: skills the model reads as images |
-| `caveman stats` | Your token history |
+| `caveman status` | Show which of the six rocks are active |
+| `caveman learn` | Rank where your tokens go from local session transcripts |
+| `caveman learn implement` | Apply token-waste fixes one diff at a time with explicit confirmation |
+| `caveman trial -- claude` | Run a paired A/B comparison on your own work |
+| `caveman shrink -- pnpm test` | Trim noisy command or test output on demand |
+| `caveman browse <url>` | Return a query-focused compressed web page instead of a full DOM dump |
+| `caveman stats` | Inspect local token history |
 
-## Building your own agent?
+## Building your own agent or shipping to production?
 
-Same shrinking, as one wrapper around the Vercel AI SDK, LangChain, OpenAI, or Anthropic call you already make:
+- **Add compression in code:** wrap Vercel AI SDK, LangChain, OpenAI, or Anthropic calls directly with [Middleware](/caveman/middleware):
 
 <CodeGroup>
 
@@ -74,4 +75,4 @@ pip install 'caveman-middleware[langchain]' caveman-sdk
 
 </CodeGroup>
 
-See [Middleware](/caveman/middleware) and [SDKs and packages](/caveman/sdks-and-packages) for framework guides.
+- **Deploy agents and run isolated sandboxes in the cloud:** head to the [Caveman Cloud Quickstart](/quickstart).

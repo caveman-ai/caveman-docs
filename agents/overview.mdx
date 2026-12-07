@@ -57,7 +57,7 @@ The agent harness runs outside any customer code sandbox. A **computer** is an o
 | --- | --- | --- |
 | `none` | Declared custom tools, connectors, and Drives only; zero coding or shell tools | Support bots, Q&A, triage, PR review, scheduled digests |
 | `code` | Sandboxed code-tool execution without a full Linux shell | Deterministic math, structured transforms, data checks |
-| `linux` | An isolated Firecracker Linux sandbox provisioned lazily on the first tool call | Coding tasks, running test suites, building artifacts, CLI tools |
+| `linux` | An isolated sandbox Linux sandbox provisioned lazily on the first tool call | Coding tasks, running test suites, building artifacts, CLI tools |
 
 Provider credentials and user logins stay outside the sandbox at all times. Only explicitly declared organization secrets (`secrets: [NAME]`) are passed to commands that run in scope.
 

@@ -104,7 +104,7 @@
               "slug": "code/cloud-computers",
               "title": "Cloud Computers",
               "file": "cloud-computers.mdx",
-              "blurb": "Persistent Firecracker computers that keep running with your laptop closed."
+              "blurb": "Persistent cloud computers that keep running with your laptop closed."
             },
             {
               "slug": "code/mcp-plugins",
@@ -148,7 +148,7 @@
               "slug": "sdk/sandboxes",
               "title": "Sandboxes",
               "file": "sandboxes.mdx",
-              "blurb": "Create, exec, copy files, port-forward, snapshot, and fork Firecracker sandboxes."
+              "blurb": "Create, exec, copy files, port-forward, snapshot, and fork cloud sandboxes."
             },
             {
               "slug": "sdk/deploy",

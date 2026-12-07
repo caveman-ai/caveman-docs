@@ -4,7 +4,7 @@ sidebarTitle: "TypeScript"
 description: "Install @caveman-ai/sdk, configure the gateway client, trace workflows, control optimizations per request, parse receipts, and manage Cloud resources."
 ---
 
-The `@caveman-ai/sdk` package is a zero-runtime-dependency TypeScript client for Caveman Cloud covering the Gateway, Cloud control plane, Agents API, Firecracker Sandboxes, Evals, and Caveman Router. It supports both ESM `import` and CommonJS `require()` on Node.js 22+.
+The `@caveman-ai/sdk` package is a zero-runtime-dependency TypeScript client for Caveman Cloud covering the Gateway, Cloud control plane, Agents API, Cloud Sandboxes, Evals, and Caveman Router. It supports both ESM `import` and CommonJS `require()` on Node.js 22+.
 
 ## Entrypoints
 
@@ -13,7 +13,7 @@ The `@caveman-ai/sdk` package is a zero-runtime-dependency TypeScript client for
 | `@caveman-ai/sdk` | `Cave`, `OTelExporter`, `parseReceipt`, `CaveRequestError` | Gateway proxy, workflow tracing, checkpoints, context packing, tool search |
 | `@caveman-ai/sdk/cloud` | `Cloud`, `CloudError` | Typed generated client for Cloud operations |
 | `@caveman-ai/sdk/agents` | `Agents` | Agents API sessions, streaming events, file uploads |
-| `@caveman-ai/sdk/sandboxes` | `Sandboxes` | Firecracker sandbox lifecycle, exec streams, file copy, snapshots, forks |
+| `@caveman-ai/sdk/sandboxes` | `Sandboxes` | cloud sandbox lifecycle, exec streams, file copy, snapshots, forks |
 | `@caveman-ai/sdk/evals` | `Eval`, eval clients | Dataset and experiment authoring, runs, baseline verdicts |
 | `@caveman-ai/sdk/router` | `RouterClient` | Caveman Router `/v1/route` and `/v1/task` client |
 

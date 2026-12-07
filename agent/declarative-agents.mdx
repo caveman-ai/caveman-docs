@@ -76,7 +76,7 @@ drafting a response. Never issue a refund without interactive approval.
 ```
 
 <ParamField name="computer" type="none | code | linux" default="none">
-  Controls compute outside the loop. `none` strips all coding and shell tools to keep prompt prefixes minimal; `code` adds sandboxed code-tool execution; `linux` provisions an isolated Firecracker microVM lazily on the first tool call.
+  Controls compute outside the loop. `none` strips all coding and shell tools to keep prompt prefixes minimal; `code` adds sandboxed code-tool execution; `linux` provisions an isolated microVM lazily on the first tool call.
 </ParamField>
 
 <ParamField name="connectors" type="string[] | Record<string, ConnectorPolicy>">
@@ -151,7 +151,7 @@ Inspect our agent code in this repository, generate a clean AGENT.md folder with
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Cloud & Firecracker Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
+  <Card title="Cloud & Cloud Sandboxes" icon="server" href="/agent/cloud-and-sandboxes">
     Connect local SDK code to Cloud sessions, SandboxEnv microVMs, Drives, and Rooms.
   </Card>
 

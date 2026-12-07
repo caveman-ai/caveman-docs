@@ -148,7 +148,7 @@ const QUICK_SETUPS = [
   { href: "/code/review-and-workflows", label: "Guided PR review" },
   { href: "/guides/agent-native-setup", label: "Agent-native setup" },
   { href: "/templates", label: "Deployable templates" },
-  { href: "/sandboxes/overview", label: "Firecracker sandboxes" },
+  { href: "/sandboxes/overview", label: "cloud sandboxes" },
   { href: "/cli/cvm", label: "cvm CLI reference" },
 ] as const;
 

@@ -2,7 +2,7 @@
 
 > Source: caveman-ai/cloud-sdk/docs/sandboxes.mdx
 
-Caveman Sandboxes are isolated Firecracker microVMs managed with an organization `code:run` key. Paused sandboxes keep their disk and cost nothing while asleep.
+Caveman Sandboxes are isolated microVMs managed with an organization `code:run` key. Paused sandboxes keep their disk and cost nothing while asleep.
 
 ## CLI
 

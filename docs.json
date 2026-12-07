@@ -11,7 +11,7 @@
       {
         "product": "Caveman Cloud",
         "icon": "cloud",
-        "description": "Deploy durable agents, run zero-credential Firecracker sandboxes, route models with one balance, and prove every saving",
+        "description": "Deploy durable agents, run zero-credential sandboxes, route unified inference at list price, and evaluate every run",
         "tabs": [
           {
             "tab": "Documentation",
@@ -52,7 +52,8 @@
                 "group": "Sandboxes",
                 "pages": [
                   "sandboxes/overview",
-                  "sandboxes/cli-and-sdks"
+                  "sandboxes/cli-and-sdks",
+                  "sandboxes/benchmarks"
                 ]
               },
               {
@@ -221,7 +222,7 @@
       {
         "product": "Caveman",
         "icon": "terminal",
-        "description": "Open-source skill, local CLI, proxy, compression engine, memory, shrink, and browse",
+        "description": "Caveman 5.0: six rocks in one install, 42.9% cheaper coding-agent sessions with trim-2, Auto routing, Blocks, Browse, and the Apache-2.0 skill",
         "groups": [
           {
             "group": "Get Started",

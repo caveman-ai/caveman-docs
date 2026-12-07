@@ -2,7 +2,7 @@
 
 > Source: caveman-ai/cloud-sdk/docs/sdk-go.mdx
 
-`github.com/caveman-ai/sdk-go` is a standalone Go module for Caveman Cloud operations, Agents, and Firecracker Sandboxes.
+`github.com/caveman-ai/sdk-go` is a standalone Go module for Caveman Cloud operations, Agents, and Cloud Sandboxes.
 
 ## Install
 

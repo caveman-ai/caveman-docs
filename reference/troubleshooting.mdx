@@ -46,23 +46,15 @@ Use this guide to resolve frequent setup and usage issues with Caveman Cloud. Ea
   </Accordion>
 </AccordionGroup>
 
-## Savings and labeling
+## Cost and telemetry labeling
 
 <AccordionGroup>
-  <Accordion title="Why savings show inferred instead of verified">
-    Caveman Cloud keeps three labels apart. `inferred` means a local estimate from bytes, token counters, or a modeled per-day rate. `measured` means observed traffic, not proof of a saved dollar. `verified` is reserved for per-request causal proof where a Caveman transform caused a provider-measured delta. Compression, routing estimates, and output styles are `inferred` by default because the provider never saw the "before" bytes. Compression becomes `verified` only on the 1-in-N counted requests where the gateway counted the original body and the provider reported the optimized body, and only for eligible providers and models. Everything else stays `inferred`.
+  <Accordion title="How inferred, measured, and verified labels differ">
+    Caveman Cloud separates `measured` (provider-reported token spend priced at catalog rates), `observed` (live before/after traffic and holdout ramps), `inferred` (local or replay counterfactual estimates), and `verified` (per-request provider-counted causal deltas). Compression and routing estimates stay `inferred` unless backed by a provider-counted baseline delta on an eligible request.
   </Accordion>
 
-  <Accordion title="Why verified savings show zero">
-    Verified savings can be zero for several honest reasons:
-
-    - The request used `record` mode, which is pass-through with no transform.
-    - The provider or model is not on the pinned allow-list for verified methods.
-    - The request carried a blocker such as `output-shape` or `output-style-caveman`, which prevents counted-baseline verification.
-    - The model is unpriced or partially priced in the catalog.
-    - The call failed (`status_code >= 400`).
-    - It was a cache hit: an avoided provider call costs \$0 and mints zero verified savings because there is no counterfactual provider response to compare.
-    - The day was write-heavy: the first cache-creation call is usually negative because of the write premium, and the ledger stores signed values without flooring to zero.
+  <Accordion title="When verified_savings_usd is NULL or zero">
+    `verified_savings_usd` records only per-request causal deltas on eligible traffic. It stays `NULL` or zero for pass-through `record` traffic, failed calls (`status_code >= 400`), unpriced custom endpoints, caller-managed cache markers, and response-cache hits (which avoid the upstream call altogether and are tracked separately under avoided calls). Cache-creation rows are stored signed so write premiums and subsequent read savings net accurately.
   </Accordion>
 </AccordionGroup>
 

@@ -4,7 +4,7 @@ sidebarTitle: "FAQ"
 description: "Answers for developers, engineering leaders, and finance and procurement about Caveman Cloud latency, reliability, data handling, pricing, and deployment."
 ---
 
-Caveman Cloud makes every AI agent think, remember, and execute on a fraction of the cost, and proves it. These questions come up most often from the three teams that evaluate, adopt, and govern the product. Each answer links to the relevant documentation for deeper reading.
+Caveman Cloud is the platform for deploying durable AI agents, running zero-credential sandboxes, routing unified multi-provider inference at list price, and governing production runs with traces and evals. These questions come up most often from developers, engineering leaders, and procurement teams. Each answer links to the relevant documentation for deeper reading.
 
 <Note>
   Where the honest answer is "not yet" or "it depends," we say so. We do not claim controls or outcomes we do not have.
@@ -14,7 +14,7 @@ Caveman Cloud makes every AI agent think, remember, and execute on a fraction of
 
 <AccordionGroup>
   <Accordion title="Does Caveman add latency to provider calls?">
-    No. Compression through a proxy is net-negative on latency; we never promise faster. What we promise is cheaper, with proof. Caveman routes your request to the provider and returns the response unchanged. When an optimization like compression runs, the transform happens inline; when the cache store is unreachable, the request forwards upstream normally, costing you the miss but never the call.
+    Gateway routing adds a lightweight proxy hop in exchange for unified multi-provider failover, per-key spend governance, and tracing. Prompt-cache hints run inline with negligible overhead; optional request compression (`x-cave-optimize: compress`) trades a small inline transform for reduced input token volume. If a cache store or optional optimization is unreachable, requests fail open upstream without failing the call.
 
     See [How It Works](/concepts/how-it-works) for the full request lifecycle.
   </Accordion>
@@ -55,16 +55,10 @@ Caveman Cloud makes every AI agent think, remember, and execute on a fraction of
     See [Quickstart](/quickstart) for the original one-line integration pattern.
   </Accordion>
 
-  <Accordion title="What is the difference between measured, inferred, and verified savings?">
-    **Measured spend** is observed usage priced at public catalog list prices. **Inferred** is an estimate from the engine's local counterfactual; it is not a guaranteed invoice reduction. **Verified** is reserved for per-request causal proof where a Caveman transform caused a provider-measured delta, backed by one of three supported methods.
+  <Accordion title="How does Caveman label spend and savings?">
+    Caveman separates four evidence labels so estimates are never mixed with production billing: **Measured spend** (provider-reported tokens at catalog list prices), **Observed outcomes** (live before/after traffic and randomized holdouts), **Inferred estimates** (local or replay counterfactuals), and **Verified savings** (per-request provider-counted causal deltas on supported cache or counted-baseline methods). Pass-through `record` traffic, caller-placed cache markers, and avoided response-cache calls are tracked under their own labels rather than counted as verified deltas.
 
-    See [Savings Evidence](/concepts/savings-evidence) for the full contract.
-  </Accordion>
-
-  <Accordion title="Why do my verified savings show zero?">
-    Verified savings can be zero for honest reasons: the request used `record` mode (pass-through), the provider or model is not on the allow-list for verified methods, a blocker such as `output-shape` prevented count-baseline verification, the model is unpriced in the catalog, the call failed, or it was a cache hit with no counterfactual provider response to compare.
-
-    See [Troubleshooting](/reference/troubleshooting) for the complete list.
+    See [Savings Evidence](/concepts/savings-evidence) for the complete accounting contract.
   </Accordion>
 
   <Accordion title="How do I control which optimizations run?">
@@ -156,43 +150,35 @@ Caveman Cloud makes every AI agent think, remember, and execute on a fraction of
 
 <AccordionGroup>
   <Accordion title="How is Caveman priced?">
-    Every Caveman Cloud workspace plan includes unlimited seats: **Hobby** (\$0/month with \$1/mo Caveman AI, 30 hours/mo of `2x4` Firecracker sandboxes recurring monthly, 3 concurrent sandboxes up to 24 GiB awake, 3 kept sandboxes, 25k traces/mo with 7d retention, 10k routing decisions/mo, 100k free BYOK proxy requests/mo, and Hard Spend Cap ON), **Pro** (\$25/month with \$15/mo universal credits, 20 concurrent sandboxes up to 160 GiB awake, 30 → 120/min starts, 24h max session, up to `8x32`, 25 kept sandboxes, 25 concurrent harness runs, 150k traces/mo 30d retention, 250k routing/mo, 1M BYOK proxy reqs/mo, Spend Cap ON by default, PR previews & custom domains), **Scale** (\$300/month with \$150/mo universal credits, 100 concurrent sandboxes up to 800 GiB awake, 120 → 600/min starts, unlimited session duration, up to `16x64`, 100 kept, 100 harness runs, 1M traces/mo 90d retention, 2M routing/mo, 10M BYOK reqs/mo, 0% ACH top-ups \$500+, RBAC, governance, audit logs, auto-canary), **Business** (\$750/month with \$300/mo universal credits, 300 concurrent sandboxes up to 2.4 TiB awake, 300 → 1,500/min starts, up to `16x64+`, 300 kept, 400 harness runs, 5M traces/mo 1 yr retention, 10M routing/mo, unlimited BYOK, 0% ACH, SSO OIDC/SAML, ZDR SLA, Warm Snapshot Pools `<200ms`), and **Enterprise** (custom: 1,000+ concurrent sandboxes, SCIM, BYOC VPC, HIPAA BAA, PO / Net-30, custom SLA). Pro, Scale, and Business can also bolt on **Concurrency Packs** (+\$50/mo) and **Extended Retention Add-Ons** (+\$0.50/GB-mo) in one click.
+    Every Caveman Cloud workspace plan includes unlimited seats: **Hobby** (\$0/month with \$1/mo Caveman AI, 30 hours/mo of `2x4` cloud sandboxes recurring monthly, 3 concurrent sandboxes up to 24 GiB awake, 3 kept sandboxes, 25k traces/mo with 7d retention, 10k routing decisions/mo, 100k free BYOK proxy requests/mo, and Hard Spend Cap ON), **Pro** (\$25/month with \$15/mo universal credits, 20 concurrent sandboxes up to 160 GiB awake, 30 → 120/min starts, 24h max session, up to `8x32`, 25 kept sandboxes, 25 concurrent harness runs, 150k traces/mo 30d retention, 250k routing/mo, 1M BYOK proxy reqs/mo, Spend Cap ON by default, PR previews & custom domains), **Scale** (\$300/month with \$150/mo universal credits, 100 concurrent sandboxes up to 800 GiB awake, 120 → 600/min starts, unlimited session duration, up to `16x64`, 100 kept, 100 harness runs, 1M traces/mo 90d retention, 2M routing/mo, 10M BYOK reqs/mo, 0% ACH top-ups \$500+, RBAC, governance, audit logs, auto-canary), **Business** (\$750/month with \$300/mo universal credits, 300 concurrent sandboxes up to 2.4 TiB awake, 300 → 1,500/min starts, up to `16x64+`, 300 kept, 400 harness runs, 5M traces/mo 1 yr retention, 10M routing/mo, unlimited BYOK, 0% ACH, SSO OIDC/SAML, ZDR SLA, Warm Snapshot Pools `<200ms`), and **Enterprise** (custom: 1,000+ concurrent sandboxes, SCIM, BYOC VPC, HIPAA BAA, PO / Net-30, custom SLA). Pro, Scale, and Business can also bolt on **Concurrency Packs** (+\$50/mo) and **Extended Retention Add-Ons** (+\$0.50/GB-mo) in one click.
 
-    All plans share the same metered rates: Firecracker sandboxes (\$0.01/vCPU-hr + \$0.0025/GiB-hr, \$0 paused RAM, \$0 disk, \$0 egress, \$0.0002/GiB-hr snapshots), Hosted Agent Harness (\$0.08/hr), Drives (\$0.05/GB-mo), and LLM Gateway (0% token markup; 5.5% + \$0.30 card on Hobby, 4.5% + \$0.30 card on Pro, 0% ACH on Scale/Business \$500+). Individual Caveman Code plans are Free (\$0), Pro (\$20/mo, \$192/yr, \$14 credits), Pro \$60 (\$60/mo, \$576/yr, \$42 credits), Max \$100 (\$100/mo, \$960/yr, \$70 credits), and Max \$200 (\$200/mo, \$1,920/yr, \$140 credits).
+    All plans share the same metered rates: cloud sandboxes (\$0.01/vCPU-hr + \$0.0025/GiB-hr, \$0 paused RAM, \$0 disk, \$0 egress, \$0.0002/GiB-hr snapshots), Hosted Agent Harness (\$0.08/hr), Drives (\$0.05/GB-mo), and LLM Gateway (0% token markup; 5.5% + \$0.30 card on Hobby, 4.5% + \$0.30 card on Pro, 0% ACH on Scale/Business \$500+). Individual Caveman Code plans are Free (\$0), Pro (\$20/mo, \$192/yr, \$14 credits), Pro \$60 (\$60/mo, \$576/yr, \$42 credits), Max \$100 (\$100/mo, \$960/yr, \$70 credits), and Max \$200 (\$200/mo, \$1,920/yr, \$140 credits).
 
     See [Billing](/governance/billing) for the full plan tables and [Reporting Savings](/solutions/reporting-savings) for how savings are tracked and reported internally. For Enterprise contracts, contact [contact@caveman.so](mailto:contact@caveman.so) or book a conversation at [cal.com/caveman/chat](https://cal.com/caveman/chat).
   </Accordion>
 
   <Accordion title="What spend numbers can we trust for reporting?">
-    Caveman keeps three numbers separate. **Measured spend** is observed usage at public catalog list prices; it is not your provider invoice. **Inferred** is an estimate with a daily range and confidence, never re-projected to a month. **Verified** is a per-request causal delta backed by provider-reported usage, counted only on eligible providers and models where the causal contract is proven.
+    Caveman keeps four telemetry labels strictly separated: **Measured spend** (provider-reported usage at public catalog list prices), **Observed outcomes** (live traffic ramps and holdouts), **Inferred estimates** (replay/local counterfactuals), and **Verified savings** (per-request causal deltas backed by provider-counted usage on supported methods, stored signed without flooring).
 
-    Verified savings can be negative on write-heavy days; the ledger stores signed values without flooring to zero.
-
-    See [Savings Evidence](/concepts/savings-evidence) for the full accounting contract.
+    See [Savings Evidence](/concepts/savings-evidence) and [Reporting Savings](/solutions/reporting-savings) for SQL queries and export templates.
   </Accordion>
 
-  <Accordion title="Why are our verified savings zero?">
-    Verified savings start at the honest zero. They require a supported accounting method (provider causal cache, provider causal cache on Bedrock, or provider-counted baseline delta), a priced model in the catalog, provider-complete usage, and a qualifying request. Many workloads spend days or weeks accumulating before the first verified figure appears. This is expected and honest, not a bug.
+  <Accordion title="How do we report spend and savings to stakeholders?">
+    Use Console reports or `cvm sql` CSV exports, which tag every metric with its evidence label (`measured`, `observed`, `inferred`, or `verified`). Report measured spend alongside catalog coverage, and keep verified causal deltas separate from inferred opportunity estimates.
 
-    See [Troubleshooting](/reference/troubleshooting) for the detailed breakdown.
-  </Accordion>
-
-  <Accordion title="How do we report savings to stakeholders?">
-    Use the Evidence reports in the console, which label every figure with its basis: measured, inferred, or verified. Verified savings are the only per-request causal number and the only one suitable for audit. Inferred headroom is useful for internal prioritization but should not be reported as realized savings. Measured spend gives you a catalog-price subtotal for cost tracking.
-
-    See [Reporting Savings](/solutions/reporting-savings) for report types and export options.
+    See [Reporting Savings](/solutions/reporting-savings) for report templates and export commands.
   </Accordion>
 
   <Accordion title="What is the total cost of ownership?">
-    Caveman replaces no existing vendor. It sits between your applications and your model providers, adding telemetry, governance, and optimization layers. You keep your provider relationships and keys. The platform fee is predictable, and compute usage scales with your traffic. No gainshare or savings-linked billing mechanics exist today.
+    Caveman Cloud consolidates agent hosting, cloud sandboxes, unified multi-provider inference (0% token markup on universal credits, or BYOK at zero fee), MCP credential brokering, observability, and evals onto one meter with unlimited seats. Platform pricing is predictable and usage-based with hard spend caps and no gainshare or per-seat tax.
 
-    See [How It Works](/concepts/how-it-works) for where Caveman sits in your stack.
+    See [Billing](/governance/billing) and [Sandboxes Overview](/sandboxes/overview) for exact rates.
   </Accordion>
 
-  <Accordion title="What legal documents and certifications are available?">
-    Caveman holds no SOC 2, ISO 27001, HIPAA, or equivalent certifications today. Both SOC 2 Type II and ISO 27001 appear in internal roadmap planning as future intent, but no certification timeline is committed. A GDPR Article 28 DPA template, subprocessor list, and SLA template exist but are drafts pending counsel review. Request current versions from [contact@caveman.so](mailto:contact@caveman.so).
+  <Accordion title="What security and compliance documentation is available?">
+    Caveman Cloud supports multi-tenant hosted deployment as well as dedicated customer-VPC deployment on AWS or GCP via Terraform and Helm with your own KMS and storage. SOC 2 Type II readiness controls, architecture documentation, subprocessor disclosures, and draft GDPR Article 28 DPA / SLA packages are available during procurement review; formal third-party SOC 2 / ISO 27001 / HIPAA certifications are not yet held. Request current security documentation from [contact@caveman.so](mailto:contact@caveman.so).
 
-    See [Security Review](/solutions/security-review) for the full compliance posture.
+    See [Security Review](/solutions/security-review) for the full security and isolation architecture.
   </Accordion>
 
   <Accordion title="Who are the subprocessors, and where is data hosted?">

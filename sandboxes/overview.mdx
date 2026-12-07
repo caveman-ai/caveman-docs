@@ -1,10 +1,10 @@
 ---
-title: "Caveman Sandboxes: Zero-Credential Firecracker microVMs"
+title: "Caveman Sandboxes: Zero-Credential Isolated microVMs"
 sidebarTitle: "Sandboxes Overview"
-description: "Run untrusted code, full Linux workspaces, browsers, or desktops in isolated Firecracker microVMs where provider keys never enter the VM and sleeping sandboxes cost nothing."
+description: "Run untrusted code, full Linux workspaces, browsers, or desktops in isolated microVMs where provider keys never enter the VM and sleeping sandboxes cost nothing."
 ---
 
-Caveman Sandboxes are isolated Firecracker microVMs driven from outside through the Caveman relay. Provider API keys and user logins never enter the VM, idle sandboxes pause automatically so you pay nothing while asleep, and disk snapshots fork into new sandboxes in seconds.
+Caveman Sandboxes are isolated microVMs driven from outside through the Caveman relay. Provider API keys and user logins never enter the VM, idle sandboxes pause automatically so you pay nothing while asleep, and disk snapshots fork into new sandboxes in seconds.
 
 Need the full command reference and TypeScript, Python, and Go examples? Go to [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks).
 
@@ -12,7 +12,7 @@ Need the full command reference and TypeScript, Python, and Go examples? Go to [
 
 <Tabs>
   <Tab title="1-call isolated exec">
-    Boot a Firecracker microVM, run one command with zero network egress, stream stdout and stderr, get its exit code, and clean up in a single command:
+    Boot an isolated microVM, run one command with zero network egress, stream stdout and stderr, get its exit code, and clean up in a single command:
 
     ```bash
     cvm run-box --network none -- "uname -a && python3 --version"
@@ -35,7 +35,7 @@ Need the full command reference and TypeScript, Python, and Go examples? Go to [
     Run commands or open an interactive sandbox shell with standard `ssh` and zero CLI or SDK installed:
 
     ```bash
-    ssh gh-<github_user>@run.caveman.so -- python3 -c "print('hello from firecracker')"
+    ssh gh-<github_user>@run.caveman.so -- python3 -c "print('hello from caveman sandbox')"
     ssh run.caveman.so new dev-box && ssh dev-box@run.caveman.so
     ```
 
@@ -72,13 +72,13 @@ Three ways to get a key:
 
 ## How credentials stay outside the VM
 
-- Model API keys and user logins remain in the host harness and relay, never inside the Firecracker guest.
+- Model API keys and user logins remain in the host harness and relay, never inside the sandbox guest.
 - Commands, file transfers (`cp`, `ls`), and port forwarding flow through the Caveman relay rather than opening SSH daemons or placing SSH keys inside the VM.
 - Set `--network none` whenever executing untrusted code or model-generated scripts.
 
 ## Pricing and plan limits
 
-Firecracker sandbox compute (CPU and RAM) uses the same pay-as-you-go rates across all plans, drawn from included universal credits or pay-as-you-go, and bills only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
+cloud sandbox compute (CPU and RAM) uses the same pay-as-you-go rates across all plans, drawn from included universal credits or pay-as-you-go, and bills only while awake. Paused sandbox RAM, disk, and network egress cost \$0, while retained snapshots are billed while stored:
 
 | Resource | Rate |
 | --- | --- |
@@ -102,7 +102,7 @@ Per-plan Cloud sandbox limits (unlimited seats on every plan):
 | **Business (\$750/mo)** | 300 (2.4 TiB) | 300 → 1,500/min | Unlimited (idle auto-pause) | `16x64+` | 300 | 400 |
 | **Enterprise (Custom)** | 1,000+ | Custom | Unlimited | Custom | Custom | Custom |
 
-Hobby includes **30 hours/mo** of `2x4` Firecracker sandboxes recurring monthly. **Business** adds **Warm Snapshot Pools (`<200ms`)**. On **Pro**, **Scale**, or **Business**, bolt on a **Concurrency Pack (+\$50/mo)** in one click for `+25` concurrent sandboxes (`+200 GiB` awake), `+30/min` base start rate, `+25` kept sandboxes, and `+25` concurrent harness runs. See [Billing](/governance/billing) for full workspace plans and credit top-ups.
+Hobby includes **30 hours/mo** of `2x4` cloud sandboxes recurring monthly. **Business** adds **Warm Snapshot Pools (`<200ms`)**. On **Pro**, **Scale**, or **Business**, bolt on a **Concurrency Pack (+\$50/mo)** in one click for `+25` concurrent sandboxes (`+200 GiB` awake), `+30/min` base start rate, `+25` kept sandboxes, and `+25` concurrent harness runs. See [Billing](/governance/billing) for full workspace plans and credit top-ups.
 
 ## Check live sandbox availability
 
@@ -121,4 +121,4 @@ cvm sandbox list
 cvm sandbox delete SANDBOX_ID --yes
 ```
 
-Next: see every `cvm sandbox` command plus TypeScript, Python, and Go examples in [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks).
+Next: review measured startup, wake, density, and streaming numbers in [Sandbox Benchmarks](/sandboxes/benchmarks), or see every `cvm sandbox` command plus TypeScript, Python, and Go examples in [Sandbox CLI & SDKs](/sandboxes/cli-and-sdks).
