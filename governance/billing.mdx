@@ -17,9 +17,9 @@ Every Caveman Cloud workspace plan includes **unlimited seats**. Usage allowance
 | Plan | Monthly price | Included credits / compute | Spend cap & payment fees | Key capabilities |
 | --- | --- | --- | --- | --- |
 | **Hobby** | \$0 / month | \$1/mo Caveman AI + **30 hours/mo** of `2x4` cloud sandboxes (recurring monthly) | Hard Spend Cap ON; **5.5% + \$0.30** card fee | Unlimited seats, no card required |
-| **Pro** | \$25 / month | **\$15 / month** universal credits | Spend Cap ON by default (1-click toggle off + daily loop cap); **4.5% + \$0.30** card fee | Unlimited seats, PR previews & custom domains |
-| **Scale** | \$300 / month | **\$150 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, RBAC, governance, audit logs, auto-canary |
-| **Business** | \$750 / month | **\$300 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, SSO (OIDC/SAML), ZDR SLA, Warm Snapshot Pools (`<200ms`) |
+| **Pro** | \$25 / month | **\$15 / month** universal credits | Spend Cap ON by default (1-click toggle off); **4.5% + \$0.30** card fee | Unlimited seats, PR previews |
+| **Scale** | \$300 / month | **\$150 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, RBAC, governance, audit logs |
+| **Business** | \$750 / month | **\$300 / month** universal credits | Configurable caps; **0% ACH** top-ups (\$500+) | Unlimited seats, SSO (OIDC/SAML), ZDR SLA |
 | **Enterprise** | Custom | Custom | PO / Net-30 invoicing, 0% ACH | Unlimited seats, 1,000+ concurrent sandboxes, SCIM, BYOC VPC, HIPAA BAA, custom SLA |
 
 ### Plan limits and allowances
@@ -30,7 +30,7 @@ Every Caveman Cloud workspace plan includes **unlimited seats**. Usage allowance
 | **Concurrent sandboxes** | 3 (up to 24 GiB awake) | 20 (up to 160 GiB awake) | 100 (up to 800 GiB awake) | 300 (up to 2.4 TiB awake) | 1,000+ |
 | **Sandbox start rate** | 10/min (1,000/mo) | 30 → 120/min dynamic ramp (unlimited/mo) | 120 → 600/min dynamic ramp | 300 → 1,500/min dynamic ramp | Custom |
 | **Max awake session** | 1 hour (auto-pauses on idle) | 24 hours | Unlimited (idle auto-pause only) | Unlimited (idle auto-pause only) | Unlimited |
-| **Max sandbox shape** | Up to `2x8` | Up to `8x32` | Up to `16x64` | Up to `16x64+` | Custom |
+| **Max sandbox shape** | Up to `2x8` | Up to `8x32` | Up to `16x64` | Up to `16x64` | Custom |
 | **Kept sandboxes** | 3 (auto-archived after 7d idle) | 25 | 100 | 300 | Custom |
 | **Concurrent hosted harness runs** | 2 | 25 (excess queues cleanly) | 100 | 400 | Custom |
 | **Traces / month (retention)** | 25k (7d) | 150k (30d) | 1M (90d) | 5M (1 yr) | Custom |
@@ -142,7 +142,7 @@ See [Credits & Models](/guides/credits-and-models) for CLI commands, auto-reload
 Spend caps keep usage predictable on every workspace:
 
 - **Hobby (\$0/mo)**: **Hard Spend Cap ON** so you are never charged unexpectedly.
-- **Pro (\$25/mo)**: **Spend Cap ON by default** with a 1-click toggle off and a daily loop cap to stop runaway agent loops.
+- **Pro (\$25/mo)**: **Spend Cap ON by default** with a 1-click toggle off.
 - **Scale, Business, and Enterprise**: configurable per-product dollar ceilings and budget alerts.
 
 <Steps>
@@ -150,7 +150,7 @@ Spend caps keep usage predictable on every workspace:
     Open the **Billing** page to view this month's charges, projected spend, and current caps.
   </Step>
   <Step title="Adjust your spend cap or product limit">
-    Toggle the workspace spend cap, configure your daily loop cap, or set a dollar ceiling on a specific product card.
+    Toggle the workspace spend cap, or set a dollar ceiling on a specific product card.
   </Step>
   <Step title="Save">
     Save the limit. The Billing page reflects the new ceiling immediately.
