@@ -141,7 +141,7 @@ Use this checklist to evaluate Caveman Cloud against your requirements.
 | Can we link coding sessions to merged PRs? | Yes. Sessions link to branch and merged change. | Connect a coding agent and inspect **Developers > Sessions**. |
 | Can we set spend caps that block traffic? | Yes. Hard budgets per project. | Set a low hard cap and send traffic until it blocks. |
 | Can we prove a saving actually happened? | Yes, via verified methods on production traffic. | Enable a verified-eligible optimizer and wait for provider-counted rows. |
-| Can we run this in our own cloud account? | Yes. AWS or GCP via Terraform and one Helm chart. | Review [Deployment Options](/solutions/deployment-options). |
+| Can we run this in our own cloud account? | Yes. A dedicated install operated by Caveman, from one Helm chart, with a Terraform root for AWS. | Review [Deployment Options](/solutions/deployment-options). |
 | Can we keep provider keys in our control? | Yes. BYOK, with per-request `x-cave-upstream-key` or stored keys under your KMS. | Inspect provider connection settings in the console. |
 | Can we remove Caveman without changing provider relationships? | Yes. Swap base URL back. | Revert the base URL and confirm traffic flows directly. |
 | Can we audit who changed budgets, keys, or policies? | Yes. Append-only audit log. | Open **Governance > Audit**. |
@@ -163,7 +163,7 @@ Run the pilot for at least two billing cycles and track these numbers:
 
 <CardGroup cols={2}>
   <Card title="Deployment Options" icon="server" href="/solutions/deployment-options">
-    Hosted Cloud, your VPC on AWS or GCP, or on-prem.
+    Hosted Cloud or your own VPC.
   </Card>
 
   <Card title="Security Review" icon="shield-halved" href="/solutions/security-review">
