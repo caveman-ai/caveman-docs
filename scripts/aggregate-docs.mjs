@@ -22,7 +22,6 @@ const FORBIDDEN_PATTERNS = [
   /cloud\/gateway-managed\//,
   /cloud\/computers\//,
   /cloud\/worker\//,
-  /deploy\/firecracker\//,
   /deploy\/terraform\//,
   /deploy\/helm\//,
   /docs\/WHY\.md/,

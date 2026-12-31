@@ -68,7 +68,7 @@ cvm run-box --network none -- "uname -a && python3 --version"
 
 Caveman publishes measured infrastructure and agent benchmarks alongside strict telemetry labeling:
 
-- **[Sandbox & Compute Benchmarks](/sandboxes/benchmarks)**: `0.55 to 0.74 s` sandbox cold create, `0.19 to 0.24 s` warm wake with live processes preserved, `89/90` live agent tasks passed, `2,369x` memory fork delta compression, and `92x` dirty-tile desktop streaming bandwidth reduction.
+- **[Sandbox & Compute Benchmarks](/sandboxes/benchmarks)**: `0.55 to 0.74 s` sandbox cold create, `0.19 to 0.24 s` warm wake with live processes preserved, `89/90` live agent tasks passed, `2,369x` smaller memory forks, and `92x` less desktop streaming bandwidth.
 - **[Agent Harness & Compression Benchmarks](/caveman/benchmarks)**: `21%` lower cost per solved task than Codex on Terminal-Bench 4 (same model, GPT-6.1 Sol) and `42.9%` cheaper Claude Code sessions with `trim-2` input compression at `32/32` pass rate.
 - **[Cost & Telemetry Accounting](/concepts/savings-evidence)**: Caveman keeps measured spend, observed outcomes, inferred estimates, and verified causal deltas strictly separated so teams never confuse modeled estimates with billed usage.
 

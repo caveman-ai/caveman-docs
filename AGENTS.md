@@ -167,7 +167,10 @@ node scripts/sync-capabilities.mjs "$CAVEMAN_ROOT/PRODUCTS.yaml"
   `#anchor` is not a heading id on the target page;
 - a page, `docs.json`, or the code in `app/`, `lib/` and `components/` names a
   private path or a private capability id from
-  `content/capabilities.public.json`.
+  `content/capabilities.public.json`;
+- any of those files, or the copy under `generated/`, names an implementation
+  term the docs leave out. Pages say what a sandbox does (an isolated microVM, a
+  cloud sandbox, a cloud computer) and what we measured, not what it is built on.
 
 It fails closed: a missing manifest or an unreadable `docs.json` stops the
 build. Absolute links to `docs.caveman.so` that are not a current page are
