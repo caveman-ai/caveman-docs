@@ -18,12 +18,15 @@
  *    4. Any content names a private-only identifier. Ambiguous words that are
  *       also plain English (gateway, proxy, worker) are exempt from the token
  *       check and are still caught by the path check.
+ *    5. Any content names an implementation term public docs leave out. A page
+ *       says what a sandbox does, not what it is built on.
  *
  *  Failing closed matters more than being clever here: if the manifest or
  *  docs.json is missing or unreadable, the build stops rather than assuming
  *  everything is fine.
  * ======================================================================== */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { compile } from "@mdx-js/mdx";
@@ -74,6 +77,18 @@ const PRIVATE_PATHS = [
   /\/Users\/(?:julb|julius)\b/,
   /\bfounder\s+(?:ruling|call)\b/i,
 ];
+
+/* Implementation terms the docs leave out, as SHA-256 of the lowercase
+ * singular word. A hit is reported by line only. */
+const WITHHELD = new Set(["c2d872a13438b3768c94bc023684e6dc78a5fe5fe4c629a9eee8396aa6cba742"]);
+const withheldWords = new Map();
+function namesWithheldTerm(line) {
+  return (line.match(/[A-Z]?[a-z]+|[A-Z]+/g) ?? []).some((raw) => {
+    const word = raw.toLowerCase().replace(/s$/, "");
+    if (!withheldWords.has(word)) withheldWords.set(word, WITHHELD.has(createHash("sha256").update(word).digest("hex")));
+    return withheldWords.get(word);
+  });
+}
 
 /* -- 1. docs.json and the pages it lists ---------------------------------- */
 const DOCS_JSON = join(ROOT, "docs.json");
@@ -269,7 +284,7 @@ for (const page of pages.values()) {
   }
 }
 
-/* -- 3 and 4. private paths and private names ----------------------------- */
+/* -- 3 to 5. private paths, private names and withheld terms --------------- */
 function walkCode(dir) {
   const out = [];
   if (!existsSync(dir)) return out;
@@ -304,6 +319,21 @@ for (const file of scanned) {
       for (const { id, re } of deniedPatterns) {
         if (re.test(line)) errors.push(`${file}:${i + 1} names the private capability "${id}": ${line.trim().slice(0, 100)}`);
       }
+    });
+}
+
+/* The aggregated copy under generated/ is public too, its OpenAPI included. */
+function walkAll(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)));
+}
+for (const file of [...scanned, ...walkAll(join(ROOT, "generated"))]) {
+  readFileSync(join(ROOT, file), "utf8")
+    .split("\n")
+    .forEach((line, i) => {
+      if (namesWithheldTerm(line)) errors.push(`${file}:${i + 1} names an implementation term the docs leave out.`);
     });
 }
 
